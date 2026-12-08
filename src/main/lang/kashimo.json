@@ -1,0 +1,15 @@
+{
+  "item.jjkfruits.kashimo_fruit": "Strange Sparking Fruit",
+  "title.jjkfruits.kashimo": "Mythical Beast Amber",
+  "subtitle.jjkfruits.kashimo": "The beast that falls from the sky wears the thunder as its skin.",
+  "technique.jjkfruits.lightning_strike": "Lightning Strike",
+  "technique.jjkfruits.chain_lightning": "Chain Lightning",
+  "technique.jjkfruits.mythical_beast_amber": "Mythical Beast Amber",
+  "message.jjkfruits.kashimo.no_target": "No target in sight",
+  "message.jjkfruits.kashimo.amber_warning": "Mythical Beast Amber: for 60 seconds you become lightning. When it ends your body breaks. Sneak and use it again to confirm.",
+  "message.jjkfruits.kashimo.amber_confirm": "Sneak and use again to become lightning",
+  "message.jjkfruits.kashimo.amber_on": "Mythical Beast Amber",
+  "message.jjkfruits.kashimo.amber_over": "Your body gives out. The lightning has left you.",
+  "death.attack.jjkfruits.kashimo_lightning": "%1$s was struck by lightning",
+  "death.attack.jjkfruits.kashimo_lightning.player": "%1$s was struck down by %2$s's lightning"
+}
