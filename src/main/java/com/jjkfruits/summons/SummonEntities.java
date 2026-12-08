@@ -42,7 +42,7 @@ public final class SummonEntities {
         MobCategory.MISC, b -> b.sized(1.2F, 1.4F).eyeHeight(1.1F).noLootTable().clientTrackingRange(12));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoundDeer>> ROUND_DEER = ENTITIES.registerEntityType("round_deer", RoundDeer::new,
-        MobCategory.MISC, b -> b.sized(0.8F, 1.5F).eyeHeight(1.3F).noLootTable().clientTrackingRange(10));
+        MobCategory.MISC, b -> b.sized(0.8F, 1.8F).eyeHeight(1.5F).noLootTable().clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Mahoraga>> MAHORAGA_ENTITY = ENTITIES.registerEntityType("mahoraga", Mahoraga::new,
         MobCategory.MISC, b -> b.sized(0.9F, 1.95F).eyeHeight(1.7F).fireImmune().noLootTable().clientTrackingRange(16));

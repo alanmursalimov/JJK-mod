@@ -53,7 +53,7 @@ public class Nue extends SummonBase {
     public static AttributeSupplier.Builder createAttributes() {
         return baseAttributes(70.0, 0.3, 7.0)
             .add(Attributes.FLYING_SPEED, 0.7)
-            .add(Attributes.SCALE, 2.6);
+            .add(Attributes.SCALE, 1.8);
     }
 
     @Override
