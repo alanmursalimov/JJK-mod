@@ -1,0 +1,16 @@
+{
+  "item.jjkfruits.hakari_fruit": "Hakari Fruit",
+  "title.jjkfruits.hakari": "Kinji Hakari",
+  "subtitle.jjkfruits.hakari": "Idle Death Gamble",
+  "technique.jjkfruits.idle_death_gamble": "Domain Expansion: Idle Death Gamble",
+  "technique.jjkfruits.rough_energy": "Rough Energy",
+  "technique.jjkfruits.shutter_doors": "Shutter Doors",
+  "domain.jjkfruits.idle_death_gamble": "Idle Death Gamble",
+  "message.jjkfruits.hakari_rough_energy": "Rough Energy: pachinko barrage!",
+  "message.jjkfruits.hakari_no_target": "No target in sight",
+  "message.jjkfruits.hakari_riichi": "RIICHI!",
+  "message.jjkfruits.hakari_miss": "Miss...",
+  "message.jjkfruits.hakari_jackpot": "JACKPOT!",
+  "message.jjkfruits.hakari_jackpot_sub": "Free techniques, full energy, unkillable for 4:11",
+  "message.jjkfruits.hakari_jackpot_over": "The jackpot is over."
+}
