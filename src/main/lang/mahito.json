@@ -1,0 +1,21 @@
+{
+  "item.jjkfruits.mahito_fruit": "Mahito Fruit",
+  "title.jjkfruits.mahito": "Idle Transfiguration",
+  "subtitle.jjkfruits.mahito": "Every soul is clay.",
+  "technique.jjkfruits.idle_transfiguration": "Idle Transfiguration",
+  "technique.jjkfruits.self_transfiguration": "Self-Transfiguration: Blade Arms",
+  "technique.jjkfruits.polymorphic_soul_isomer": "Polymorphic Soul Isomer",
+  "technique.jjkfruits.distorted_killing": "Instant Spirit Body of Distorted Killing",
+  "technique.jjkfruits.self_embodiment_of_perfection": "Self-Embodiment of Perfection",
+  "domain.jjkfruits.self_embodiment": "Self-Embodiment of Perfection",
+  "message.jjkfruits.touch_primed": "Idle Transfiguration: your next touch reshapes a soul",
+  "message.jjkfruits.blade_on": "Self-Transfiguration: blade arms",
+  "message.jjkfruits.blade_off": "Self-Transfiguration: blade arms retracted",
+  "message.jjkfruits.mahito_blade_off": "Blade arms retracted: out of cursed energy",
+  "message.jjkfruits.mahito_true_form": "Instant Spirit Body of Distorted Killing",
+  "message.jjkfruits.mahito_true_ends": "Your true form fades",
+  "message.jjkfruits.sukuna_rejects": "Sukuna's soul rejects your touch",
+  "message.jjkfruits.flesh_trapped": "You are trapped in a hall of hands. Every second, your soul is touched.",
+  "death.attack.jjkfruits.mahito_soul": "%1$s had their soul reshaped",
+  "death.attack.jjkfruits.mahito_soul.player": "%1$s had their soul reshaped by %2$s"
+}
