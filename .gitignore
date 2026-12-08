@@ -7,3 +7,4 @@ out/
 .idea/
 dist/*.jar
 dist/*.zip
+.claude/worktrees/
