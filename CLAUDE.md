@@ -16,6 +16,10 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 - `gojo/`: GojoTechniques (Blue toggle, Red/Max Red, Purple/200% Purple, Infinity, Blink, Float, Unlimited Void),
   GojoEvents (Infinity drain, Float timer, Six Eyes), `tech/` tasks.
 - `sukuna/`: techniques, four arms, mindscape trial + boss, Malevolent Shrine (open domain, radius 200).
+- `chars/<name>/`: the newer characters (Todo, Nanami, Megumi, Yuta, Hakari, Higuruma, Jogo, Kashimo, Choso, Inumaki,
+  Toji, Mahito), each self-contained; fruit born from chest + catalyst item in water (`core/FruitBirth`).
+- `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
+- Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains).
 - `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity).
 - Mixins: `jjkfruits.mixins.json` and `jjkfruits_sukuna.mixins.json`.
