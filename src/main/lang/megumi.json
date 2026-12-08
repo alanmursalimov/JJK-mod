@@ -1,0 +1,22 @@
+{
+  "item.jjkfruits.megumi_fruit": "Shadow Black Fruit",
+  "title.jjkfruits.megumi": "Ten Shadows",
+  "subtitle.jjkfruits.megumi": "Divine Dogs, Nue, Toad, Max Elephant, Round Deer. Hand signs make the shadows answer.",
+  "technique.jjkfruits.divine_dogs": "Ten Shadows: Divine Dogs",
+  "technique.jjkfruits.nue": "Ten Shadows: Nue",
+  "technique.jjkfruits.toad": "Ten Shadows: Toad",
+  "technique.jjkfruits.max_elephant": "Ten Shadows: Max Elephant",
+  "technique.jjkfruits.round_deer": "Ten Shadows: Round Deer",
+  "technique.jjkfruits.mahoraga_ritual": "Eight-Handled Sword Divergent Sila Divine General Mahoraga",
+  "technique.jjkfruits.shadow_sink": "Shadow Sink",
+  "technique.jjkfruits.shadow_storage": "Shadow Storage",
+  "technique.jjkfruits.chimera_shadow_garden": "Domain: Chimera Shadow Garden",
+  "domain.jjkfruits.chimera_shadow_garden": "Chimera Shadow Garden",
+  "menu.jjkfruits.megumi.shadow_storage": "Shadow Storage",
+  "message.jjkfruits.megumi.summon_failed": "Shikigami could not be summoned",
+  "message.jjkfruits.megumi.sneak_ritual": "Sneak to perform the exorcism ritual",
+  "message.jjkfruits.megumi.mahoraga_line": "With this treasure I summon... Eight-Handled Sword Divergent Sila Divine General Mahoraga.",
+  "message.jjkfruits.megumi.shadow_hand": "A shadow hand drags you down",
+  "block.jjkfruits.megumi_shadow_barrier": "Shadow Barrier",
+  "block.jjkfruits.megumi_shadow_floor": "Shadow Liquid"
+}
