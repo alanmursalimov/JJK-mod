@@ -1,0 +1,20 @@
+{
+  "item.jjkfruits.toji_fruit": "Toji Fruit",
+  "item.jjkfruits.toji_inverted_spear": "Inverted Spear of Heaven",
+  "item.jjkfruits.toji_playful_cloud": "Playful Cloud",
+  "title.jjkfruits.toji": "Heavenly Restriction",
+  "subtitle.jjkfruits.toji": "Your body is the weapon. No cursed energy needed.",
+  "technique.jjkfruits.inverted_spear_of_heaven": "Inverted Spear of Heaven",
+  "technique.jjkfruits.playful_cloud": "Playful Cloud",
+  "technique.jjkfruits.weapon_worm": "Weapon Worm",
+  "technique.jjkfruits.heavenly_dash": "Heavenly Dash",
+  "container.jjkfruits.weapon_worm": "Weapon Worm",
+  "message.jjkfruits.toji_spear_cancelled": "Inverted Spear: cursed techniques cancelled",
+  "message.jjkfruits.toji_dash": "Heavenly Dash",
+  "death.attack.jjkfruits.toji_inverted_spear": "%1$s was pierced by the Inverted Spear of Heaven",
+  "death.attack.jjkfruits.toji_inverted_spear.player": "%1$s was pierced by the Inverted Spear of Heaven while fighting %2$s",
+  "death.attack.jjkfruits.toji_playful_cloud": "%1$s was struck down by the Playful Cloud",
+  "death.attack.jjkfruits.toji_playful_cloud.player": "%1$s was struck down by the Playful Cloud while fighting %2$s",
+  "death.attack.jjkfruits.toji_dash": "%1$s was run through by Heavenly Dash",
+  "death.attack.jjkfruits.toji_dash.player": "%1$s was run through by Heavenly Dash while fighting %2$s"
+}
