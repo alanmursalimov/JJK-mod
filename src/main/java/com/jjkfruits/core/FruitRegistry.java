@@ -44,22 +44,35 @@ public final class FruitRegistry extends SavedData {
     }
 
     public static final Codec<FruitRegistry> CODEC = RecordCodecBuilder.create(i -> i.group(
-        Entry.CODEC.optionalFieldOf("gojo", new Entry()).forGetter(r -> r.gojo),
-        Entry.CODEC.optionalFieldOf("sukuna", new Entry()).forGetter(r -> r.sukuna)
+        Entry.CODEC.optionalFieldOf("gojo", new Entry()).forGetter(r -> r.entry(Sorcerer.GOJO)),
+        Entry.CODEC.optionalFieldOf("sukuna", new Entry()).forGetter(r -> r.entry(Sorcerer.SUKUNA)),
+        Codec.unboundedMap(Codec.STRING, Entry.CODEC).optionalFieldOf("others", java.util.Map.of()).forGetter(r -> {
+            java.util.Map<String, Entry> out = new java.util.HashMap<>();
+            r.entries.forEach((k, v) -> {
+                if (k != Sorcerer.GOJO && k != Sorcerer.SUKUNA) {
+                    out.put(k.name(), v);
+                }
+            });
+            return out;
+        })
     ).apply(i, FruitRegistry::new));
 
     public static final SavedDataType<FruitRegistry> TYPE = new SavedDataType<>(JJKFruits.id("fruits"), FruitRegistry::new, CODEC);
 
-    private final Entry gojo;
-    private final Entry sukuna;
+    private final java.util.Map<Sorcerer, Entry> entries = new java.util.EnumMap<>(Sorcerer.class);
 
     public FruitRegistry() {
-        this(new Entry(), new Entry());
     }
 
-    private FruitRegistry(Entry gojo, Entry sukuna) {
-        this.gojo = gojo;
-        this.sukuna = sukuna;
+    private FruitRegistry(Entry gojo, Entry sukuna, java.util.Map<String, Entry> others) {
+        this.entries.put(Sorcerer.GOJO, gojo);
+        this.entries.put(Sorcerer.SUKUNA, sukuna);
+        others.forEach((k, v) -> {
+            try {
+                this.entries.put(Sorcerer.valueOf(k), v);
+            } catch (IllegalArgumentException ignored) {
+            }
+        });
     }
 
     public static FruitRegistry get(MinecraftServer server) {
@@ -67,7 +80,7 @@ public final class FruitRegistry extends SavedData {
     }
 
     private Entry entry(Sorcerer s) {
-        return s == Sorcerer.GOJO ? this.gojo : this.sukuna;
+        return this.entries.computeIfAbsent(s, k -> new Entry());
     }
 
     public @Nullable UUID owner(Sorcerer s) {

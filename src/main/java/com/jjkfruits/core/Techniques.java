@@ -31,10 +31,10 @@ public final class Techniques {
         return Collections.unmodifiableList(new ArrayList<>(BY_ID.values()));
     }
 
-    /** Techniques the player can cycle through, Gojo first, then Sukuna, then shared. */
+    /** Techniques the player can cycle through, per fruit in enum order, shared last. */
     public static List<Technique> cycleFor(CursedData data) {
         List<Technique> out = new ArrayList<>();
-        for (Sorcerer s : new Sorcerer[] {Sorcerer.GOJO, Sorcerer.SUKUNA, Sorcerer.SHARED}) {
+        for (Sorcerer s : Sorcerer.values()) {
             if (!data.has(s)) {
                 continue;
             }

@@ -80,3 +80,19 @@ tasks.named('processResources', ProcessResources).configure {
         expand replaceProperties
     }
 }
+
+// Per-character lang files: src/main/lang/<character>.json are merged into assets/jjkfruits/lang/en_us.json,
+// so characters can be worked on in parallel without touching one shared file.
+tasks.named('processResources', ProcessResources).configure {
+    def parts = file('src/main/lang')
+    inputs.dir(parts).optional()
+    doLast {
+        def out = new File(destinationDir, 'assets/jjkfruits/lang/en_us.json')
+        def slurper = new groovy.json.JsonSlurper()
+        def merged = new LinkedHashMap(slurper.parse(out, 'UTF-8'))
+        if (parts.isDirectory()) {
+            parts.listFiles().findAll { it.name.endsWith('.json') }.sort { it.name }.each { merged.putAll(slurper.parse(it, 'UTF-8')) }
+        }
+        out.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(merged)), 'UTF-8')
+    }
+}

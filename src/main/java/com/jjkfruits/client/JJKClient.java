@@ -9,6 +9,19 @@ import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
+import com.jjkfruits.chars.todo.client.TodoClient;
+import com.jjkfruits.chars.nanami.client.NanamiClient;
+import com.jjkfruits.chars.megumi.client.MegumiClient;
+import com.jjkfruits.chars.yuta.client.YutaClient;
+import com.jjkfruits.chars.hakari.client.HakariClient;
+import com.jjkfruits.chars.higuruma.client.HigurumaClient;
+import com.jjkfruits.chars.jogo.client.JogoClient;
+import com.jjkfruits.chars.kashimo.client.KashimoClient;
+import com.jjkfruits.chars.choso.client.ChosoClient;
+import com.jjkfruits.chars.inumaki.client.InumakiClient;
+import com.jjkfruits.chars.toji.client.TojiClient;
+import com.jjkfruits.chars.mahito.client.MahitoClient;
+import com.jjkfruits.summons.client.SummonsClient;
 import com.jjkfruits.gojo.client.GojoClient;
 import com.jjkfruits.network.ScreenFxPayload;
 import com.jjkfruits.network.UseTechniquePayload;
@@ -62,6 +75,19 @@ public final class JJKClient {
 
         GojoClient.init(modBus);
         SukunaClient.init(modBus);
+        TodoClient.init(modBus);
+        NanamiClient.init(modBus);
+        MegumiClient.init(modBus);
+        YutaClient.init(modBus);
+        HakariClient.init(modBus);
+        HigurumaClient.init(modBus);
+        JogoClient.init(modBus);
+        KashimoClient.init(modBus);
+        ChosoClient.init(modBus);
+        InumakiClient.init(modBus);
+        TojiClient.init(modBus);
+        MahitoClient.init(modBus);
+        SummonsClient.init(modBus);
     }
 
     private static void cycle(net.minecraft.client.player.LocalPlayer player, CursedData data, int step) {
@@ -104,12 +130,19 @@ public final class JJKClient {
         }
         while (DOMAIN.consumeClick()) {
             Technique sel = selectedTechnique(data);
-            Sorcerer pref = sel != null && sel.owner != Sorcerer.SHARED ? sel.owner : (data.gojo ? Sorcerer.GOJO : Sorcerer.SUKUNA);
-            if (!data.has(pref)) {
-                pref = data.gojo ? Sorcerer.GOJO : Sorcerer.SUKUNA;
+            // The domain of the fruit whose technique is selected; otherwise the first owned fruit that has a domain.
+            Sorcerer pref = sel != null && sel.owner != Sorcerer.SHARED && Techniques.domainOf(sel.owner) != null ? sel.owner : null;
+            if (pref == null || !data.has(pref)) {
+                pref = null;
+                for (Sorcerer s : data.owned()) {
+                    if (Techniques.domainOf(s) != null) {
+                        pref = s;
+                        break;
+                    }
+                }
             }
-            Technique domain = Techniques.domainOf(pref);
-            if (domain != null && data.has(pref)) {
+            Technique domain = pref == null ? null : Techniques.domainOf(pref);
+            if (domain != null) {
                 ClientPacketDistributor.sendToServer(new UseTechniquePayload(domain.id));
             }
         }

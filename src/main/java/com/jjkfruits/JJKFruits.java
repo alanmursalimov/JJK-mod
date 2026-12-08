@@ -3,6 +3,19 @@ package com.jjkfruits;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.jjkfruits.chars.todo.TodoContent;
+import com.jjkfruits.chars.nanami.NanamiContent;
+import com.jjkfruits.chars.megumi.MegumiContent;
+import com.jjkfruits.chars.yuta.YutaContent;
+import com.jjkfruits.chars.hakari.HakariContent;
+import com.jjkfruits.chars.higuruma.HigurumaContent;
+import com.jjkfruits.chars.jogo.JogoContent;
+import com.jjkfruits.chars.kashimo.KashimoContent;
+import com.jjkfruits.chars.choso.ChosoContent;
+import com.jjkfruits.chars.inumaki.InumakiContent;
+import com.jjkfruits.chars.toji.TojiContent;
+import com.jjkfruits.chars.mahito.MahitoContent;
+import com.jjkfruits.summons.SummonsContent;
 import com.jjkfruits.core.CursedEvents;
 import com.jjkfruits.core.SharedTechniques;
 import com.jjkfruits.domain.DomainManager;
@@ -31,6 +44,19 @@ public class JJKFruits {
         // Character content. Each character owns its own registries and event listeners.
         GojoContent.init(modBus);
         SukunaContent.init(modBus);
+        TodoContent.init(modBus);
+        NanamiContent.init(modBus);
+        MegumiContent.init(modBus);
+        YutaContent.init(modBus);
+        HakariContent.init(modBus);
+        HigurumaContent.init(modBus);
+        JogoContent.init(modBus);
+        KashimoContent.init(modBus);
+        ChosoContent.init(modBus);
+        InumakiContent.init(modBus);
+        TojiContent.init(modBus);
+        MahitoContent.init(modBus);
+        SummonsContent.init(modBus);
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);
         DomainManager.registerGameEvents(NeoForge.EVENT_BUS);

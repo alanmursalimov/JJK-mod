@@ -32,7 +32,8 @@ public final class CursedHud {
         int right = g.guiWidth() - 8;
         int x = right - w;
         int y = g.guiHeight() - 34;
-        int barColor = data.gojo && data.sukuna ? 0xFFB060FF : data.gojo ? 0xFF3FA9FF : 0xFFE0303A;
+        java.util.List<com.jjkfruits.core.Sorcerer> owned = data.owned();
+        int barColor = owned.size() > 1 ? 0xFFB060FF : owned.isEmpty() ? 0xFFF2F2F2 : 0xFF000000 | owned.get(0).color;
         float frac = Math.max(0.0F, Math.min(1.0F, data.energy / data.maxEnergy()));
 
         // energy bar
