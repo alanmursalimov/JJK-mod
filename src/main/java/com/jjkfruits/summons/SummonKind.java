@@ -17,5 +17,7 @@ public enum SummonKind {
     /** Yuta: Rika, partial manifestation (fights beside Yuta for a while). */
     RIKA,
     /** Yuta: Rika, full manifestation (huge, stronger, shorter). */
-    RIKA_FULL
+    RIKA_FULL,
+    /** Mahito: a transfigured human (Idle Transfiguration). Created through {@link Summons#transfigure}; several may exist at once. */
+    TRANSFIGURED_HUMAN
 }
