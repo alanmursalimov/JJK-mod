@@ -1,1 +1,5 @@
-{}
+{
+  "command.jjkfruits.removepowers.done": "You gave up your power: %s.",
+  "command.jjkfruits.removepowers.none": "You have no cursed powers.",
+  "command.jjkfruits.removepowers.not_owned": "You don't have the power '%s'."
+}

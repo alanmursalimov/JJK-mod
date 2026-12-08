@@ -3,6 +3,9 @@ Install `jjkfruits-1.0.0.jar` on the **server and every client**. It works along
 
 ## The fruits (not craftable, not in creative, not obtainable with commands, hidden from JEI)
 - Powers come **only** from eating a fruit. There are no admin commands any more.
+- **`/removepowers`** removes all of **your own** powers; `/removepowers <fruit>` (e.g. `/removepowers gojo`, tab
+  completes the ones you have) removes just one. It never affects other players. The fruit is freed, so a new one can
+  be born again from a chest.
 - Each fruit is **unique**: only one copy of each can exist in the world, and only one person can ever eat it.
   Any extra copy crumbles to dust as soon as it lands in someone's inventory. If the one copy is destroyed
   (lava, the void, despawning), a new one can appear again.

@@ -59,6 +59,7 @@ public class JJKFruits {
         SummonsContent.init(modBus);
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);
+        com.jjkfruits.core.RemovePowersCommand.register(NeoForge.EVENT_BUS);
         DomainManager.registerGameEvents(NeoForge.EVENT_BUS);
         LOGGER.info("Jujutsu Cursed Fruits loaded");
     }
