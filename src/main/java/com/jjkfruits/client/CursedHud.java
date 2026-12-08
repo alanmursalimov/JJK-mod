@@ -1,0 +1,73 @@
+package com.jjkfruits.client;
+
+import com.jjkfruits.core.CursedData;
+import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Technique;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+
+/** Cursed energy bar and the selected technique, bottom right. Also draws screen flashes. */
+public final class CursedHud {
+    private CursedHud() {
+    }
+
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+        ScreenFx.renderFlash(g, delta);
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui) {
+            return;
+        }
+        CursedData data = CursedData.get(player);
+        if (!data.hasAny()) {
+            return;
+        }
+        Font font = mc.font;
+        int w = 92;
+        int right = g.guiWidth() - 8;
+        int x = right - w;
+        int y = g.guiHeight() - 34;
+        int barColor = data.gojo && data.sukuna ? 0xFFB060FF : data.gojo ? 0xFF3FA9FF : 0xFFE0303A;
+        float frac = Math.max(0.0F, Math.min(1.0F, data.energy / data.maxEnergy()));
+
+        // energy bar
+        g.fill(x - 1, y - 1, x + w + 1, y + 6, 0xC0000000);
+        g.fill(x, y, x + (int) (w * frac), y + 5, barColor);
+        g.fill(x, y, x + (int) (w * frac), y + 1, 0x60FFFFFF);
+        Component energy = Component.translatable("hud.jjkfruits.energy", (int) data.energy);
+        g.text(font, energy, right - font.width(energy), y - 10, 0xFFDDDDDD, true);
+
+        // selected technique + cooldown
+        Technique t = JJKClient.selectedTechnique(data);
+        if (t != null) {
+            long now = player.level().getGameTime();
+            Component name = Component.empty().append(t.name()).withColor(t.owner.color | 0xFF000000);
+            long cd = data.cooldownEnd(t.id) - now;
+            Component status = null;
+            int statusColor = 0xFFAAAAAA;
+            if (cd > 0) {
+                status = Component.literal((cd + 19) / 20 + "s");
+            } else if (t.isToggle() && t.isToggledOn(data)) {
+                status = Component.translatable("hud.jjkfruits.on");
+                statusColor = 0xFF7CFC7C;
+            }
+            // Right-aligned: [name] [status]
+            int statusW = status == null ? 0 : font.width(status) + 4;
+            int nameX = right - statusW - font.width(name);
+            g.text(font, name, nameX, y + 9, 0xFFFFFFFF, true);
+            if (status != null) {
+                g.text(font, status, right - font.width(status), y + 9, statusColor, true);
+            }
+        }
+        long burn = data.cooldownEnd(CursedPowers.BURNOUT) - player.level().getGameTime();
+        if (burn > 0) {
+            Component b = Component.translatable("hud.jjkfruits.burnout", (burn + 19) / 20);
+            g.text(font, b, right - font.width(b), y - 20, 0xFF888888, true);
+        }
+    }
+}

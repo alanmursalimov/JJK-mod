@@ -1,0 +1,122 @@
+package com.jjkfruits.client;
+
+import java.util.List;
+
+import org.lwjgl.glfw.GLFW;
+
+import com.jjkfruits.JJKFruits;
+import com.jjkfruits.core.CursedData;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.core.Technique;
+import com.jjkfruits.core.Techniques;
+import com.jjkfruits.gojo.client.GojoClient;
+import com.jjkfruits.network.ScreenFxPayload;
+import com.jjkfruits.network.UseTechniquePayload;
+import com.jjkfruits.sukuna.client.SukunaClient;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Client entry point: keys, HUD and screen effects. Character client code hooks in through GojoClient/SukunaClient. */
+@Mod(value = JJKFruits.MOD_ID, dist = Dist.CLIENT)
+public final class JJKClient {
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(JJKFruits.id("techniques"));
+
+    public static final KeyMapping USE = new KeyMapping("key.jjkfruits.use", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
+    public static final KeyMapping CYCLE = new KeyMapping("key.jjkfruits.cycle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+    public static final KeyMapping CYCLE_BACK = new KeyMapping("key.jjkfruits.cycle_back", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+    public static final KeyMapping DOMAIN = new KeyMapping("key.jjkfruits.domain", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+    public static final KeyMapping INFINITY = new KeyMapping("key.jjkfruits.infinity", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
+    /** Index into {@link Techniques#cycleFor} of the selected technique (client only). */
+    private static int selected;
+    /** For a player with both fruits: which domain the domain key opens. Follows the selected technique. */
+
+    public JJKClient(IEventBus modBus) {
+        modBus.addListener(RegisterKeyMappingsEvent.class, e -> {
+            e.registerCategory(CATEGORY);
+            e.register(USE);
+            e.register(CYCLE);
+            e.register(CYCLE_BACK);
+            e.register(DOMAIN);
+            e.register(INFINITY);
+        });
+        modBus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAbove(VanillaGuiLayers.HOTBAR, JJKFruits.id("cursed_hud"), CursedHud::render));
+        modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(ScreenFxPayload.TYPE, (p, ctx) -> ScreenFx.receive(p)));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> onClientTick());
+        NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeCameraAngles.class, ScreenFx::onCamera);
+
+        GojoClient.init(modBus);
+        SukunaClient.init(modBus);
+    }
+
+    private static void cycle(net.minecraft.client.player.LocalPlayer player, CursedData data, int step) {
+        List<Technique> list = Techniques.cycleFor(data);
+        if (!list.isEmpty()) {
+            selected = Math.floorMod(selected + step, list.size());
+            Technique t = list.get(selected);
+            player.sendOverlayMessage(Component.empty().append(t.name()).withColor(t.owner.color));
+        }
+    }
+
+    public static Technique selectedTechnique(CursedData data) {
+        List<Technique> list = Techniques.cycleFor(data);
+        if (list.isEmpty()) {
+            return null;
+        }
+        selected = Math.floorMod(selected, list.size());
+        return list.get(selected);
+    }
+
+    private static void onClientTick() {
+        ScreenFx.tick();
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) {
+            return;
+        }
+        CursedData data = CursedData.get(player);
+        while (CYCLE.consumeClick()) {
+            cycle(player, data, 1);
+        }
+        while (CYCLE_BACK.consumeClick()) {
+            cycle(player, data, -1);
+        }
+        while (USE.consumeClick()) {
+            Technique t = selectedTechnique(data);
+            if (t != null) {
+                ClientPacketDistributor.sendToServer(new UseTechniquePayload(t.id));
+            }
+        }
+        while (DOMAIN.consumeClick()) {
+            Technique sel = selectedTechnique(data);
+            Sorcerer pref = sel != null && sel.owner != Sorcerer.SHARED ? sel.owner : (data.gojo ? Sorcerer.GOJO : Sorcerer.SUKUNA);
+            if (!data.has(pref)) {
+                pref = data.gojo ? Sorcerer.GOJO : Sorcerer.SUKUNA;
+            }
+            Technique domain = Techniques.domainOf(pref);
+            if (domain != null && data.has(pref)) {
+                ClientPacketDistributor.sendToServer(new UseTechniquePayload(domain.id));
+            }
+        }
+        while (INFINITY.consumeClick()) {
+            if (data.gojo && Techniques.get("infinity") != null) {
+                ClientPacketDistributor.sendToServer(new UseTechniquePayload("infinity"));
+            }
+        }
+    }
+}

@@ -1,0 +1,526 @@
+package com.jjkfruits.sukuna.trial;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.jspecify.annotations.Nullable;
+
+import com.jjkfruits.JJKFruits;
+import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.sukuna.SukunaFX;
+import com.jjkfruits.sukuna.SukunaRegistry;
+import com.jjkfruits.sukuna.SukunaTasks;
+import com.jjkfruits.sukuna.boss.SukunaShadow;
+import com.jjkfruits.sukuna.domain.ShrineBuilder;
+import com.jjkfruits.util.FX;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * The trial "in your head": eating the Sukuna fruit sends the player into their own arena in the mindscape
+ * dimension, where the King of Curses' shadow waits. Win: back home with Sukuna's power. Lose: the lethal hit is
+ * cancelled, the player is sent back unharmed and the fruit drops at their feet. The inventory is never touched.
+ */
+public final class SukunaTrial {
+    public static final ResourceKey<Level> MINDSCAPE = ResourceKey.create(Registries.DIMENSION, JJKFruits.id("mindscape"));
+    public static final int ARENA_SPACING = 1024;
+    public static final int ARENA_Y = 80;
+    public static final int ARENA_RADIUS = 22;
+    public static final int BOSS_SPAWN_TICK = 40;
+    public static final int WIN_DELAY = 60;
+
+    /** One running trial (server memory only). */
+    public static final class Trial {
+        public final UUID ownerId;
+        public final int arena;
+        private final Vec3 center;
+        private final Vec3 spawn;
+        @Nullable UUID bossId;
+        int age;
+        int wonAt = -1;
+        boolean ending;
+
+        Trial(UUID ownerId, int arena) {
+            this.ownerId = ownerId;
+            this.arena = arena;
+            this.center = new Vec3(arena * ARENA_SPACING + 0.5, ARENA_Y, 0.5);
+            this.spawn = this.center.add(0, 0, 17);
+        }
+
+        public Vec3 center() {
+            return this.center;
+        }
+
+        public @Nullable ServerPlayer owner(MinecraftServer server) {
+            return server.getPlayerList().getPlayer(this.ownerId);
+        }
+    }
+
+    private static final Map<UUID, Trial> ACTIVE = new HashMap<>();
+    /** Players currently being moved by the trial itself (cross-dimension travel is otherwise blocked). */
+    private static final Set<UUID> MOVING = new HashSet<>();
+
+    private SukunaTrial() {
+    }
+
+    public static void register(IEventBus bus) {
+        bus.addListener(ServerTickEvent.Post.class, SukunaTrial::onServerTick);
+        bus.addListener(EventPriority.LOWEST, LivingDamageEvent.Pre.class, SukunaTrial::onDamage);
+        bus.addListener(EventPriority.HIGHEST, LivingDeathEvent.class, SukunaTrial::onDeath);
+        bus.addListener(PlayerEvent.PlayerLoggedInEvent.class, SukunaTrial::onLogin);
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, SukunaTrial::onLogout);
+        bus.addListener(EntityTravelToDimensionEvent.class, SukunaTrial::onTravel);
+        bus.addListener(BreakBlockEvent.class, SukunaTrial::onBreak);
+        bus.addListener(BlockEvent.EntityPlaceEvent.class, SukunaTrial::onPlace);
+        bus.addListener(ServerStoppingEvent.class, e -> {
+            // Saved TrialData brings everyone back (and returns the fruit) on their next login.
+            ACTIVE.clear();
+            MOVING.clear();
+        });
+    }
+
+    public static boolean inTrial(ServerPlayer player) {
+        return ACTIVE.containsKey(player.getUUID());
+    }
+
+    public static @Nullable Trial trialFor(SukunaShadow boss) {
+        for (Trial t : ACTIVE.values()) {
+            if (boss.getUUID().equals(t.bossId)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    // ---- start ----------------------------------------------------------------------------------------------
+
+    /** Called when the fruit has been eaten (server side, player does not have the power yet). */
+    public static void begin(ServerPlayer player, ItemStack eaten) {
+        // Start next tick: not in the middle of the item-use code.
+        SukunaTasks.later(1, () -> {
+            if (player.isAlive() && !player.isRemoved() && !player.hasDisconnected()) {
+                start(player);
+            } else if (!player.hasDisconnected()) {
+                giveFruit(player);
+            }
+        });
+    }
+
+    private static void start(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        if (ACTIVE.containsKey(player.getUUID()) || player.level().dimension() == MINDSCAPE) {
+            giveFruit(player);
+            return;
+        }
+        ServerLevel mind = server.getLevel(MINDSCAPE);
+        if (mind == null) {
+            JJKFruits.LOGGER.warn("Mindscape dimension missing; granting Sukuna's power without the trial");
+            CursedPowers.grant(player, Sorcerer.SUKUNA);
+            player.setHealth(player.getMaxHealth());
+            return;
+        }
+        player.stopRiding();
+        int arena = 0;
+        while (arenaUsed(arena)) {
+            arena++;
+        }
+        Trial trial = new Trial(player.getUUID(), arena);
+        buildArena(mind, BlockPos.containing(trial.center));
+        player.setData(SukunaRegistry.TRIAL.get(), new TrialData(true, player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
+        ACTIVE.put(player.getUUID(), trial);
+
+        ServerLevel from = player.level();
+        FX.implode(from, FX.dust(SukunaFX.CURSED_RED, 1.5F), player.position().add(0, 1, 0), 2.0, 60);
+        SukunaFX.sound(from, player.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.0F, 0.6F);
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, false));
+        FX.flash(player, 0x000000, 1.0F, 30);
+        move(player, mind, trial.spawn, 180.0F, 0.0F);
+        player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static boolean arenaUsed(int arena) {
+        for (Trial t : ACTIVE.values()) {
+            if (t.arena == arena) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void move(ServerPlayer player, ServerLevel level, Vec3 pos, float yRot, float xRot) {
+        MOVING.add(player.getUUID());
+        try {
+            player.teleport(new TeleportTransition(level, pos, Vec3.ZERO, yRot, xRot, TeleportTransition.DO_NOTHING));
+        } finally {
+            MOVING.remove(player.getUUID());
+        }
+    }
+
+    // ---- arena ----------------------------------------------------------------------------------------------
+
+    private static void buildArena(ServerLevel level, BlockPos c) {
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        int r = ARENA_RADIUS;
+        BlockState air = Blocks.AIR.defaultBlockState();
+        // clear leftovers from earlier trials
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r - 3, -3, -r - 3), c.offset(r + 3, 24, r + 3))) {
+            if (!level.getBlockState(p).isAir()) {
+                level.setBlock(p, air, flags);
+            }
+        }
+        // floor: dark tiles with red rings
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > r + 0.5) {
+                    continue;
+                }
+                BlockState s;
+                if (d > r - 1.0) {
+                    s = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+                } else if (Math.abs(d - 9) < 0.5 || Math.abs(d - 15) < 0.5) {
+                    s = Blocks.RED_NETHER_BRICKS.defaultBlockState();
+                } else {
+                    int h = Math.floorMod(dx * 73856093 ^ dz * 19349663, 7);
+                    s = h == 0 ? Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState() : h < 3 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+                }
+                level.setBlock(c.offset(dx, -1, dz), s, flags);
+                level.setBlock(c.offset(dx, -2, dz), Blocks.BLACKSTONE.defaultBlockState(), flags);
+            }
+        }
+        // ring of pillars with lanterns
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6;
+            BlockPos base = c.offset((int) Math.round(Math.cos(a) * (r - 1)), 0, (int) Math.round(Math.sin(a) * (r - 1)));
+            for (int y = 0; y < 5; y++) {
+                level.setBlock(base.above(y), (y == 4 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(), flags);
+            }
+            level.setBlock(base.above(5), Blocks.LANTERN.defaultBlockState(), flags);
+        }
+        // the shrine in the middle, its gate facing the player's spawn
+        ShrineBuilder.build((p, s) -> level.setBlock(p, s, flags), c, Direction.SOUTH);
+    }
+
+    // ---- ticking ----------------------------------------------------------------------------------------------
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        ServerLevel mind = server.getLevel(MINDSCAPE);
+        for (Trial trial : new ArrayList<>(ACTIVE.values())) {
+            ServerPlayer player = trial.owner(server);
+            if (player == null || mind == null || trial.ending) {
+                continue;
+            }
+            trial.age++;
+            if (player.level() != mind) {
+                // left somehow (another mod, admin tools): undo the trial
+                abort(player, trial, false);
+                continue;
+            }
+            tickTrial(mind, player, trial);
+        }
+    }
+
+    private static void tickTrial(ServerLevel mind, ServerPlayer player, Trial trial) {
+        Vec3 c = trial.center;
+        if (trial.age == 15) {
+            title(player, Component.translatable("title.jjkfruits.mindscape").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("subtitle.jjkfruits.mindscape").withStyle(ChatFormatting.GRAY), 10, 50, 20);
+            SukunaFX.sound(mind, c, SoundEvents.AMBIENT_CAVE.value(), 2.0F, 0.5F);
+        }
+        if (trial.age < BOSS_SPAWN_TICK && trial.age > 15) {
+            FX.implode(mind, FX.dust(0x0A0A0A, 1.5F), c.add(0, 1.2, 0), 3.0, 6);
+        }
+        if (trial.age == BOSS_SPAWN_TICK) {
+            spawnBoss(mind, trial);
+            title(player, Component.translatable("title.jjkfruits.boss").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                Component.translatable("subtitle.jjkfruits.boss").withStyle(ChatFormatting.RED), 5, 40, 15);
+        }
+        if (trial.age > BOSS_SPAWN_TICK && trial.wonAt < 0 && trial.age % 20 == 0) {
+            // boss lost (unloaded, removed by something): bring it back
+            if (trial.bossId == null || !(mind.getEntity(trial.bossId) instanceof SukunaShadow s) || !s.isAlive()) {
+                spawnBoss(mind, trial);
+            }
+        }
+        // keep the player in the arena
+        Vec3 p = player.position();
+        boolean inDomain = com.jjkfruits.domain.DomainManager.trappingDomain(player) != null;
+        double horiz = Math.sqrt((p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z));
+        if (p.y < c.y - 8 || p.y > c.y + 40 || !inDomain && horiz > ARENA_RADIUS + 6) {
+            move(player, mind, trial.spawn, 180.0F, 0.0F);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.resetFallDistance();
+        }
+        // ambience
+        if (trial.age % 4 == 0) {
+            {
+                double a = mind.getRandom().nextDouble() * Math.PI * 2;
+                double d = mind.getRandom().nextDouble() * ARENA_RADIUS;
+                FX.point(mind, FX.dust(SukunaFX.DARK_RED, 1.5F), c.add(Math.cos(a) * d, 0.5 + mind.getRandom().nextDouble() * 6, Math.sin(a) * d));
+            }
+        }
+        if (trial.wonAt >= 0 && trial.age - trial.wonAt >= WIN_DELAY) {
+            win(player, trial);
+        }
+    }
+
+    private static void spawnBoss(ServerLevel mind, Trial trial) {
+        SukunaShadow boss = SukunaRegistry.SUKUNA_SHADOW.get().create(mind, EntitySpawnReason.MOB_SUMMONED);
+        if (boss == null) {
+            return;
+        }
+        Vec3 c = trial.center;
+        boss.snapTo(c.x, c.y, c.z, 0.0F, 0.0F);
+        trial.bossId = boss.getUUID();
+        mind.addFreshEntity(boss);
+        SukunaFX.sound(mind, c, SoundEvents.WITHER_SPAWN, 0.8F, 0.7F);
+    }
+
+    public static void onBossKilled(SukunaShadow boss) {
+        Trial trial = trialFor(boss);
+        if (trial == null || trial.wonAt >= 0 || !(boss.level() instanceof ServerLevel level)) {
+            return;
+        }
+        trial.wonAt = trial.age;
+        ServerPlayer player = trial.owner(level.getServer());
+        if (player != null) {
+            title(player, Component.translatable("title.jjkfruits.victory").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                Component.translatable("subtitle.jjkfruits.victory").withStyle(ChatFormatting.GRAY), 10, 40, 10);
+            SukunaFX.sound(level, player.position(), SoundEvents.TOTEM_USE, 1.0F, 0.5F);
+        }
+    }
+
+    // ---- endings --------------------------------------------------------------------------------------------
+
+    private static void win(ServerPlayer player, Trial trial) {
+        trial.ending = true;
+        ServerLevel back = returnPlayer(player, trial);
+        CursedPowers.grant(player, Sorcerer.SUKUNA);
+        player.setHealth(player.getMaxHealth());
+        Vec3 c = player.position().add(0, 1.2, 0);
+        FX.explode(back, FX.dust(SukunaFX.CURSED_RED, 3.0F), c, 200, 1.0);
+        FX.explode(back, FX.dust(0x0A0A0A, 3.0F), c, 150, 0.7);
+        FX.blackFlash(back, c);
+        FX.ring(back, FX.dust(SukunaFX.CURSED_RED, 2.0F), player.position().add(0, 0.2, 0), 4.0, 60);
+        SukunaFX.sound(back, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 2.0F, 0.6F);
+        SukunaFX.sound(back, c, SoundEvents.WITHER_SPAWN, 1.2F, 0.5F);
+        FX.shakeAround(back, c, 48, 1.2F, 30);
+        FX.flashAround(back, c, 32, SukunaFX.CURSED_RED, 0.6F, 20);
+        title(player, Component.translatable("title.jjkfruits.awakened").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+            Component.translatable("subtitle.jjkfruits.awakened").withStyle(ChatFormatting.RED), 10, 70, 20);
+        back.getServer().getPlayerList().broadcastSystemMessage(
+            Component.translatable("message.jjkfruits.sukuna_awakened", player.getDisplayName()).withStyle(ChatFormatting.DARK_RED), false);
+    }
+
+    /** The trial is lost: nobody dies, the fruit drops at the return point. */
+    private static void fail(ServerPlayer player, Trial trial) {
+        if (trial.ending) {
+            return;
+        }
+        trial.ending = true;
+        ServerLevel back = returnPlayer(player, trial);
+        ItemEntity item = new ItemEntity(back, player.getX(), player.getY() + 0.5, player.getZ(),
+            com.jjkfruits.core.CursedFruitItem.returnFruit(back.getServer(), SukunaRegistry.SUKUNA_FRUIT.get()));
+        item.setPickUpDelay(30);
+        back.addFreshEntity(item);
+        FX.burst(back, FX.dust(SukunaFX.DARK_RED, 1.2F), player.position().add(0, 1, 0), 40, 0.6, 0.0);
+        SukunaFX.sound(back, player.position(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.0F, 0.6F);
+        title(player, Component.translatable("title.jjkfruits.rejected").withStyle(ChatFormatting.DARK_RED),
+            Component.translatable("subtitle.jjkfruits.rejected").withStyle(ChatFormatting.GRAY), 10, 50, 20);
+    }
+
+    /** Ended without a result (left the dimension, etc.): give the fruit back. */
+    private static void abort(ServerPlayer player, Trial trial, boolean teleport) {
+        trial.ending = true;
+        if (teleport) {
+            returnPlayer(player, trial);
+        } else {
+            finish(player, trial);
+            player.setData(SukunaRegistry.TRIAL.get(), TrialData.NONE);
+        }
+        giveFruit(player);
+    }
+
+    /** Remove the trial and its boss, restore the player's health, send them back. Returns the level they are in. */
+    private static ServerLevel returnPlayer(ServerPlayer player, Trial trial) {
+        finish(player, trial);
+        TrialData data = player.getData(SukunaRegistry.TRIAL.get());
+        player.setData(SukunaRegistry.TRIAL.get(), TrialData.NONE);
+        return sendBack(player, data);
+    }
+
+    private static void finish(ServerPlayer player, Trial trial) {
+        ACTIVE.remove(trial.ownerId);
+        MinecraftServer server = player.level().getServer();
+        ServerLevel mind = server.getLevel(MINDSCAPE);
+        if (mind != null && trial.bossId != null && mind.getEntity(trial.bossId) instanceof SukunaShadow boss) {
+            boss.discard();
+        }
+        player.setHealth(player.getMaxHealth());
+        player.clearFire();
+        player.resetFallDistance();
+        player.getActiveEffects().stream()
+            .filter(e -> e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
+            .map(MobEffectInstance::getEffect).toList()
+            .forEach(player::removeEffect);
+    }
+
+    private static ServerLevel sendBack(ServerPlayer player, TrialData data) {
+        MinecraftServer server = player.level().getServer();
+        ServerLevel level = data.active() ? server.getLevel(data.returnLevel()) : null;
+        Vec3 pos = data.returnPos();
+        float yRot = data.yRot();
+        float xRot = data.xRot();
+        if (level == null || level.dimension() == MINDSCAPE) {
+            level = server.overworld();
+            pos = Vec3.atBottomCenterOf(level.getRespawnData().pos());
+            yRot = 0.0F;
+            xRot = 0.0F;
+        }
+        move(player, level, pos, yRot, xRot);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        return level;
+    }
+
+    private static void giveFruit(ServerPlayer player) {
+        ItemStack fruit = com.jjkfruits.core.CursedFruitItem.returnFruit(player.level().getServer(), SukunaRegistry.SUKUNA_FRUIT.get());
+        if (!player.getInventory().add(fruit)) {
+            player.drop(fruit, false, false);
+        }
+    }
+
+    private static void title(ServerPlayer p, Component title, Component sub, int in, int stay, int out) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(in, stay, out));
+        p.connection.send(new ClientboundSetTitleTextPacket(title));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
+    }
+
+    // ---- events ---------------------------------------------------------------------------------------------
+
+    /** The lethal hit never lands: cancel it and lose the trial instead. */
+    private static void onDamage(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Trial trial = ACTIVE.get(player.getUUID());
+        if (trial == null) {
+            return;
+        }
+        if (trial.ending || trial.wonAt >= 0) {
+            event.setNewDamage(0.0F);
+            return;
+        }
+        if (event.getNewDamage() >= player.getHealth() + player.getAbsorptionAmount()) {
+            event.setNewDamage(0.0F);
+            loseNextTick(player, trial);
+        }
+    }
+
+    private static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && ACTIVE.get(player.getUUID()) instanceof Trial trial) {
+            event.setCanceled(true);
+            player.setHealth(1.0F);
+            loseNextTick(player, trial);
+        }
+    }
+
+    private static void loseNextTick(ServerPlayer player, Trial trial) {
+        if (trial.ending) {
+            return;
+        }
+        trial.ending = true; // stop ticking and block further damage
+        player.invulnerableTime = 40;
+        SukunaTasks.later(1, () -> {
+            trial.ending = false;
+            fail(player, trial);
+        });
+    }
+
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Trial trial = ACTIVE.remove(player.getUUID());
+            if (trial != null) {
+                ServerLevel mind = player.level().getServer().getLevel(MINDSCAPE);
+                if (mind != null && trial.bossId != null && mind.getEntity(trial.bossId) instanceof SukunaShadow boss) {
+                    boss.discard();
+                }
+            }
+        }
+    }
+
+    /** A trial interrupted by logout or server stop: return the player and give the fruit back. */
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        TrialData data = player.getData(SukunaRegistry.TRIAL.get());
+        if (data.active() && !ACTIVE.containsKey(player.getUUID())) {
+            player.setData(SukunaRegistry.TRIAL.get(), TrialData.NONE);
+            player.setHealth(player.getMaxHealth());
+            sendBack(player, data);
+            giveFruit(player);
+            player.sendSystemMessage(Component.translatable("message.jjkfruits.trial_interrupted").withStyle(ChatFormatting.GRAY));
+        } else if (!data.active() && player.level().dimension() == MINDSCAPE && !ACTIVE.containsKey(player.getUUID())) {
+            sendBack(player, TrialData.NONE);
+        }
+    }
+
+    private static void onTravel(EntityTravelToDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && ACTIVE.containsKey(player.getUUID()) && !MOVING.contains(player.getUUID())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onBreak(BreakBlockEvent event) {
+        if (event.getLevel() instanceof Level level && level.dimension() == MINDSCAPE && !event.getPlayer().isCreative()) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof Level level && level.dimension() == MINDSCAPE
+            && !(event.getEntity() instanceof ServerPlayer p && p.isCreative())) {
+            event.setCanceled(true);
+        }
+    }
+}

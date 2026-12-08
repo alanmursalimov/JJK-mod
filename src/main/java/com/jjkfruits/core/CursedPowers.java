@@ -1,0 +1,189 @@
+package com.jjkfruits.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.ToDoubleBiFunction;
+
+import com.jjkfruits.JJKFruits;
+import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.registry.ModAttachments;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Server-side helpers shared by both characters. */
+public final class CursedPowers {
+    /** Called whenever a player's powers must be (re)applied: login, respawn, dimension change, grant, revoke. */
+    public interface RefreshHook {
+        void refresh(ServerPlayer player, CursedData data);
+    }
+
+    private static final List<RefreshHook> REFRESH_HOOKS = new ArrayList<>();
+    /** Multipliers on technique cost: (player, technique) -> factor. All factors are multiplied. */
+    private static final List<ToDoubleBiFunction<ServerPlayer, Technique>> COST_MODIFIERS = new ArrayList<>();
+
+    public static final ResourceKey<DamageType> CURSED_TECHNIQUE = damageKey("cursed_technique");
+    public static final ResourceKey<DamageType> HOLLOW_PURPLE = damageKey("hollow_purple");
+    public static final ResourceKey<DamageType> DOMAIN = damageKey("domain");
+    public static final ResourceKey<DamageType> SLASH = damageKey("slash");
+    public static final ResourceKey<DamageType> FLAME = damageKey("flame");
+    /** Sukuna's World Cutting Slash: cuts space itself, so it ignores Infinity. */
+    public static final ResourceKey<DamageType> WORLD_SLASH = damageKey("world_slash");
+    /** Damage types in this tag pass through Gojo's Infinity. */
+    public static final net.minecraft.tags.TagKey<DamageType> BYPASSES_INFINITY =
+        net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE, JJKFruits.id("bypasses_infinity"));
+
+    /** Cooldown key: technique burnout after a domain closes (only Reverse Cursed Technique works). */
+    public static final String BURNOUT = "burnout";
+    /** Cooldown key: cursed energy is stuck at 0 and does not regenerate (after the 200% Hollow Purple). */
+    public static final String EXHAUSTED = "exhausted";
+
+    private CursedPowers() {
+    }
+
+    private static ResourceKey<DamageType> damageKey(String name) {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, JJKFruits.id(name));
+    }
+
+    public static void addRefreshHook(RefreshHook hook) {
+        REFRESH_HOOKS.add(hook);
+    }
+
+    public static void addCostModifier(ToDoubleBiFunction<ServerPlayer, Technique> modifier) {
+        COST_MODIFIERS.add(modifier);
+    }
+
+    public static void refresh(ServerPlayer player) {
+        CursedData data = CursedData.get(player);
+        for (RefreshHook hook : REFRESH_HOOKS) {
+            hook.refresh(player, data);
+        }
+    }
+
+    public static void grant(ServerPlayer player, Sorcerer sorcerer) {
+        CursedData data = CursedData.get(player);
+        if (sorcerer == Sorcerer.GOJO) {
+            data.gojo = true;
+        } else if (sorcerer == Sorcerer.SUKUNA) {
+            data.sukuna = true;
+        }
+        if (sorcerer != Sorcerer.SHARED) {
+            FruitRegistry.get(player.level().getServer()).setOwner(sorcerer, player.getUUID());
+        }
+        data.energy = data.maxEnergy();
+        sync(player);
+        refresh(player);
+    }
+
+    public static void revoke(ServerPlayer player, Sorcerer sorcerer) {
+        CursedData data = CursedData.get(player);
+        if (sorcerer == Sorcerer.GOJO || sorcerer == Sorcerer.SHARED) {
+            data.gojo = false;
+            data.infinity = false;
+            data.floating = false;
+        }
+        if (sorcerer == Sorcerer.SUKUNA || sorcerer == Sorcerer.SHARED) {
+            data.sukuna = false;
+        }
+        data.energy = Math.min(data.energy, data.maxEnergy());
+        sync(player);
+        refresh(player);
+    }
+
+    public static void sync(ServerPlayer player) {
+        CursedData.get(player).consumeDirty();
+        player.syncData(ModAttachments.CURSED.get());
+    }
+
+    public static float costFor(ServerPlayer player, Technique technique, CursedData data) {
+        double factor = 1.0;
+        for (ToDoubleBiFunction<ServerPlayer, Technique> m : COST_MODIFIERS) {
+            factor *= m.applyAsDouble(player, technique);
+        }
+        return (float) (technique.cost(player, data) * factor);
+    }
+
+    /** Full server-side use flow: ownership, paralysis, cooldown, energy, then activate. */
+    public static void tryUse(ServerPlayer player, Technique technique) {
+        CursedData data = CursedData.get(player);
+        if (!data.has(technique.owner) || player.isSpectator() || !player.isAlive()) {
+            return;
+        }
+        if (DomainManager.isParalyzed(player)) {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.paralyzed").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (data.onCooldown(BURNOUT, now) && !technique.id.equals("reverse_cursed_technique") && !technique.isToggledOn(data)) {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.burnout").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            return;
+        }
+        boolean switchingOff = technique.isToggle() && technique.isToggledOn(data);
+        if (!switchingOff && data.onCooldown(technique.id, now)) {
+            long left = (data.cooldownEnd(technique.id) - now + 19) / 20;
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.cooldown", technique.name(), left).withStyle(technique.owner.chat));
+            return;
+        }
+        float cost = switchingOff ? 0.0F : costFor(player, technique, data);
+        if (!player.isCreative() && data.energy < cost) {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.no_energy").withStyle(net.minecraft.ChatFormatting.GRAY));
+            return;
+        }
+        if (technique.activate(player, data)) {
+            if (!player.isCreative()) {
+                data.trySpend(cost);
+            }
+            if (!switchingOff) {
+                data.setCooldown(technique.id, now, technique.cooldown(player, data));
+            }
+            data.markDirty();
+        }
+    }
+
+    // ---- damage helpers -------------------------------------------------------------------------------------
+
+    public static DamageSource damage(ServerLevel level, ResourceKey<DamageType> type, Entity attacker) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), attacker);
+    }
+
+    public static DamageSource damage(ServerLevel level, ResourceKey<DamageType> type, Entity direct, Entity attacker) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), direct, attacker);
+    }
+
+    // ---- block rules ----------------------------------------------------------------------------------------
+
+    /**
+     * Whether a technique may remove this block. Never: air, unbreakable blocks (bedrock, barriers, portals frames),
+     * domain blocks or blocks inside an open domain. With {@code protectObsidian}: obsidian and crying obsidian too
+     * (Blue). Reinforced deepslate is unbreakable already.
+     */
+    public static boolean canTechniqueBreak(ServerLevel level, BlockPos pos, BlockState state, boolean protectObsidian) {
+        if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0F) {
+            return false;
+        }
+        if (state.is(Blocks.BEDROCK) || state.is(Blocks.END_PORTAL) || state.is(Blocks.END_GATEWAY) || state.is(Blocks.NETHER_PORTAL)) {
+            return false;
+        }
+        if (protectObsidian && (state.is(Blocks.OBSIDIAN) || state.is(Blocks.CRYING_OBSIDIAN))) {
+            return false;
+        }
+        if (DomainManager.isProtected(level, pos)) {
+            return false;
+        }
+        return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+    }
+
+    public static boolean isSorcerer(Player player) {
+        return CursedData.get(player).hasAny();
+    }
+}
