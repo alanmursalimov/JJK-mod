@@ -1,0 +1,15 @@
+{
+  "item.jjkfruits.nanami_fruit": "Nanami's Fruit",
+  "title.jjkfruits.nanami": "Ratio Technique",
+  "subtitle.jjkfruits.nanami": "Seven to three. Find the weak point.",
+  "technique.jjkfruits.nanami_collapse": "Collapse",
+  "technique.jjkfruits.nanami_overtime": "Overtime",
+  "technique.jjkfruits.nanami_machete_slash": "Machete Slash",
+  "message.jjkfruits.nanami.collapse_no_target": "Nothing within reach to Collapse",
+  "message.jjkfruits.nanami.not_overtime": "Not overtime yet",
+  "message.jjkfruits.nanami.overtime_on": "Overtime. The clock says it's after six.",
+  "message.jjkfruits.nanami.overtime_off": "Overtime ends. Back to work.",
+  "message.jjkfruits.nanami.overtime_sunrise": "Sunrise. Overtime is over.",
+  "message.jjkfruits.nanami.slash_no_target": "Nothing in front of the blade",
+  "message.jjkfruits.nanami.weak_point": "7:3"
+}
