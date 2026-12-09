@@ -18,5 +18,14 @@
   "message.jjkfruits.higuruma_sealed_you": "Confiscation: your cursed techniques are sealed for 2 minutes.",
   "message.jjkfruits.higuruma_sword_given": "The Executioner's Sword is yours for 60 seconds.",
   "message.jjkfruits.higuruma_sword_crumbles": "The Executioner's Sword crumbles to dust.",
-  "message.jjkfruits.higuruma_sword_used": "Sentence carried out."
+  "message.jjkfruits.higuruma_sword_used": "Sentence carried out.",
+  "entity.jjkfruits.higuruma_judgeman": "Judgeman",
+  "message.jjkfruits.higuruma_jm_prefix": "JUDGEMAN: ",
+  "message.jjkfruits.higuruma_jm_open": "This court is now in session. The defendant will be brought forward.",
+  "message.jjkfruits.higuruma_jm_charge": "%s, you stand accused of killing. Take your place in the dock.",
+  "message.jjkfruits.higuruma_jm_weigh": "The court weighs the evidence...",
+  "message.jjkfruits.higuruma_jm_guilty": "The scales have tipped. %s is found GUILTY.",
+  "message.jjkfruits.higuruma_jm_not_guilty": "The scales are level. %s is found NOT GUILTY. This court is adjourned.",
+  "message.jjkfruits.higuruma_jm_sentence_player": "The sentence: Confiscation. Your cursed techniques are forfeit.",
+  "message.jjkfruits.higuruma_jm_sentence_mob": "The sentence: the defendant's strength is forfeit. The Executioner's Sword is granted."
 }

@@ -8,6 +8,8 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
 import com.jjkfruits.registry.ModBlocks;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
@@ -15,6 +17,8 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,6 +27,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class HigurumaContent {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JJKFruits.MOD_ID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(JJKFruits.MOD_ID);
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(JJKFruits.MOD_ID);
+
+    /** The Judgeman of Deadly Sentencing (only exists while the court is open). */
+    public static final DeferredHolder<EntityType<?>, EntityType<Judgeman>> JUDGEMAN = ENTITIES.registerEntityType("higuruma_judgeman", Judgeman::new,
+        MobCategory.MISC, b -> b.sized(1.2F, 3.4F).eyeHeight(3.0F).fireImmune().noLootTable().noSummon().clientTrackingRange(10));
 
     public static final DeferredItem<CursedFruitItem> HIGURUMA_FRUIT = ITEMS.registerItem("higuruma_fruit",
         p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.HIGURUMA, (pl, st) -> FruitFanfare.eat(pl, Sorcerer.HIGURUMA)));
@@ -44,6 +53,8 @@ public final class HigurumaContent {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         BLOCKS.register(modBus);
+        ENTITIES.register(modBus);
+        modBus.addListener(EntityAttributeCreationEvent.class, e -> e.put(JUDGEMAN.get(), Judgeman.createAttributes().build()));
         FruitBirth.register(Sorcerer.HIGURUMA, Items.BOOK);
         HigurumaTechniques.init();
         HigurumaEvents.register(NeoForge.EVENT_BUS);
