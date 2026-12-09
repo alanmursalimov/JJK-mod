@@ -37,7 +37,7 @@ public final class GojoClient {
         modBus.addListener(RegisterRenderStateModifiersEvent.class, e -> e.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
             @Override
             public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
-                boolean glow = avatar instanceof Player p && CursedData.get(p).gojo && !GojoEvents.wearsBlindfold(p) && !p.isInvisible();
+                boolean glow = avatar instanceof Player p && CursedData.get(p).hasPowers(com.jjkfruits.core.Sorcerer.GOJO) && !GojoEvents.wearsBlindfold(p) && !p.isInvisible();
                 state.setRenderData(SIX_EYES_GLOW, glow ? Boolean.TRUE : null);
             }
         }));

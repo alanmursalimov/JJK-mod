@@ -1,5 +1,20 @@
 {
   "command.jjkfruits.removepowers.done": "You gave up your power: %s.",
   "command.jjkfruits.removepowers.none": "You have no cursed powers.",
-  "command.jjkfruits.removepowers.not_owned": "You don't have the power '%s'."
+  "command.jjkfruits.removepowers.not_owned": "You don't have the power '%s'.",
+
+  "technique.jjkfruits.cursed_energy_infusion": "Cursed Energy Infusion",
+  "message.jjkfruits.infusion_on": "Cursed energy flows into your weapon",
+  "message.jjkfruits.infusion_on_no_weapon": "Cursed Energy Infusion: ON (hold a weapon)",
+  "message.jjkfruits.infusion_off": "Cursed Energy Infusion: OFF",
+  "message.jjkfruits.infusion_out": "Out of cursed energy: the infusion fades",
+
+  "message.jjkfruits.domain_clash_won": "DOMAIN CLASH! %s overpowers %s and shatters it!",
+  "message.jjkfruits.domain_clash_you_won": "Your domain is more perfect (%s vs %s): it holds!",
+  "message.jjkfruits.domain_clash_you_lost": "Your domain is less perfect (%s vs %s): it shatters!",
+
+  "message.jjkfruits.jackpot_borrowed": "Jackpot! Limitless and Fuga borrowed",
+  "message.jjkfruits.jackpot_borrowed_limitless": "Jackpot! Limitless borrowed",
+  "message.jjkfruits.jackpot_borrowed_fuga": "Jackpot! Fuga borrowed",
+  "message.jjkfruits.jackpot_borrowed_hint": "Until the jackpot ends: Gojo's techniques (Blue, Red, Purple, Blink, Float), Infinity (B), Six Eyes, Unlimited Void (V) and Sukuna's Fuga are yours."
 }

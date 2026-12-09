@@ -129,7 +129,7 @@ public final class BlueTask implements GojoTasks.Task {
     /** Toggle mode: keep going while switched on and paid for, and move towards the crosshair. */
     private boolean steer() {
         CursedData data = CursedData.get(this.caster);
-        if (!data.blueActive || !data.gojo || !this.caster.isAlive() || this.caster.hasDisconnected() || this.caster.level() != this.level) {
+        if (!data.blueActive || !data.hasPowers(com.jjkfruits.core.Sorcerer.GOJO) || !this.caster.isAlive() || this.caster.hasDisconnected() || this.caster.level() != this.level) {
             return false;
         }
         if (!this.caster.isCreative() && !data.trySpend(this.maximumOutput ? DRAIN_MAXIMUM : DRAIN)) {

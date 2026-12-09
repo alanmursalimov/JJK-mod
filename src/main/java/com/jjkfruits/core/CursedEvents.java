@@ -35,6 +35,7 @@ public final class CursedEvents {
         bus.addListener(CursedEvents::onRespawn);
         bus.addListener(CursedEvents::onChangeDimension);
         bus.addListener(CursedEvents::onBlackFlash);
+        CursedInfusion.register(bus);
     }
 
     /**

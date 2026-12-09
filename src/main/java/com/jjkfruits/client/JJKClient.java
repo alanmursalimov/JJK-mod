@@ -108,8 +108,36 @@ public final class JJKClient {
         return list.get(selected);
     }
 
+    /**
+     * Which domain the domain key casts: a borrowed domain first (Hakari's jackpot: Unlimited Void), then the domain
+     * of the fruit whose technique is selected, otherwise the first usable domain of an owned fruit.
+     */
+    private static Technique domainToCast(CursedData data) {
+        for (Sorcerer s : data.borrowed()) {
+            Technique d = Techniques.domainOf(s);
+            if (d != null && Techniques.canUse(data, d)) {
+                return d;
+            }
+        }
+        Technique sel = selectedTechnique(data);
+        if (sel != null && sel.owner != Sorcerer.SHARED) {
+            Technique d = Techniques.domainOf(sel.owner);
+            if (d != null && Techniques.canUse(data, d)) {
+                return d;
+            }
+        }
+        for (Sorcerer s : data.owned()) {
+            Technique d = Techniques.domainOf(s);
+            if (d != null && Techniques.canUse(data, d)) {
+                return d;
+            }
+        }
+        return null;
+    }
+
     private static void onClientTick() {
         ScreenFx.tick();
+        InfusionAura.tick();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -129,25 +157,14 @@ public final class JJKClient {
             }
         }
         while (DOMAIN.consumeClick()) {
-            Technique sel = selectedTechnique(data);
-            // The domain of the fruit whose technique is selected; otherwise the first owned fruit that has a domain.
-            Sorcerer pref = sel != null && sel.owner != Sorcerer.SHARED && Techniques.domainOf(sel.owner) != null ? sel.owner : null;
-            if (pref == null || !data.has(pref)) {
-                pref = null;
-                for (Sorcerer s : data.owned()) {
-                    if (Techniques.domainOf(s) != null) {
-                        pref = s;
-                        break;
-                    }
-                }
-            }
-            Technique domain = pref == null ? null : Techniques.domainOf(pref);
+            Technique domain = domainToCast(data);
             if (domain != null) {
                 ClientPacketDistributor.sendToServer(new UseTechniquePayload(domain.id));
             }
         }
         while (INFINITY.consumeClick()) {
-            if (data.gojo && Techniques.get("infinity") != null) {
+            Technique inf = Techniques.get("infinity");
+            if (inf != null && Techniques.canUse(data, inf)) {
                 ClientPacketDistributor.sendToServer(new UseTechniquePayload("infinity"));
             }
         }

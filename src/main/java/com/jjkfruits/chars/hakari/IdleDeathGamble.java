@@ -44,6 +44,8 @@ public final class IdleDeathGamble extends Domain {
     public static final int JACKPOT_TICKS = 5020;
     /** Saved in CursedData vars: game time when the jackpot ends. */
     public static final String JACKPOT_VAR = "hakari.jackpot_end";
+    /** Saved and synced in CursedData vars: 1 while the jackpot runs (the client reads it for borrowed powers). */
+    public static final String JACKPOT_FLAG = "hakari.jackpot";
 
     private int nextRoll = 40;
     private boolean rolling;
@@ -184,8 +186,10 @@ public final class IdleDeathGamble extends Domain {
         }
         CursedData data = CursedData.get(player);
         data.setVar(JACKPOT_VAR, (double) (this.level.getGameTime() + JACKPOT_TICKS));
+        data.setVar(JACKPOT_FLAG, 1.0);
         data.energy = data.maxEnergy();
         data.markDirty();
+        CursedPowers.sync(player);
 
         announce(Component.translatable("message.jjkfruits.hakari_jackpot").withColor(HakariTechniques.gold()),
             Component.translatable("message.jjkfruits.hakari_jackpot_sub").withColor(0xFFF2B0));
@@ -196,6 +200,7 @@ public final class IdleDeathGamble extends Domain {
         this.level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 0.8F);
         FX.flash(player, HakariTechniques.gold(), 0.8F, 30);
         FX.shake(player, 0.5F, 20);
+        HakariEvents.announceBorrowed(player, data);
         close();
     }
 
