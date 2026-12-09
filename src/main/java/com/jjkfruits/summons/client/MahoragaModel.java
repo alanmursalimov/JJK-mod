@@ -24,12 +24,16 @@ public class MahoragaModel extends HumanoidModel<MahoragaRenderState> {
 
     private static final float ARM_X = 7.5F;
     private static final float IDLE_SPREAD = 0.12F;
+    private static final float TAIL_LIFT = 0.55F;
+    private static final float TAIL_BEND = -0.2F;
+    private static final float[] WING_Z = {0.22F, -0.25F, -0.22F, 0.25F};
 
     private final ModelPart wheel;
     private final ModelPart wingRu;
     private final ModelPart wingRl;
     private final ModelPart wingLu;
     private final ModelPart wingLl;
+    private final ModelPart[] tail = new ModelPart[4];
 
     public MahoragaModel(ModelPart root) {
         super(root);
@@ -38,6 +42,10 @@ public class MahoragaModel extends HumanoidModel<MahoragaRenderState> {
         this.wingRl = this.head.getChild("wing_rl");
         this.wingLu = this.head.getChild("wing_lu");
         this.wingLl = this.head.getChild("wing_ll");
+        this.tail[0] = this.head.getChild("tail0");
+        this.tail[1] = this.tail[0].getChild("tail1");
+        this.tail[2] = this.tail[1].getChild("tail2");
+        this.tail[3] = this.tail[2].getChild("tail3");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -60,49 +68,60 @@ public class MahoragaModel extends HumanoidModel<MahoragaRenderState> {
 
         head.addOrReplaceChild("wing_ru", CubeListBuilder.create()
             .texOffs(104, 15).addBox(-6F, -1.5F, -0.25F, 6F, 3F, 0.5F)
-            .texOffs(118, 15).addBox(-9F, -1F, -0.25F, 3F, 2F, 0.5F), PartPose.offsetAndRotation(-4F, -5.5F, -1.5F, 0F, 0.45F, -0.2F));
+            .texOffs(118, 15).addBox(-9F, -1F, -0.25F, 3F, 2F, 0.5F), PartPose.offsetAndRotation(-0.4F, -6.2F, -4.35F, 0F, 0.12F, 0.22F));
         head.addOrReplaceChild("wing_rl", CubeListBuilder.create()
             .texOffs(0, 31).addBox(-5F, -1F, -0.25F, 5F, 2F, 0.5F)
-            .texOffs(12, 31).addBox(-7.5F, -0.6F, -0.25F, 2.5F, 1.2F, 0.5F), PartPose.offsetAndRotation(-4F, -3.8F, -1.5F, 0F, 0.45F, 0.25F));
+            .texOffs(12, 31).addBox(-7.5F, -0.6F, -0.25F, 2.5F, 1.2F, 0.5F), PartPose.offsetAndRotation(-0.4F, -4.6F, -4.5F, 0F, 0.12F, -0.25F));
         head.addOrReplaceChild("wing_lu", CubeListBuilder.create()
             .texOffs(20, 31).addBox(0F, -1.5F, -0.25F, 6F, 3F, 0.5F)
-            .texOffs(34, 31).addBox(6F, -1F, -0.25F, 3F, 2F, 0.5F), PartPose.offsetAndRotation(4F, -5.5F, -1.5F, 0F, -0.45F, 0.2F));
+            .texOffs(34, 31).addBox(6F, -1F, -0.25F, 3F, 2F, 0.5F), PartPose.offsetAndRotation(0.4F, -6.2F, -4.35F, 0F, -0.12F, -0.22F));
         head.addOrReplaceChild("wing_ll", CubeListBuilder.create()
             .texOffs(42, 31).addBox(0F, -1F, -0.25F, 5F, 2F, 0.5F)
-            .texOffs(54, 31).addBox(5F, -0.6F, -0.25F, 2.5F, 1.2F, 0.5F), PartPose.offsetAndRotation(4F, -3.8F, -1.5F, 0F, -0.45F, -0.25F));
+            .texOffs(54, 31).addBox(5F, -0.6F, -0.25F, 2.5F, 1.2F, 0.5F), PartPose.offsetAndRotation(0.4F, -4.6F, -4.5F, 0F, -0.12F, 0.25F));
+
+        // Tail from the back of the head, hanging down the back in four segments.
+        PartDefinition tail0 = head.addOrReplaceChild("tail0", CubeListBuilder.create()
+            .texOffs(62, 31).addBox(-1.4F, 0F, -1.4F, 2.8F, 5F, 2.8F), PartPose.offsetAndRotation(0F, -6F, 3.6F, TAIL_LIFT, 0F, 0F));
+        PartDefinition tail1 = tail0.addOrReplaceChild("tail1", CubeListBuilder.create()
+            .texOffs(74, 31).addBox(-1.2F, 0F, -1.2F, 2.4F, 5F, 2.4F), PartPose.offsetAndRotation(0F, 4.6F, 0F, TAIL_BEND, 0F, 0F));
+        PartDefinition tail2 = tail1.addOrReplaceChild("tail2", CubeListBuilder.create()
+            .texOffs(86, 31).addBox(-1F, 0F, -1F, 2F, 4.5F, 2F), PartPose.offsetAndRotation(0F, 4.6F, 0F, TAIL_BEND, 0F, 0F));
+        tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
+            .texOffs(94, 31).addBox(-0.8F, 0F, -0.8F, 1.6F, 4F, 1.6F)
+            .texOffs(102, 31).addBox(-0.5F, 4F, -0.5F, 1F, 1.5F, 1F), PartPose.offsetAndRotation(0F, 4.2F, 0F, TAIL_BEND * 0.75F, 0F, 0F));
 
         // The dharma wheel lies flat (horizontal) above the head and spins around the vertical axis.
         PartDefinition wheel = head.addOrReplaceChild("wheel", CubeListBuilder.create()
-            .texOffs(62, 31).addBox(-1.5F, -1F, -1.5F, 3F, 2F, 3F), PartPose.offset(0F, -14F, 0F));
+            .texOffs(106, 31).addBox(-1.5F, -1F, -1.5F, 3F, 2F, 3F), PartPose.offset(0F, -14F, 0F));
         for (int k = 0; k < 8; k++) {
             wheel.addOrReplaceChild("spoke" + k, CubeListBuilder.create()
-                .texOffs(74, 31).addBox(-0.5F, -0.5F, 1.5F, 1F, 1F, 5.5F)
-                .texOffs(88, 31).addBox(-3F, -0.75F, 6.5F, 6F, 1.5F, 1F)
-                .texOffs(102, 31).addBox(-0.5F, -0.5F, 7.5F, 1F, 1F, 2.5F)
-                .texOffs(110, 31).addBox(-1F, -1F, 10F, 2F, 2F, 1.5F), PartPose.rotation(0F, k * Mth.PI / 4F, 0F));
+            .texOffs(0, 39).addBox(-0.5F, -0.5F, 1.5F, 1F, 1F, 5.5F)
+            .texOffs(14, 39).addBox(-3F, -0.75F, 6.5F, 6F, 1.5F, 1F)
+            .texOffs(28, 39).addBox(-0.5F, -0.5F, 7.5F, 1F, 1F, 2.5F)
+            .texOffs(36, 39).addBox(-1F, -1F, 10F, 2F, 2F, 1.5F), PartPose.rotation(0F, k * Mth.PI / 4F, 0F));
         }
 
         root.addOrReplaceChild("right_arm", CubeListBuilder.create()
-            .texOffs(0, 38).addBox(-3.5F, -2.5F, -3F, 6F, 5F, 6F)
-            .texOffs(24, 38).addBox(-3F, 2F, -2.5F, 5F, 5F, 5F)
-            .texOffs(44, 38).addBox(-3.2F, 7F, -2.7F, 5.4F, 5.5F, 5.4F)
-            .texOffs(68, 38).addBox(-3F, 12.5F, -2.5F, 5F, 3F, 5F)
-            .texOffs(88, 38).addBox(-3.6F, 8F, -3.1F, 6.2F, 2.5F, 6.2F)
-            .texOffs(116, 38).addBox(-4.4F, 6F, -1.2F, 0.8F, 13F, 2.4F)
-            .texOffs(0, 54).addBox(-4.4F, 19F, -0.7F, 0.8F, 1.5F, 1.4F), PartPose.offsetAndRotation(-ARM_X, 1F, 0F, 0F, 0F, IDLE_SPREAD));
+            .texOffs(44, 39).addBox(-3.5F, -2.5F, -3F, 6F, 5F, 6F)
+            .texOffs(68, 39).addBox(-3F, 2F, -2.5F, 5F, 5F, 5F)
+            .texOffs(88, 39).addBox(-3.2F, 7F, -2.7F, 5.4F, 5.5F, 5.4F)
+            .texOffs(0, 51).addBox(-3F, 12.5F, -2.5F, 5F, 3F, 5F)
+            .texOffs(20, 51).addBox(-3.6F, 8F, -3.1F, 6.2F, 2.5F, 6.2F)
+            .texOffs(48, 51).addBox(-4.4F, 6F, -1.2F, 0.8F, 13F, 2.4F)
+            .texOffs(56, 51).addBox(-4.4F, 19F, -0.7F, 0.8F, 1.5F, 1.4F), PartPose.offsetAndRotation(-ARM_X, 1F, 0F, 0F, 0F, IDLE_SPREAD));
         root.addOrReplaceChild("left_arm", CubeListBuilder.create()
-            .texOffs(6, 54).addBox(-2.5F, -2.5F, -3F, 6F, 5F, 6F)
-            .texOffs(30, 54).addBox(-2F, 2F, -2.5F, 5F, 5F, 5F)
-            .texOffs(50, 54).addBox(-2.2F, 7F, -2.7F, 5.4F, 5.5F, 5.4F)
-            .texOffs(74, 54).addBox(-2F, 12.5F, -2.5F, 5F, 3F, 5F), PartPose.offsetAndRotation(ARM_X, 1F, 0F, 0F, 0F, -IDLE_SPREAD));
+            .texOffs(62, 51).addBox(-2.5F, -2.5F, -3F, 6F, 5F, 6F)
+            .texOffs(86, 51).addBox(-2F, 2F, -2.5F, 5F, 5F, 5F)
+            .texOffs(0, 67).addBox(-2.2F, 7F, -2.7F, 5.4F, 5.5F, 5.4F)
+            .texOffs(24, 67).addBox(-2F, 12.5F, -2.5F, 5F, 3F, 5F), PartPose.offsetAndRotation(ARM_X, 1F, 0F, 0F, 0F, -IDLE_SPREAD));
         root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-            .texOffs(94, 54).addBox(-2.6F, 0F, -2.6F, 5.2F, 6.5F, 5.2F)
-            .texOffs(0, 67).addBox(-2.4F, 6.5F, -2.4F, 4.8F, 4F, 4.8F)
-            .texOffs(20, 67).addBox(-2.4F, 10.5F, -3.4F, 4.8F, 1.5F, 5.8F), PartPose.offset(-2.7F, 12F, 0F));
+            .texOffs(44, 67).addBox(-2.6F, 0F, -2.6F, 5.2F, 6.5F, 5.2F)
+            .texOffs(68, 67).addBox(-2.4F, 6.5F, -2.4F, 4.8F, 4F, 4.8F)
+            .texOffs(88, 67).addBox(-2.4F, 10.5F, -3.4F, 4.8F, 1.5F, 5.8F), PartPose.offset(-2.7F, 12F, 0F));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-            .texOffs(42, 67).addBox(-2.6F, 0F, -2.6F, 5.2F, 6.5F, 5.2F)
-            .texOffs(66, 67).addBox(-2.4F, 6.5F, -2.4F, 4.8F, 4F, 4.8F)
-            .texOffs(86, 67).addBox(-2.4F, 10.5F, -3.4F, 4.8F, 1.5F, 5.8F), PartPose.offset(2.7F, 12F, 0F));
+            .texOffs(0, 80).addBox(-2.6F, 0F, -2.6F, 5.2F, 6.5F, 5.2F)
+            .texOffs(24, 80).addBox(-2.4F, 6.5F, -2.4F, 4.8F, 4F, 4.8F)
+            .texOffs(44, 80).addBox(-2.4F, 10.5F, -3.4F, 4.8F, 1.5F, 5.8F), PartPose.offset(2.7F, 12F, 0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 
@@ -121,12 +140,28 @@ public class MahoragaModel extends HumanoidModel<MahoragaRenderState> {
         this.wheel.yRot = state.wheelAngle * Mth.DEG_TO_RAD;
         this.wheel.y = -14F + breath * 0.4F;
 
-        // Wings flutter slightly.
-        float flap = Mth.sin(age * 0.18F) * 0.08F;
-        this.wingRu.zRot = -0.2F - flap;
-        this.wingRl.zRot = 0.25F + flap;
-        this.wingLu.zRot = 0.2F + flap;
-        this.wingLl.zRot = -0.25F - flap;
+        // The four small wings over the eyes flutter slightly.
+        float flap = Mth.sin(age * 0.18F) * 0.06F;
+        this.wingRu.zRot = WING_Z[0] + flap;
+        this.wingRl.zRot = WING_Z[1] - flap;
+        this.wingLu.zRot = WING_Z[2] - flap;
+        this.wingLl.zRot = WING_Z[3] + flap;
+
+        // Head tail: sways gently when standing, swings from side to side and streams back when moving.
+        float walkPos = state.walkAnimationPos;
+        float walkSpeed = Math.min(1F, state.walkAnimationSpeed);
+        for (int k = 0; k < this.tail.length; k++) {
+            float lag = k * 0.7F;
+            float swing = Mth.sin(walkPos * 0.6662F - lag) * 0.32F * walkSpeed + Mth.sin(age * 0.09F - lag) * 0.06F;
+            float bounce = Mth.cos(walkPos * 1.3324F - lag) * 0.12F * walkSpeed;
+            this.tail[k].zRot = swing;
+            this.tail[k].yRot = swing * 0.5F;
+            this.tail[k].xRot = (k == 0 ? TAIL_LIFT + walkSpeed * 0.45F : TAIL_BEND * (k == 3 ? 0.75F : 1F) + walkSpeed * 0.12F) + bounce
+                + Mth.sin(age * 0.07F - lag) * 0.03F;
+        }
+        if (state.attackState == Mahoraga.LEAP) {
+            this.tail[0].xRot += 0.6F;
+        }
 
         // Heavy, relaxed stance: arms hang slightly away from the bulky torso.
         this.rightArm.zRot = IDLE_SPREAD + breath * 0.02F;

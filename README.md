@@ -310,7 +310,7 @@ at a time. Summons are not saved: they are gone after a restart.
 - **Round Deer** (Megumi): never fights. Heals you and your summons with green pulses and cleanses harmful effects.
 - **Mahoraga** (Megumi): the Eight-Handled Sword Divergent Sila Divine General is an exorcism: it is hostile to
   everyone, **you included**. It looks like in the anime: a towering pale muscular body, dark hakama with a rope belt,
-  four small white wings beside its head, the golden eight-handled dharma wheel lying flat above its head, and the
+  four small white wings over its eyes, a segmented tail from the back of its head that swings as it moves, the golden eight-handled dharma wheel lying flat above its head, and the
   Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, about 400 health, a telegraphed Sword of Extermination (2.5x damage to the undead) and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
   projectiles, explosions, fire, each cursed technique) turns the wheel above its head; after three turns that kind of
   damage does nothing at all. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
