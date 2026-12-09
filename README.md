@@ -17,15 +17,22 @@ Install `jjkfruits-1.0.0.jar` on the **server and every client**. It works along
   power; otherwise the chest stays a chest (and burns in lava). The fruits can't burn in lava.
 - A fruit made any other way (`/give`, creative tricks) crumbles to dust right away, and the fruits don't show up
   in command suggestions.
-- One player can eat several fruits (all their techniques are in the cycle; V opens the domain of the fruit whose
-  technique is selected). One player can eat both Gojo's and Sukuna's. That gives a **new form**: Sukuna's body (taller, four arms) with white hair and Gojo's blue eyes.
+- One player can eat several fruits (pick the active character with the ring, hold R; G/H cycle its techniques and
+  V opens its domain). One player can eat both Gojo's and Sukuna's. That gives a **new form**: Sukuna's body (taller, four arms) with white hair and Gojo's blue eyes.
 - Sukuna's fruit first takes you into your mindscape to beat Sukuna's shadow (220 HP boss). If you lose you don't die:
   you come back and the fruit drops so you can try again. Nobody else can eat it while your trial runs.
 - Blindfold: craft 3 wool (any colour) across the middle row.
 
 ## Controls (change them in Controls > Cursed Techniques)
-R = use technique · H = next technique · G = previous technique · V = Domain Expansion · B = Infinity on/off
-The cursed energy bar and the selected technique are at the bottom right of the screen.
+R = use technique (short press) · **hold R (0.3 s) = character ring** · H = next technique · G = previous technique ·
+V = Domain Expansion · B = Infinity on/off
+- **Character ring:** hold R and a ring with one segment per character you have opens in the middle of the screen
+  (borrowed powers, e.g. from Hakari's jackpot, have a gold rim; the game keeps running). Point the mouse at a
+  segment and release R (or click) to select it; Esc closes it without changing anything. A short press of R uses the
+  selected technique when you release the key.
+- **G / H only cycle through the selected character's techniques** (plus the shared ones, Reverse Cursed Technique and
+  Cursed Energy Infusion, at the end of the list). **V** opens the selected character's domain.
+The cursed energy bar, the selected technique and the selected character's name are at the bottom right of the screen.
 Max cursed energy: 5000 (regenerates 60 per second).
 
 ## Gojo (blue)
