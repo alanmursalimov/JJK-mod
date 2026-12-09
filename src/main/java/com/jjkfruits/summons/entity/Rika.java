@@ -313,7 +313,6 @@ public class Rika extends SummonBase {
 
     // ---- targeting ------------------------------------------------------------------------------------------
 
-    private static final double GUARD_RADIUS = 14.0;
 
     @Override
     protected @Nullable LivingEntity pickTarget(ServerLevel level, ServerPlayer owner) {
@@ -325,11 +324,16 @@ public class Rika extends SummonBase {
         if (isValidFoe(victim) && owner.tickCount - owner.getLastHurtMobTimestamp() < 160 && victim.distanceToSqr(owner) < 20.0 * 20.0) {
             return victim;
         }
+        LivingEntity own = getLastHurtByMob();
+        if (isValidFoe(own) && this.tickCount - getLastHurtByMobTimestamp() < 160 && own.distanceToSqr(owner) < 20.0 * 20.0) {
+            return own;
+        }
         LivingEntity current = getTarget();
         if (isValidFoe(current) && current.distanceToSqr(owner) < 18.0 * 18.0) {
             return current;
         }
-        return nearestThreat(level, owner, GUARD_RADIUS);
+        // like a loyal dog: she only fights what attacks Yuta (or her) and what Yuta attacks
+        return null;
     }
 
     @Override
@@ -416,18 +420,34 @@ public class Rika extends SummonBase {
 
     // ---- movement --------------------------------------------------------------------------------------------------
 
-    /** The guard spot: floating right behind the owner's back, a bit raised, so her arms come around him. */
+    // Where she rests next to Yuta, like a dog: an angle around him (relative to where he faces, mostly to the sides
+    // and behind so she does not block his view) and a distance; picked again every few seconds so she moves around.
+    private float restAngle = 150.0F;
+    private double restDist = 3.5;
+    private int restTimer;
+
+    private double minOwnerDist() {
+        return 1.2 + getBbWidth() * 0.7;
+    }
+
     private Vec3 guardSpot(ServerPlayer owner) {
-        Vec3 look = Vec3.directionFromRotation(0, owner.getYHeadRot());
-        double back = 0.55 + getBbWidth() * 0.75;
-        return owner.position().add(look.scale(-back)).add(0, isFull() ? 0.1 : 0.25, 0);
+        if (--this.restTimer <= 0) {
+            this.restTimer = 80 + this.random.nextInt(100);
+            float side = this.random.nextBoolean() ? 1.0F : -1.0F;
+            this.restAngle = side * (70.0F + this.random.nextFloat() * 110.0F);
+            this.restDist = minOwnerDist() + 1.0 + this.random.nextDouble() * 2.5;
+        }
+        Vec3 dir = Vec3.directionFromRotation(0, owner.getYRot() + this.restAngle);
+        return owner.position().add(dir.scale(this.restDist)).add(0, 0.2, 0);
     }
 
     private void arriveBehind(ServerPlayer owner) {
+        this.restTimer = 0;
         Vec3 s = guardSpot(owner);
         arriveAt(s.x, s.y, s.z);
-        this.yBodyRot = owner.getYHeadRot();
-        setYRot(owner.getYHeadRot());
+        float yaw = (float) (Mth.atan2(owner.getZ() - s.z, owner.getX() - s.x) * Mth.RAD_TO_DEG) - 90.0F;
+        this.yBodyRot = yaw;
+        setYRot(yaw);
     }
 
     private void flyTo(Vec3 spot, double maxSpeed) {
@@ -484,11 +504,22 @@ public class Rika extends SummonBase {
 
     private void tickIdle(ServerLevel level, ServerPlayer owner, @Nullable LivingEntity target) {
         if (target == null) {
-            flyTo(guardSpot(owner), owner.distanceTo(this) > 4.0 ? chaseSpeed() : 0.8);
-            float yaw = owner.getYHeadRot();
-            faceTowards(position().add(Vec3.directionFromRotation(0, yaw)), 25.0F);
-            Vec3 look = owner.getEyePosition().add(owner.getLookAngle().scale(8.0));
-            getLookControl().setLookAt(look.x, look.y, look.z, 30.0F, 30.0F);
+            Vec3 spot = guardSpot(owner);
+            Vec3 flat = new Vec3(getX() - owner.getX(), 0, getZ() - owner.getZ());
+            double ownerDist = flat.length();
+            if (ownerDist < minOwnerDist()) {
+                // never inside Yuta: step back out of him
+                Vec3 away = ownerDist < 1.0E-3 ? Vec3.directionFromRotation(0, owner.getYRot() + 180.0F) : flat.scale(1.0 / ownerDist);
+                spot = owner.position().add(away.scale(minOwnerDist() + 0.8)).add(0, 0.2, 0);
+            }
+            double far = spot.distanceTo(position());
+            flyTo(spot, far > 6.0 ? chaseSpeed() : (far > 2.5 ? 0.45 : 0.18));
+            if (getDeltaMovement().horizontalDistance() > 0.2) {
+                faceTowards(position().add(getDeltaMovement()), 20.0F); // looks where she is going
+            } else {
+                faceTowards(owner.position(), 12.0F); // resting: watches Yuta
+            }
+            getLookControl().setLookAt(owner.getX(), owner.getEyeY(), owner.getZ(), 30.0F, 30.0F);
             return;
         }
         Vec3 tc = target.position().add(0, target.getBbHeight() * 0.5, 0);

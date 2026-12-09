@@ -14,10 +14,12 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * Rika, Queen of Curses (JJK 0 look): a hunched, legless upper body that trails off into a curling tail, a huge head
- * whose jaw (separate part, full of big square teeth) opens to roar, small eyes under a heavy brow, hair-like
- * tendrils, a tilted bone ring around the shoulders and two very long arms with big clawed hands. Model space is
- * about 30 px tall (the entity's SCALE attribute makes her 3.8 / 6 blocks tall). The arms use a two-bone IK aimed
+ * Rika, Queen of Curses (JJK 0 look): a hunched white upper body with bulging ribs and a bony spine that ends in a
+ * black shadow tail instead of legs; a huge head whose upper half is covered by a smooth white shell, with two
+ * bulging red eyes in deep sockets just under its edge and a distended grin full of big sharp teeth (the jaw is a
+ * separate part that opens to roar); long white tendrils streaming from the back of the head; two long lanky arms
+ * with long fingers and black nails. Model space is about 30 px tall (the entity's SCALE attribute makes her
+ * 3.8 / 6 blocks tall). The arms use a two-bone IK aimed
  * at {@link Rika#holdOffset} while grabbing, slamming, throwing or smashing, so the hands meet exactly where the
  * held victim is placed.
  */
@@ -30,17 +32,11 @@ public class RikaModel extends EntityModel<RikaRenderState> {
     private static final float SHOULDER_X = 9.0F;
     private static final float SHOULDER_Y = -9.0F;
     private static final float SHOULDER_Z = -1.0F;
-    private static final int TENDRILS = 8;
+    private static final int TENDRILS = 10;
     private static final float[][] TENDRIL_POSE = {
-        // x, y, z, xRot, zRot
-        {-4.0F, -10.0F, -7.0F, -0.45F, -0.55F},
-        {4.0F, -10.0F, -7.0F, -0.45F, 0.55F},
-        {-2.0F, -11.0F, -3.0F, -0.8F, -0.2F},
-        {2.0F, -11.0F, -3.0F, -0.8F, 0.2F},
-        {-5.0F, -9.0F, 0.0F, -1.25F, -0.75F},
-        {5.0F, -9.0F, 0.0F, -1.25F, 0.75F},
-        {-3.0F, -5.0F, 0.5F, 2.75F, -0.25F},
-        {3.0F, -5.0F, 0.5F, 2.75F, 0.25F},
+        // xRot, zRot of each tendril (they stream backwards from the back of the head)
+        {1.15F, -0.7F}, {1.15F, 0.7F}, {1.0F, -0.25F}, {1.0F, 0.25F}, {0.9F, 0.0F},
+        {1.45F, -1.0F}, {1.45F, 1.0F}, {1.6F, -0.3F}, {1.6F, 0.3F}, {1.35F, 0.0F},
     };
 
     private final ModelPart core;
@@ -48,9 +44,6 @@ public class RikaModel extends EntityModel<RikaRenderState> {
     private final ModelPart tail1;
     private final ModelPart tail2;
     private final ModelPart tail3;
-    private final ModelPart ringA;
-    private final ModelPart ringB;
-    private final ModelPart spikes;
     private final ModelPart head;
     private final ModelPart jaw;
     private final ModelPart[] tendrils = new ModelPart[TENDRILS];
@@ -100,9 +93,6 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         this.tail1 = this.torso.getChild("tail1");
         this.tail2 = this.tail1.getChild("tail2");
         this.tail3 = this.tail2.getChild("tail3");
-        this.ringA = this.torso.getChild("ring_a");
-        this.ringB = this.torso.getChild("ring_b");
-        this.spikes = this.torso.getChild("spikes");
         this.head = this.torso.getChild("head");
         this.jaw = this.head.getChild("jaw");
         for (int i = 0; i < TENDRILS; i++) {
@@ -116,92 +106,165 @@ public class RikaModel extends EntityModel<RikaRenderState> {
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition core = root.addOrReplaceChild("core", CubeListBuilder.create(), PartPose.offset(0.0F, CORE_Y, 0.0F));
-        PartDefinition torso = core.addOrReplaceChild("torso", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(-7.0F, -12.0F, -4.0F, 14.0F, 10.0F, 8.0F)
-            .texOffs(0, 18).addBox(-5.0F, -2.0F, -3.0F, 10.0F, 6.0F, 6.0F), PartPose.rotation(0.15F, 0.0F, 0.0F));
-
-        // trailing lower body
-        PartDefinition tail1 = torso.addOrReplaceChild("tail1", CubeListBuilder.create().texOffs(0, 30).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 5.0F, 6.0F),
-            PartPose.offset(0.0F, 4.0F, 0.0F));
-        PartDefinition tail2 = tail1.addOrReplaceChild("tail2", CubeListBuilder.create().texOffs(28, 30).addBox(-3.0F, 0.0F, -2.0F, 6.0F, 5.0F, 4.0F),
-            PartPose.offset(0.0F, 4.6F, 0.5F));
-        tail2.addOrReplaceChild("tail3", CubeListBuilder.create().texOffs(48, 30).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F),
-            PartPose.offset(0.0F, 4.6F, 0.0F));
-
-        // bone ring around the shoulders (two square frames, one turned 45 degrees -> spiky halo)
-        CubeListBuilder ring = CubeListBuilder.create()
-            .texOffs(64, 0).addBox(-13.0F, -1.0F, -14.0F, 26.0F, 2.0F, 2.0F)
-            .texOffs(64, 0).addBox(-13.0F, -1.0F, 12.0F, 26.0F, 2.0F, 2.0F)
-            .texOffs(64, 4).addBox(-14.0F, -1.0F, -13.0F, 2.0F, 2.0F, 26.0F)
-            .texOffs(64, 4).mirror().addBox(12.0F, -1.0F, -13.0F, 2.0F, 2.0F, 26.0F);
-        torso.addOrReplaceChild("ring_a", ring, PartPose.offsetAndRotation(0.0F, -7.0F, 0.0F, 0.15F, 0.0F, 0.0F));
-        torso.addOrReplaceChild("ring_b", ring, PartPose.offsetAndRotation(0.0F, -7.0F, 0.0F, 0.15F, 0.785F, 0.0F));
-
-        // back spikes (full manifestation only)
-        torso.addOrReplaceChild("spikes", CubeListBuilder.create()
-            .texOffs(8, 42).addBox(-1.0F, -11.0F, 3.0F, 2.0F, 3.0F, 4.0F)
-            .texOffs(8, 42).addBox(-1.0F, -7.5F, 3.0F, 2.0F, 3.0F, 4.0F)
-            .texOffs(8, 42).addBox(-1.0F, -4.0F, 2.0F, 2.0F, 3.0F, 4.0F)
-            .texOffs(8, 42).addBox(-5.0F, -10.0F, 3.0F, 2.0F, 3.0F, 4.0F)
-            .texOffs(8, 42).addBox(3.0F, -10.0F, 3.0F, 2.0F, 3.0F, 4.0F), PartPose.ZERO);
-
-        // head: big skull, upper jaw with a row of big square teeth, dark mouth, heavy brow
-        CubeListBuilder headCubes = CubeListBuilder.create()
-            .texOffs(0, 64).addBox(-6.0F, -11.0F, -10.0F, 12.0F, 9.0F, 11.0F)
-            .texOffs(46, 64).addBox(-5.0F, -2.0F, -11.0F, 10.0F, 3.0F, 10.0F)
-            .texOffs(86, 64).addBox(-4.0F, -1.0F, -10.0F, 8.0F, 3.0F, 8.0F)
-            .texOffs(86, 77).addBox(-6.5F, -8.0F, -11.0F, 13.0F, 2.0F, 2.0F);
-        for (int i = 0; i < 7; i++) {
-            headCubes.texOffs(0, 42).addBox(-4.6F + i * 1.45F, 1.0F, -11.3F, 1.0F, 2.0F, 1.0F);
-        }
-        headCubes.texOffs(0, 42).addBox(-5.3F, 1.0F, -9.5F, 1.0F, 2.0F, 1.0F)
-            .texOffs(0, 42).addBox(-5.3F, 1.0F, -7.5F, 1.0F, 2.0F, 1.0F)
-            .texOffs(0, 42).addBox(4.3F, 1.0F, -9.5F, 1.0F, 2.0F, 1.0F)
-            .texOffs(0, 42).addBox(4.3F, 1.0F, -7.5F, 1.0F, 2.0F, 1.0F);
-        PartDefinition head = torso.addOrReplaceChild("head", headCubes, PartPose.offset(0.0F, -12.0F, -3.0F));
-
-        CubeListBuilder jawCubes = CubeListBuilder.create().texOffs(46, 77).addBox(-5.0F, 0.0F, -10.0F, 10.0F, 3.0F, 10.0F);
-        for (int i = 0; i < 6; i++) {
-            jawCubes.texOffs(0, 42).addBox(-3.9F + i * 1.45F, -1.6F, -10.0F, 1.0F, 2.0F, 1.0F);
-        }
-        jawCubes.texOffs(0, 42).addBox(-5.2F, -1.6F, -8.5F, 1.0F, 2.0F, 1.0F)
-            .texOffs(0, 42).addBox(4.2F, -1.6F, -8.5F, 1.0F, 2.0F, 1.0F);
-        head.addOrReplaceChild("jaw", jawCubes, PartPose.offset(0.0F, 1.0F, -1.0F));
-
-        for (int i = 0; i < TENDRILS; i++) {
-            float[] p = TENDRIL_POSE[i];
-            PartDefinition t = head.addOrReplaceChild("tendril" + i, CubeListBuilder.create().texOffs(36, 42).addBox(-1.0F, -9.0F, -1.0F, 2.0F, 9.0F, 2.0F),
-                PartPose.offsetAndRotation(p[0], p[1], p[2], p[3], 0.0F, p[4]));
-            t.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(44, 42).addBox(-0.5F, -7.0F, -0.5F, 1.0F, 7.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, -8.5F, 0.0F, -0.5F, 0.0F, 0.0F));
-        }
-
-        addArm(torso, "right_arm", -1.0F, false);
-        addArm(torso, "left_arm", 1.0F, true);
+        // generated geometry (see the class comment for the layout); UVs match summons_rika*.png
+        PartDefinition p_core = root.addOrReplaceChild("core", CubeListBuilder.create(), PartPose.offset(0F, 12F, 0F));
+        PartDefinition p_torso = p_core.addOrReplaceChild("torso", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-6.5F, -12F, -3.5F, 13F, 8F, 7F)
+            .texOffs(40, 0).addBox(-8F, -12.6F, -2.5F, 16F, 3F, 5F)
+            .texOffs(82, 0).addBox(-2.5F, -14.5F, -2.5F, 5F, 3F, 4F)
+            .texOffs(0, 15).addBox(-4.5F, -4.2F, -2.6F, 9F, 5F, 5.2F)
+            .texOffs(30, 15).addBox(-5F, 0.5F, -3F, 10F, 4.5F, 6F)
+            .texOffs(62, 15).addBox(-6.2F, -10.2F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(1F, -10.2F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(-6.2F, -8.3F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(1F, -8.3F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(-6.2F, -6.4F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(1F, -6.4F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(-6.2F, -4.5F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(62, 15).addBox(1F, -4.5F, -3.9F, 5.2F, 0.8F, 0.6F)
+            .texOffs(76, 15).addBox(-0.6F, -11.5F, -4F, 1.2F, 7F, 0.6F)
+            .texOffs(82, 15).addBox(-0.75F, -12F, 3.4F, 1.5F, 1.2F, 1F)
+            .texOffs(82, 15).addBox(-0.75F, -9.7F, 3.4F, 1.5F, 1.2F, 1F)
+            .texOffs(82, 15).addBox(-0.75F, -7.4F, 3.4F, 1.5F, 1.2F, 1F)
+            .texOffs(82, 15).addBox(-0.75F, -5.1F, 3.4F, 1.5F, 1.2F, 1F)
+            .texOffs(82, 15).addBox(-0.75F, -2.8F, 3.4F, 1.5F, 1.2F, 1F), PartPose.offsetAndRotation(0F, 0F, 0F, 0.15F, 0F, 0F));
+        PartDefinition p_tail1 = p_torso.addOrReplaceChild("tail1", CubeListBuilder.create()
+            .texOffs(88, 15).addBox(-4F, 0F, -3F, 8F, 5F, 6F), PartPose.offsetAndRotation(0F, 4.5F, 0F, 0.25F, 0F, 0F));
+        PartDefinition p_tail2 = p_tail1.addOrReplaceChild("tail2", CubeListBuilder.create()
+            .texOffs(0, 26).addBox(-3F, 0F, -2F, 6F, 5F, 4F), PartPose.offsetAndRotation(0F, 4.6F, 0.5F, 0.3F, 0F, 0F));
+        PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
+            .texOffs(20, 26).addBox(-1.5F, 0F, -1.5F, 3F, 5F, 3F)
+            .texOffs(32, 26).addBox(-0.75F, 4.8F, -0.75F, 1.5F, 3F, 1.5F), PartPose.offsetAndRotation(0F, 4.6F, 0F, 0.35F, 0F, 0F));
+        PartDefinition p_head = p_torso.addOrReplaceChild("head", CubeListBuilder.create()
+            .texOffs(40, 26).addBox(-6.5F, -13F, -9.5F, 13F, 8F, 11F)
+            .texOffs(88, 26).addBox(-5.5F, -14F, -8.5F, 11F, 1F, 9F)
+            .texOffs(0, 45).addBox(-7.2F, -11.5F, -8.5F, 0.7F, 6F, 9F)
+            .texOffs(0, 45).addBox(6.5F, -11.5F, -8.5F, 0.7F, 6F, 9F)
+            .texOffs(20, 45).addBox(-6F, -5.2F, -9.8F, 12F, 4.4F, 10F)
+            .texOffs(64, 45).addBox(-5F, -4.7F, -10.5F, 3.2F, 2.8F, 1F)
+            .texOffs(64, 45).addBox(1.8F, -4.7F, -10.5F, 3.2F, 2.8F, 1F)
+            .texOffs(74, 45).addBox(-7F, -0.9F, -11F, 14F, 2F, 10F)
+            .texOffs(0, 60).addBox(-6F, -0.9F, -9.6F, 12F, 4.2F, 8F)
+            .texOffs(40, 60).addBox(-6.4F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-4.75F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-3.1F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-1.45F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(0.2F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(1.85F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(3.5F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(5.15F, 1F, -11F, 1.2F, 2.2F, 1F)
+            .texOffs(46, 60).addBox(-6.8F, 1F, -9.4F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(5.8F, 1F, -9.4F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(-6.8F, 1F, -7.6F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(5.8F, 1F, -7.6F, 1F, 2F, 1.1F), PartPose.offset(0F, -12F, -3F));
+        PartDefinition p_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create()
+            .texOffs(52, 60).addBox(-6.5F, 0F, -10F, 13F, 3.5F, 10F)
+            .texOffs(40, 60).addBox(-5.6F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-3.95F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-2.3F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(-0.65F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(1F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(2.65F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(40, 60).addBox(4.3F, -1.8F, -9.9F, 1.2F, 2.2F, 1F)
+            .texOffs(46, 60).addBox(-6.3F, -1.8F, -8.4F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(5.3F, -1.8F, -8.4F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(-6.3F, -1.8F, -6.6F, 1F, 2F, 1.1F)
+            .texOffs(46, 60).addBox(5.3F, -1.8F, -6.6F, 1F, 2F, 1.1F), PartPose.offset(0F, 1F, -1F));
+        PartDefinition p_tendril0 = p_head.addOrReplaceChild("tendril0", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(-5F, -9F, 0F, 1.15F, 0F, -0.7F));
+        PartDefinition p_tip0 = p_tendril0.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril1 = p_head.addOrReplaceChild("tendril1", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(5F, -9F, 0F, 1.15F, 0F, 0.7F));
+        PartDefinition p_tip1 = p_tendril1.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril2 = p_head.addOrReplaceChild("tendril2", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(-3F, -11F, 0.5F, 1F, 0F, -0.25F));
+        PartDefinition p_tip2 = p_tendril2.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril3 = p_head.addOrReplaceChild("tendril3", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(3F, -11F, 0.5F, 1F, 0F, 0.25F));
+        PartDefinition p_tip3 = p_tendril3.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril4 = p_head.addOrReplaceChild("tendril4", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, -12F, 0.5F, 0.9F, 0F, 0F));
+        PartDefinition p_tip4 = p_tendril4.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril5 = p_head.addOrReplaceChild("tendril5", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(-5.5F, -5F, 0.5F, 1.45F, 0F, -1F));
+        PartDefinition p_tip5 = p_tendril5.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril6 = p_head.addOrReplaceChild("tendril6", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(5.5F, -5F, 0.5F, 1.45F, 0F, 1F));
+        PartDefinition p_tip6 = p_tendril6.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril7 = p_head.addOrReplaceChild("tendril7", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(-2.5F, -6.5F, 1.5F, 1.6F, 0F, -0.3F));
+        PartDefinition p_tip7 = p_tendril7.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril8 = p_head.addOrReplaceChild("tendril8", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(2.5F, -6.5F, 1.5F, 1.6F, 0F, 0.3F));
+        PartDefinition p_tip8 = p_tendril8.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_tendril9 = p_head.addOrReplaceChild("tendril9", CubeListBuilder.create()
+            .texOffs(98, 60).addBox(-1F, 0F, -1F, 2F, 10F, 2F), PartPose.offsetAndRotation(0F, -8.5F, 1.5F, 1.35F, 0F, 0F));
+        PartDefinition p_tip9 = p_tendril9.addOrReplaceChild("tip", CubeListBuilder.create()
+            .texOffs(106, 60).addBox(-0.6F, 0F, -0.6F, 1.2F, 9F, 1.2F), PartPose.offsetAndRotation(0F, 9.6F, 0F, -0.35F, 0F, 0F));
+        PartDefinition p_right_arm = p_torso.addOrReplaceChild("right_arm", CubeListBuilder.create()
+            .texOffs(0, 74).addBox(-2.6F, -2.6F, -2.6F, 5.2F, 5.2F, 5.2F)
+            .texOffs(24, 74).addBox(-1.75F, 0F, -1.75F, 3.5F, 12.5F, 3.5F), PartPose.offsetAndRotation(-9F, -9F, -1F, -0.35F, 0F, 0.22F));
+        PartDefinition p_right_arm_forearm = p_right_arm.addOrReplaceChild("forearm", CubeListBuilder.create()
+            .texOffs(40, 74).addBox(-1.6F, 0F, -1.6F, 3.2F, 12F, 3.2F), PartPose.offsetAndRotation(0F, 12F, 0F, -0.55F, 0F, 0F));
+        PartDefinition p_right_arm_hand = p_right_arm_forearm.addOrReplaceChild("hand", CubeListBuilder.create()
+            .texOffs(56, 74).addBox(-1.5F, 0F, -2.5F, 3F, 4F, 5F), PartPose.offset(0F, 12F, 0F));
+        PartDefinition p_right_arm_hand_finger0 = p_right_arm_hand.addOrReplaceChild("finger0", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, -1.9F, 0F, 0F, -0.3F));
+        PartDefinition p_right_arm_hand_finger0_claw = p_right_arm_hand_finger0.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, -0.25F));
+        PartDefinition p_right_arm_hand_finger1 = p_right_arm_hand.addOrReplaceChild("finger1", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, -0.65F, 0F, 0F, -0.3F));
+        PartDefinition p_right_arm_hand_finger1_claw = p_right_arm_hand_finger1.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, -0.25F));
+        PartDefinition p_right_arm_hand_finger2 = p_right_arm_hand.addOrReplaceChild("finger2", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, 0.6F, 0F, 0F, -0.3F));
+        PartDefinition p_right_arm_hand_finger2_claw = p_right_arm_hand_finger2.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, -0.25F));
+        PartDefinition p_right_arm_hand_finger3 = p_right_arm_hand.addOrReplaceChild("finger3", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, 1.85F, 0F, 0F, -0.3F));
+        PartDefinition p_right_arm_hand_finger3_claw = p_right_arm_hand_finger3.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, -0.25F));
+        PartDefinition p_right_arm_hand_thumb = p_right_arm_hand.addOrReplaceChild("thumb", CubeListBuilder.create()
+            .texOffs(84, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 4F, 1.2F), PartPose.offsetAndRotation(1.4F, 1.5F, -2.6F, -0.3F, 0F, 0.6F));
+        PartDefinition p_right_arm_hand_thumb_claw = p_right_arm_hand_thumb.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(92, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3F, 0.9F), PartPose.offset(0F, 3.8F, 0F));
+        PartDefinition p_left_arm = p_torso.addOrReplaceChild("left_arm", CubeListBuilder.create()
+            .texOffs(0, 74).addBox(-2.6F, -2.6F, -2.6F, 5.2F, 5.2F, 5.2F)
+            .texOffs(24, 74).addBox(-1.75F, 0F, -1.75F, 3.5F, 12.5F, 3.5F), PartPose.offsetAndRotation(9F, -9F, -1F, -0.35F, 0F, -0.22F));
+        PartDefinition p_left_arm_forearm = p_left_arm.addOrReplaceChild("forearm", CubeListBuilder.create()
+            .texOffs(40, 74).addBox(-1.6F, 0F, -1.6F, 3.2F, 12F, 3.2F), PartPose.offsetAndRotation(0F, 12F, 0F, -0.55F, 0F, 0F));
+        PartDefinition p_left_arm_hand = p_left_arm_forearm.addOrReplaceChild("hand", CubeListBuilder.create()
+            .texOffs(56, 74).addBox(-1.5F, 0F, -2.5F, 3F, 4F, 5F), PartPose.offset(0F, 12F, 0F));
+        PartDefinition p_left_arm_hand_finger0 = p_left_arm_hand.addOrReplaceChild("finger0", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, -1.9F, 0F, 0F, 0.3F));
+        PartDefinition p_left_arm_hand_finger0_claw = p_left_arm_hand_finger0.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, 0.25F));
+        PartDefinition p_left_arm_hand_finger1 = p_left_arm_hand.addOrReplaceChild("finger1", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, -0.65F, 0F, 0F, 0.3F));
+        PartDefinition p_left_arm_hand_finger1_claw = p_left_arm_hand_finger1.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, 0.25F));
+        PartDefinition p_left_arm_hand_finger2 = p_left_arm_hand.addOrReplaceChild("finger2", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, 0.6F, 0F, 0F, 0.3F));
+        PartDefinition p_left_arm_hand_finger2_claw = p_left_arm_hand_finger2.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, 0.25F));
+        PartDefinition p_left_arm_hand_finger3 = p_left_arm_hand.addOrReplaceChild("finger3", CubeListBuilder.create()
+            .texOffs(72, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 5.5F, 1.2F), PartPose.offsetAndRotation(0F, 3.8F, 1.85F, 0F, 0F, 0.3F));
+        PartDefinition p_left_arm_hand_finger3_claw = p_left_arm_hand_finger3.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(80, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3.5F, 0.9F), PartPose.offsetAndRotation(0F, 5.3F, 0F, 0F, 0F, 0.25F));
+        PartDefinition p_left_arm_hand_thumb = p_left_arm_hand.addOrReplaceChild("thumb", CubeListBuilder.create()
+            .texOffs(84, 74).addBox(-0.6F, 0F, -0.6F, 1.2F, 4F, 1.2F), PartPose.offsetAndRotation(-1.4F, 1.5F, -2.6F, -0.3F, 0F, -0.6F));
+        PartDefinition p_left_arm_hand_thumb_claw = p_left_arm_hand_thumb.addOrReplaceChild("claw", CubeListBuilder.create()
+            .texOffs(92, 74).addBox(-0.45F, 0F, -0.45F, 0.9F, 3F, 0.9F), PartPose.offset(0F, 3.8F, 0F));
         return LayerDefinition.create(mesh, 128, 128);
-    }
-
-    private static void addArm(PartDefinition torso, String name, float side, boolean mirror) {
-        PartDefinition upper = torso.addOrReplaceChild(name, CubeListBuilder.create().mirror(mirror)
-            .texOffs(0, 96).addBox(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F)
-            .texOffs(24, 96).addBox(-2.5F, -1.0F, -2.5F, 5.0F, 13.0F, 5.0F),
-            PartPose.offset(side * SHOULDER_X, SHOULDER_Y, SHOULDER_Z));
-        PartDefinition fore = upper.addOrReplaceChild("forearm", CubeListBuilder.create().mirror(mirror)
-            .texOffs(44, 96).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 12.0F, 5.0F), PartPose.offset(0.0F, UPPER_LEN, 0.0F));
-        PartDefinition hand = fore.addOrReplaceChild("hand", CubeListBuilder.create().mirror(mirror)
-            .texOffs(64, 96).addBox(-2.0F, 0.0F, -3.5F, 4.0F, 5.0F, 7.0F), PartPose.offset(0.0F, 12.0F, 0.0F));
-        float[] fz = {-2.6F, -0.9F, 0.8F, 2.5F};
-        for (int i = 0; i < 4; i++) {
-            PartDefinition f = hand.addOrReplaceChild("finger" + i, CubeListBuilder.create().mirror(mirror)
-                .texOffs(20, 42).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), PartPose.offset(0.0F, 4.6F, fz[i]));
-            f.addOrReplaceChild("claw", CubeListBuilder.create().mirror(mirror)
-                .texOffs(4, 42).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), PartPose.offset(0.0F, 4.8F, 0.0F));
-        }
-        PartDefinition thumb = hand.addOrReplaceChild("thumb", CubeListBuilder.create().mirror(mirror)
-            .texOffs(28, 42).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F), PartPose.offset(-side * 1.6F, 2.0F, -3.0F));
-        thumb.addOrReplaceChild("claw", CubeListBuilder.create().mirror(mirror)
-            .texOffs(4, 42).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F), PartPose.offset(0.0F, 3.8F, 0.0F));
     }
 
     // ---- animation ------------------------------------------------------------------------------------------------
@@ -218,9 +281,7 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         this.core.y = CORE_Y + bob * 1.2F;
         this.torso.xRot = 0.15F + breath * 0.03F;
         this.torso.yRot = 0.0F;
-        this.spikes.visible = state.full;
-        this.ringB.visible = state.full;
-        float headScale = state.full ? 1.35F : 1.25F;
+        float headScale = state.full ? 1.2F : 1.1F;
         this.head.xScale = headScale;
         this.head.yScale = headScale;
         this.head.zScale = headScale;
@@ -233,12 +294,6 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         this.tail2.zRot = Mth.sin(age * 0.05F - 0.8F) * 0.1F;
         this.tail3.zRot = Mth.sin(age * 0.05F - 1.6F) * 0.16F;
 
-        // slowly turning bone ring
-        this.ringA.yRot = age * 0.012F;
-        this.ringB.yRot = 0.785F + age * 0.012F;
-        this.ringA.xRot = 0.15F + bob * 0.03F;
-        this.ringB.xRot = 0.15F + bob * 0.03F;
-
         // head: follows the look direction, creepy idle tilt, jaw from the entity
         float headYaw = Mth.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
         float headPitch = Mth.clamp(state.xRot, -40.0F, 40.0F) * Mth.DEG_TO_RAD;
@@ -250,9 +305,9 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         float tendrilScale = state.full ? 1.35F : 1.0F;
         for (int i = 0; i < TENDRILS; i++) {
             float phase = age * 0.1F + i * 0.9F;
-            this.tendrils[i].xRot = TENDRIL_POSE[i][3] + Mth.sin(phase) * 0.1F;
-            this.tendrils[i].zRot = TENDRIL_POSE[i][4] + Mth.cos(phase * 0.8F) * 0.07F;
-            this.tendrilTips[i].xRot = -0.5F + Mth.sin(phase - 0.8F) * 0.25F;
+            this.tendrils[i].xRot = TENDRIL_POSE[i][0] + Mth.sin(phase) * 0.12F;
+            this.tendrils[i].zRot = TENDRIL_POSE[i][1] + Mth.cos(phase * 0.8F) * 0.08F;
+            this.tendrilTips[i].xRot = -0.35F + Mth.sin(phase - 0.8F) * 0.3F;
             this.tendrils[i].xScale = tendrilScale;
             this.tendrils[i].yScale = tendrilScale;
             this.tendrils[i].zScale = tendrilScale;
@@ -319,10 +374,10 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         }
     }
 
-    /** Guard pose: arms forward and a bit inward, hands at the owner's sides, slowly swaying. */
+    /** Resting pose: the long arms hang forward and a little apart, claws near the ground, slowly swaying. */
     private void idleArm(Arm arm, float age, float bob) {
         float sway = Mth.sin(age * 0.06F + (arm.side > 0 ? 1.3F : 0.0F));
-        pose(arm, -0.6F + sway * 0.07F + bob * 0.03F, 0.12F + sway * 0.04F, -0.06F + sway * 0.03F, -0.7F - sway * 0.06F);
+        pose(arm, -0.35F + sway * 0.07F + bob * 0.03F, 0.05F + sway * 0.04F, 0.22F + sway * 0.03F, -0.55F - sway * 0.06F);
         arm.curl(0.35F + sway * 0.1F, age);
     }
 
