@@ -67,24 +67,35 @@ Max cursed energy: 5000 (regenerates 60 per second).
 - **Every technique** starts with a loud clap and a white burst at your hands.
 - **Boogie Woogie:** swap places with whatever you look at (range 40): a mob, a player, a dropped item, an arrow or
   other projectile, an armour stand. Each of you keeps your own facing and velocity. Cheap and quick (0.5 s cooldown).
-- **Feint Clap:** a clap that makes mobs which are targeting you lose you for 2 seconds (within 16 blocks). Players
-  close by get a brief flicker of nausea.
+  Boogie Woogie needs something to swap with: with nothing in sight you get a dull clap, grey puffs along your line of
+  sight and the message "Nothing to swap with", and no energy is spent.
 - **Swap Others:** first use marks the thing you look at (it glows). Look at a second thing and use again to swap the
-  marked one with it. A mark fades after 20 seconds, and using it on the marked thing itself does nothing.
+  marked one with it. A mark fades after 20 seconds. Like Boogie Woogie it gives the "Nothing to swap with" feedback
+  when you look at nothing; using it on the marked thing itself does nothing.
 
 ## Kento Nanami (yellow, Ratio Technique)
 - **How to get the fruit:** throw a chest into water together with a **clock**.
-- **Ratio (passive):** while you hold his power, every third melee hit on the same target is a **7:3 weak point**:
-  double damage, a yellow line drawn across the target and a crit sound. Switch target or wait about 10 seconds
-  without hitting and the count starts again.
-- **Collapse:** punch the surface you look at (range 6). A 5x5x2 slab of blocks there breaks apart into flying debris
-  and hits everything in front of the wall. Blocks that are unbreakable, or protected by a domain or the mob griefing
-  rule, stay as they are. Blocks with inventories are not touched.
+- **Ratio (passive):** while you hold his power, every living thing you look at within 8 blocks shows its **7:3 weak
+  point**: a line of yellow dust drawn around its body, 70% of its body length down from the top. Only you see it.
+  - A melee hit that lands **on the line** (aim at the height of the line; the game checks where your look ray
+    crosses the target's body) is always a weak-point crit: double damage, a bright white and gold line, a crit sound
+    and "7:3 - weak point" on your action bar.
+  - Every **third** melee hit on the same target is a weak-point crit too, wherever it lands. Just before that hit the
+    line turns white and gold and sparkles, so you know the next hit crits. Switch target or wait about 10 seconds and
+    the count starts again.
+- **Collapse:** punch the surface you look at (range 8). A 5x5x2 slab of blocks behind the face you hit breaks apart
+  into flying debris (it vanishes where it lands: no rubble, no item drops) and a shockwave hits everything within
+  3.5 blocks of the impact. Blocks that are unbreakable, or protected by a domain or the mob griefing rule, stay as they
+  are, and blocks with inventories are not touched. It also works with nothing to punch: looking at air or something
+  far away, it goes off at the end of its reach in the look direction (blast, shockwave and damage, no blocks). A
+  yellow line from your hands marks the impact. While Collapse is selected, the 5x5 area on the face you look at (or
+  the ring at the end of its reach) is outlined in yellow dust on your screen.
 - **Overtime (toggle):** only switchable on after 6 pm (in the evening and at night). While it is on you get
   Strength II, Speed I and extra cursed energy regeneration (about 7 per tick in total). It turns itself off at
   sunrise. Before 6 pm the attempt is refused with "Not overtime yet".
-- **Machete Slash:** a short, strong slash in a 4-block cone in front of you. The nearest target always takes a
-  weak-point crit.
+- **Machete Slash:** a short, strong slash in a 4-block, 120 degree cone in front of you. The nearest target always
+  takes a weak-point crit. It also swings when nothing is in front of you (the cone is drawn in yellow dust with a
+  sweeping slash). While Machete Slash is selected, its cone is outlined in yellow dust on your screen.
 
 ### Megumi Fushiguro: Ten Shadows
 
@@ -93,7 +104,7 @@ Max cursed energy: 5000 (regenerates 60 per second).
 **Techniques** (cycle with H / G, use with R):
 
 - **Ten Shadows: Divine Dogs**: toggle. Summons the white and black Divine Dogs that hunt your target.
-- **Ten Shadows: Nue**: toggle. Summons Nue, a bird you can ride to fly; it shocks enemies below.
+- **Ten Shadows: Nue**: toggle. Summons Nue, a huge owl-like shikigami you can ride to fly; it strikes with lightning.
 - **Ten Shadows: Toad**: toggle. The Toad's tongue grabs your target and pulls it to you.
 - **Ten Shadows: Max Elephant**: toggle. A heavy elephant that floods the area with a water blast.
 - **Ten Shadows: Round Deer**: toggle. Heals you and nearby allies over time.
@@ -137,9 +148,15 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 **How the fruit is born:** throw a chest and a **Book** into water together.
 
 **Techniques**
-- **Domain Expansion: Deadly Sentencing** (V): a courtroom. The Judgeman picks the nearest person inside, reads the
-  charge and gives a verdict. Nobody is hurt. Guilty means someone who has killed (a player with player or mob
-  kills, or any hostile mob):
+- **Domain Expansion: Deadly Sentencing** (V): a courtroom, laid out in the direction you face: wooden panelling,
+  a red aisle, a raised judge's bench with gold trim and lamps, a witness stand, your own table, the defendant's dock
+  and a gallery with benches behind a rail. The **Judgeman** appears behind the bench: a tall hooded shikigami in a
+  black judge's robe with a pale stitched-mouth face and big round eyes, holding the scales of justice. It cannot be
+  hurt or pushed and disappears when the court closes.
+  The Judgeman picks the nearest person inside and **places them in the dock**, turns its head to them and reads the
+  charge in chat ("JUDGEMAN: ..."). Its scales swing while it weighs the case, then crash down on a guilty verdict
+  (it points at the accused) or settle level on not guilty. Nobody is hurt. Guilty means someone who has killed
+  (a player with player or mob kills, or any hostile mob):
   - a **player** has all cursed techniques sealed for 2 minutes and drops what they hold in their main hand;
   - a **mob** is Weakened and Slowed for 60 seconds;
   - you receive the **Executioner's Sword** for 60 seconds. One hit on a guilty target kills it, then the sword
@@ -188,18 +205,31 @@ Passive: Choso's body makes blood fast. While he is out of combat, he regenerate
 
 ### Toge Inumaki: Cursed Speech
 
-Inumaki speaks his commands. Each one is shown as a chat line in his colour, as a title on the screen of every player it hits, and with a megaphone-like sound. It hits every living thing in a 60 degree cone in front of him, up to 20 blocks away (he is never hit by his own words).
+Inumaki's words are law. Every command is its own technique (cycle with H / G, use with R) and costs **throat strain** instead of cursed energy. A command is shown in chat, as a big title on the screen of Inumaki and of every player it hits, and is spoken with a deep, distorted layered voice. The voice is visible: expanding purple and black rings of sound travel out along the cone with cursed glyphs (enchanting-table symbols) riding in them, and sonic booms ripple through. Players hit get a purple flash and a violent screen shake.
 
-Every command builds **throat strain** (shown as a percentage in the overlay). Strain eases slowly over time. A honey bottle (throat syrup) clears 50 strain. At 100 strain he coughs blood (6 damage) and cannot speak for 30 seconds. Players and bosses cost double strain and are affected for half the duration.
+**Reach:** every living thing in an 80 degree cone in front of him, up to **30 blocks**. **Sneak while speaking** and the voice goes out in all directions (360 degrees, 14 blocks), at 25% more strain. He is never hit by his own words. Players and bosses (Ender Dragon, Wither, Warden, Sukuna's shadow) are affected at roughly half strength and cost 50% more strain.
 
-- **Don't move!**: the targets are frozen for 3 seconds. Mobs lose their AI for the time.
-- **Blast away!**: a huge knockback away from Inumaki.
-- **Crush!**: 15 damage and a slam toward the ground.
-- **Sleep!**: Blindness and Slowness for 6 seconds. Mobs stop attacking.
-- **Run away!**: mobs flee from Inumaki for 8 seconds. Players are pushed back and get Speed II.
-- **Explode!**: a small blast at each target (no block damage), 10 damage. The most strain of all.
+**Throat strain** is shown as a bar with a percentage in the overlay while it is above 0 (purple, then gold above 45%, red above 75%; at 75%+ his throat visibly bleeds). It eases by 2 per second. A honey bottle (throat syrup) clears 50. At 100 he coughs blood (6 damage) and cannot speak for 20 seconds.
+
+| Command | Strain | Effect (mobs / players and bosses) |
+|---|---|---|
+| **Don't move!** | 8 | Frozen, no mining, no hitting: 7 s / 3 s. Mobs lose their AI. |
+| **Blast away!** | 10 | Huge knockback and 8 / 4 damage; hitting a wall deals 12 / 6 more. |
+| **Crush!** | 12 | 24 / 10 damage and an invisible weight pins them to the ground (Slowness IV) for 4 s / 2 s. |
+| **Sleep!** | 10 | Blindness, heavy Slowness, Weakness, Mining Fatigue for 12 s / 5 s (players also get Nausea). Mobs stop moving and fighting. |
+| **Run away!** | 8 | Mobs flee for 12 s. Players are forced to run away from him for 2.5 s. Everyone gets Speed III. |
+| **Explode!** | 20 | A blast at each victim (no block damage): 18 / 10 damage, fire, a shove. |
+| **Twist!** | 14 | 20 / 12 damage and the victim is spun around for 1.5 s (players' view is rotated), Nausea and Slowness. |
+| **Plummet!** | 14 | The victim is thrown up and slammed into the ground. Damage grows with the height (up to 38 / 20), plus a shockwave that hurts everyone next to the impact. |
+| **Come here!** | 8 | Victims are dragged through the air straight to Inumaki, then briefly slowed. |
+| **Stop!** | 6 | Every projectile in the cone hangs frozen in mid-air for 3 s (fireballs and the like are cancelled afterwards, arrows drop). Living things are halted for 2.5 s / 1.5 s. |
+| **Die!** | 70 | The strongest word: 40 damage (14 and Wither for players and bosses, so it never one-shots a boss). Only usable while strain is **25% or less**; it hurts Inumaki (6) and takes his voice for 6 seconds. 20 s cooldown. |
+
+Every command works even with nobody there: the words still ring out with all the visuals (useful to scare, or to set up Stop against arrows).
 
 **How the fruit is born:** throw a chest and a honey bottle into water together.
+
+---
 
 ## Toji Fushiguro (Heavenly Restriction)
 
@@ -207,14 +237,20 @@ Toji has no cursed energy at all. His techniques cost nothing; his power is his 
 
 **How the fruit is born:** throw a chest and an iron chain into water together.
 
-**Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +35% movement speed, +1 step height,
-higher jumps, half fall damage. Slowness and Weakness from techniques can't touch him.
+**Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +1 step height, higher jumps, half fall damage.
+Slowness and Weakness from techniques can't touch him. (He does not move faster than normal.)
 
 **Techniques** (cycle with H / G, use with R):
-- **Inverted Spear of Heaven**: summons the spear into your main hand (from the Weapon Worm if it is stored there).
-  Use again to stow it. Its hits cancel Infinity and switch off the victim's active toggles.
-- **Playful Cloud**: summons a three-section staff. Hits deal extra damage and launch the target far back.
-- **Weapon Worm**: opens a personal nine-slot storage that stays with you, even through death.
+- **Inverted Spear of Heaven**: puts the spear into your main hand. There is only ever **one** spear per player: if
+  you already have it in your inventory or in the Weapon Worm, that one is moved to your hand (whatever you held goes
+  to your inventory); a new one is made only when you have none. Use again to stow it into the Weapon Worm. If a spare
+  copy turns up (a creative copy, or an old one from a chest or the ground after you made a new one) it is deleted as
+  soon as it is seen in an inventory or on the ground. Its hits cancel Infinity and switch off the victim's active
+  toggles.
+- **Playful Cloud**: the same for the three-section staff: one per player, summoning moves the existing one to your
+  hand. Hits deal extra damage and launch the target far back.
+- **Weapon Worm**: opens a personal 27-slot (three rows) storage that stays with you through closing, relogging and
+  death. Weapons you stow go in here first.
 - **Heavenly Dash**: a lightning lunge of 12 blocks in the direction you face. Everything on the way is hit.
 
 ## Mahito (Idle Transfiguration)
@@ -243,9 +279,18 @@ at a time. Summons are not saved: they are gone after a restart.
 
 - **Divine Dogs** (Megumi): a white and a black shadow dog. Fast pack hunters: they circle the target on opposite sides
   and take turns leaping in. If one dies, the survivor inherits its power (stronger, faster, tougher).
-- **Nue** (Megumi): a huge bird of lightning. Right-click it to ride it: look to steer, jump to climb, look down and move
-  forward to dive, sneak to get off (a short slow fall protects you). Without a rider it hovers over the target,
-  dive-bombs it and shocks everything around the impact (damage + Slowness).
+- **Nue** (Megumi): a huge owl-like shikigami with a white owl mask, enormous grey-white wings with black shadow tips,
+  a fanned tail and black talons. It glides on slow wing beats, flaps hard when climbing, and sweeps its wings back
+  and throws its talons forward when it dives.
+  - **Riding**: right-click it to ride it: look to steer, jump to climb, look down and move forward to dive, sneak to
+    get off (a short slow fall protects you). While you ride, Nue fires a **lightning arc every 2 seconds** into the
+    enemy you are looking at (up to 16 blocks: monsters, players, or anything fighting you), or into whatever you
+    just hit or whatever just hurt you. Passive animals and villagers are never zapped just because you looked at them.
+  - **Without a rider** it circles above its target, **dive-bombs** it and discharges on impact: a bolt from the sky,
+    arcs into every enemy within 4 blocks and a thunder crack. Between dives it also shoots lightning arcs at targets
+    within 16 blocks.
+  - Every shock: zig-zag lightning arc with sparks and a flash, damage, and a stun (Slowness IV + Mining Fatigue for
+    3 seconds, the target's movement is cut off).
 - **Toad** (Megumi): shoots its tongue at the target (up to 12 blocks) and yanks it to you. When you are nearly dead it
   hops away from the danger and pulls you out.
 - **Max Elephant** (Megumi): huge, slow and extremely tanky. Sprays a water torrent from its trunk (damage, knockback,
@@ -257,13 +302,85 @@ at a time. Summons are not saved: they are gone after a restart.
   damage does nothing at all. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
   so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up. It disappears
   when it kills its summoner or is killed; its adaptations die with it.
-- **Rika** (Yuta): floats beside Yuta, grabs enemies and slams them into the ground, roars to blow everything back.
-  **Full Rika** is bigger, much stronger and smashes the whole ground around her.
+- **Rika** (Yuta): a huge pale curse (about 4 blocks tall) with a giant toothy grin, small red eyes, hair-like
+  tendrils, a bone ring around her shoulders and two very long clawed arms. She floats right behind Yuta with her arms
+  around him, passes through blocks, and teleports back to him if she gets more than 12 blocks away. She protects him:
+  she goes for whatever hits Yuta, whatever Yuta hits, and hostile mobs near him, and she is very fast.
+  - **Claw swipes**: quick alternating swipes with both hands.
+  - **Grab**: grabs a mob (or player) with both hands, crushes it for a moment (damage over time), then either lifts it
+    overhead and slams it into the ground (shockwave around the impact) or hurls it far away, aimed at another enemy if
+    there is one (it hits everything it crashes into). She holds one victim at a time. Big mobs can be grabbed too.
+  - **Hammer blow**: bosses and creatures too big to grab get a two-handed overhead slam instead.
+  - **Roar**: when Yuta is in trouble or many enemies are close, her mouth opens wide and she screams: a shockwave
+    that hurts, slows, weakens and blows back everything around her.
+  - **Full Rika** (about 6 blocks tall, darker cracked skin, spikes on her back): much more damage and health, even
+    faster attacks, and a ground smash that hits everything within 10 blocks when several enemies are close.
 - **Transfigured Human** (Mahito): a grotesque creature made from a mob. Fights for Mahito for two minutes, then collapses.
 
 ## Shared
+### Cursed Energy Infusion (every sorcerer)
+
+A shared technique in everybody's cycle (after Reverse Cursed Technique). It is a toggle: press R once to run your
+cursed energy through your weapon, press again to stop.
+
+- While on, melee hits with a weapon (swords, axes, spears, tridents, maces and the mod's weapons such as the
+  Executioner's Sword, Inverted Spear of Heaven and Playful Cloud) deal **+60% damage and +4 extra**.
+- Costs 50 CE to switch on, **40 CE per infused hit**, and 8 CE per second while it is on. It turns off by itself
+  when your cursed energy runs out.
+- The weapon burns with a cursed energy aura: sparks in your fruit's colour and dark blue / black cursed flames along
+  the blade (everyone nearby sees it). Infused hits burst with soul flames and a dark slash trace.
+- Works with Sukuna's four arms: the whole four-arm strike is infused (an off-hand weapon counts for Sukuna).
+- Mining tools (pickaxes, shovels, hoes) are not weapons.
+
+### Domain perfection (domain clashes)
+
+Casting a domain while standing inside someone else's domain starts a clash. The **more perfect** domain survives
+and the other one shatters (both casters get a message, the loser's barrier explodes in its colour and the winner's
+energy swallows it). Two domains of equal rank both shatter.
+
+| Rank | Domain | Sorcerer |
+| --- | --- | --- |
+| 10 | Malevolent Shrine | Sukuna |
+| 10 | Unlimited Void | Gojo |
+| 8 | Self-Embodiment of Perfection | Mahito |
+| 7 | Authentic Mutual Love | Yuta |
+| 6 | Coffin of the Iron Mountain | Jogo |
+| 5 | Idle Death Gamble | Hakari |
+| 5 | Deadly Sentencing | Higuruma |
+| 3 | Chimera Shadow Garden (incomplete) | Megumi |
+
+A domain borrowed through Hakari's jackpot keeps its own rank (Unlimited Void is rank 10).
+
+### Hakari's jackpot borrows Limitless and Fuga
+
+When Idle Death Gamble hits the jackpot (4 min 11 s), Hakari also gets **all of Gojo's power** and **Sukuna's Fuga**
+for as long as the jackpot lasts ("Jackpot! Limitless and Fuga borrowed"):
+
+- Blue, Red / Max Red, Hollow Purple / 200% Purple, Blink and Float appear in the technique cycle, plus Fuga.
+- Infinity on B, the Six Eyes passive (blindfold sight, cheaper techniques) and Unlimited Void: during the jackpot
+  V casts Unlimited Void.
+- Everything stays free like the rest of the jackpot. When the jackpot ends the borrowed techniques disappear,
+  Infinity, Float and Blue switch off, and a borrowed Unlimited Void collapses.
+- Only Fuga is borrowed from Sukuna: no other Sukuna techniques, no extra arms, no extra health.
+- If Hakari already owns the Gojo (or Sukuna) fruit, nothing changes for that power.
+- The HUD shows one small coloured pip per fruit; borrowed powers blink with a gold rim.
+
+### Techniques that now fire without a target
+
+These attacks no longer refuse to work when nothing is in the crosshair. They go off at the looked-at block, or at the maximum-range point in the look direction, with full visuals and sound and their area effect.
+
+- **Kashimo, Lightning Strike:** with no entity in the crosshair the bolt strikes the looked-at block (or the ground under the point 30 blocks away) and hits everything within 3 blocks of the impact, with a scorched ring and sparks.
+- **Kashimo, Chain Lightning:** with no target the arc (now a jagged, crackling line) runs into the looked-at block or ends in the air at 30 blocks. Anything within 5 blocks of that point is caught and the chain continues from it.
+- **Jogo, Volcano / Meteor (sneak):** with no block in the crosshair the eruption or meteor lands on the ground below the point at 25 blocks. Over a bottomless void a Volcano still erupts in the air (damage and fire, no blocks changed).
+- **Hakari, Shutter Doors:** the two shutters now close in and slam shut on the spot you look at (range 16): the entity, the looked-at block, or the point at max range. Everything between them takes 14 damage and Slowness. It still slams when nothing is there.
+- **Higuruma, Gavel:** range 10 (was 6). With no entity it smashes the looked-at block or the max-range point: debris of the block, dust rings and a shockwave. Everything within 2.5 blocks takes damage (16 to the main target, 10 to the rest).
+- **Yuta, Copy:** still needs someone to copy, but now has aim assist (the nearest player, Blaze, Creeper or Enderman within 8 blocks and about 30 degrees of your view is picked) and a clear message plus a fizzle effect when there is nobody.
+- **Yuta, Reverse Cursed Technique: Output:** with nobody in the crosshair he mends himself (now with a message and a healing ring).
+- **Choso:** Piercing Blood, Supernova, Slicing Exorcism, Flowing Red Scale and Blood Edge already needed no target. The beam now splashes blood where it ends (block or max range).
+- **Megumi, Mahito:** nothing required a target already (summons, Shadow Sink / Storage, touch, blade arms, Soul Isomer, true form).
+
 Reverse Cursed Technique (heals **all** your health, clears bad effects) · Black Flash (7% chance on a melee hit:
-×2.5 damage) · Domain Clash (open a domain inside another domain's reach and both shatter). Blocks are always
+×2.5 damage) · Domain Clash (open a domain inside another domain's reach: the more perfect one wins, see above). Blocks are always
 restored when a domain ends.
 
 Block destruction by techniques (Blue, Purple, World Cutting Slash, Fuga's explosion and fire) follows the `mob_griefing` game rule:
