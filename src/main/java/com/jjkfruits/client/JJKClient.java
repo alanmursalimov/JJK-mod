@@ -55,9 +55,12 @@ public final class JJKClient {
     public static final KeyMapping DOMAIN = new KeyMapping("key.jjkfruits.domain", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping INFINITY = new KeyMapping("key.jjkfruits.infinity", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
-    /** Index into {@link Techniques#cycleFor} of the selected technique (client only). */
-    private static int selected;
-    /** For a player with both fruits: which domain the domain key opens. Follows the selected technique. */
+    /** Ticks the use key must be held before the character ring opens (about 0.3 s). */
+    private static final int LONG_PRESS_TICKS = 7;
+    /** Ticks the use key has been held since a press (-1 = no press being tracked). */
+    private static int useHold = -1;
+    /** After the ring (or a long press): ignore the use key until it is physically released. */
+    private static boolean useNeedsRelease;
 
     public JJKClient(IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> {
@@ -91,29 +94,37 @@ public final class JJKClient {
         SummonsClient.init(modBus);
     }
 
-    private static void cycle(net.minecraft.client.player.LocalPlayer player, CursedData data, int step) {
-        List<Technique> list = Techniques.cycleFor(data);
-        if (!list.isEmpty()) {
-            selected = Math.floorMod(selected + step, list.size());
-            Technique t = list.get(selected);
-            player.sendOverlayMessage(Component.empty().append(t.name()).withColor(t.owner.color));
-        }
+    /** The technique the use key fires: the selected character's selected technique. */
+    public static Technique selectedTechnique(CursedData data) {
+        return CharacterSelection.selectedTechnique(data);
     }
 
-    public static Technique selectedTechnique(CursedData data) {
-        List<Technique> list = Techniques.cycleFor(data);
-        if (list.isEmpty()) {
-            return null;
+    /** Whether the use key is physically held (not affected by screens resetting key states). */
+    static boolean useHeld(Minecraft mc) {
+        InputConstants.Key key = USE.getKey();
+        long window = mc.getWindow().handle();
+        if (key.getType() == InputConstants.Type.KEYSYM) {
+            return GLFW.glfwGetKey(window, key.getValue()) == GLFW.GLFW_PRESS;
         }
-        selected = Math.floorMod(selected, list.size());
-        return list.get(selected);
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+        }
+        return USE.isDown();
     }
 
     /**
-     * Which domain the domain key casts: a borrowed domain first (Hakari's jackpot: Unlimited Void), then the domain
-     * of the fruit whose technique is selected, otherwise the first usable domain of an owned fruit.
+     * Which domain the domain key casts: the domain of the selected character (ring) if it has one and it is usable;
+     * otherwise a borrowed domain first (Hakari's jackpot: Unlimited Void), then the domain of the fruit whose technique
+     * is selected, then the first usable domain of an owned fruit.
      */
     private static Technique domainToCast(CursedData data) {
+        Sorcerer chosen = CharacterSelection.current(data);
+        if (chosen != null) {
+            Technique d = Techniques.domainOf(chosen);
+            if (d != null && Techniques.canUse(data, d)) {
+                return d;
+            }
+        }
         for (Sorcerer s : data.borrowed()) {
             Technique d = Techniques.domainOf(s);
             if (d != null && Techniques.canUse(data, d)) {
@@ -146,17 +157,12 @@ public final class JJKClient {
         }
         CursedData data = CursedData.get(player);
         while (CYCLE.consumeClick()) {
-            cycle(player, data, 1);
+            CharacterSelection.cycle(player, data, 1);
         }
         while (CYCLE_BACK.consumeClick()) {
-            cycle(player, data, -1);
+            CharacterSelection.cycle(player, data, -1);
         }
-        while (USE.consumeClick()) {
-            Technique t = selectedTechnique(data);
-            if (t != null) {
-                ClientPacketDistributor.sendToServer(new UseTechniquePayload(t.id));
-            }
-        }
+        tickUseKey(mc, player, data);
         while (DOMAIN.consumeClick()) {
             Technique domain = domainToCast(data);
             if (domain != null) {
@@ -167,6 +173,52 @@ public final class JJKClient {
             Technique inf = Techniques.get("infinity");
             if (inf != null && Techniques.canUse(data, inf)) {
                 ClientPacketDistributor.sendToServer(new UseTechniquePayload("infinity"));
+            }
+        }
+    }
+
+    /**
+     * Use key: a short press fires the selected technique when the key is released (so a long press can open the
+     * character ring instead without ever firing); a hold of {@link #LONG_PRESS_TICKS} opens the ring.
+     */
+    private static void tickUseKey(Minecraft mc, LocalPlayer player, CursedData data) {
+        if (mc.screen != null) {
+            // some other screen opened (it already reset the key): drop any press in progress without firing
+            useHold = -1;
+            while (USE.consumeClick()) {
+            }
+            return;
+        }
+        if (useNeedsRelease) {
+            while (USE.consumeClick()) {
+            }
+            if (!useHeld(mc)) {
+                useNeedsRelease = false;
+            }
+            return;
+        }
+        while (USE.consumeClick()) {
+            if (useHold < 0) {
+                useHold = 0;
+            }
+        }
+        if (useHold < 0) {
+            return;
+        }
+        if (useHeld(mc)) {
+            useHold++;
+            if (useHold >= LONG_PRESS_TICKS) {
+                useHold = -1;
+                useNeedsRelease = true;
+                if (!CharacterSelection.members(data).isEmpty() && player.isAlive()) {
+                    mc.setScreen(new CharacterRingScreen());
+                }
+            }
+        } else {
+            useHold = -1;
+            Technique t = selectedTechnique(data);
+            if (t != null) {
+                ClientPacketDistributor.sendToServer(new UseTechniquePayload(t.id));
             }
         }
     }

@@ -65,20 +65,29 @@ public final class CursedHud {
                 g.text(font, status, right - font.width(status), y + 9, statusColor, true);
             }
         }
-        // one small pip per fruit (owned: solid; borrowed, e.g. Hakari's jackpot: blinking with a gold rim)
+        // selected character (name in its colour) + one small pip per fruit (owned: solid; borrowed, e.g. Hakari's
+        // jackpot: blinking with a gold rim)
         java.util.List<com.jjkfruits.core.Sorcerer> borrowed = data.borrowed();
         int pips = owned.size() + borrowed.size();
+        int py = y + 20;
+        int nameW = 0;
+        com.jjkfruits.core.Sorcerer chosen = CharacterSelection.current(data);
+        if (chosen != null) {
+            Component who = Component.translatable("ring.jjkfruits.name." + chosen.key());
+            nameW = font.width(who);
+            g.text(font, who, right - nameW, py - 2, 0xFF000000 | chosen.color, true);
+            nameW += 5;
+        }
         if (pips > 1 || !borrowed.isEmpty()) {
-            int px = right - pips * 6 + 1;
-            int py = y + 20;
+            int px = right - nameW - pips * 6 + 1;
             for (com.jjkfruits.core.Sorcerer s : owned) {
-                g.fill(px - 1, py - 1, px + 5, py + 5, 0xC0000000);
+                g.fill(px - 1, py - 1, px + 5, py + 5, s == chosen ? 0xFFFFFFFF : 0xC0000000);
                 g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
                 px += 6;
             }
             boolean blink = (player.tickCount / 8) % 2 == 0;
             for (com.jjkfruits.core.Sorcerer s : borrowed) {
-                g.fill(px - 1, py - 1, px + 5, py + 5, blink ? 0xFFFFD94A : 0xC0000000);
+                g.fill(px - 1, py - 1, px + 5, py + 5, blink ? 0xFFFFD94A : s == chosen ? 0xFFFFFFFF : 0xC0000000);
                 g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
                 px += 6;
             }
