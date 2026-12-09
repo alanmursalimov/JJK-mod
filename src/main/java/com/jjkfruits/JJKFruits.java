@@ -11,6 +11,7 @@ import com.jjkfruits.network.ModNetwork;
 import com.jjkfruits.registry.ModAttachments;
 import com.jjkfruits.registry.ModBlocks;
 import com.jjkfruits.sukuna.SukunaContent;
+import com.jjkfruits.yuta.YutaContent;
 
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +32,7 @@ public class JJKFruits {
         // Character content. Each character owns its own registries and event listeners.
         GojoContent.init(modBus);
         SukunaContent.init(modBus);
+        YutaContent.init(modBus);
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);
         DomainManager.registerGameEvents(NeoForge.EVENT_BUS);

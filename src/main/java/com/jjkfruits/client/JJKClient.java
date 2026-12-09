@@ -13,6 +13,7 @@ import com.jjkfruits.gojo.client.GojoClient;
 import com.jjkfruits.network.ScreenFxPayload;
 import com.jjkfruits.network.UseTechniquePayload;
 import com.jjkfruits.sukuna.client.SukunaClient;
+import com.jjkfruits.yuta.client.YutaClient;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
@@ -62,6 +63,7 @@ public final class JJKClient {
 
         GojoClient.init(modBus);
         SukunaClient.init(modBus);
+        YutaClient.init(modBus);
     }
 
     private static void cycle(net.minecraft.client.player.LocalPlayer player, CursedData data, int step) {

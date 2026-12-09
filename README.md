@@ -52,6 +52,12 @@ Max cursed energy: 5000 (regenerates 60 per second).
   hit every living thing within **200 blocks**, except on the shrine platform. Knockback grows near the shrine,
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
 
+## Yuta (work in progress)
+- **Cursed Guardian**: Yuta's guardian curse, about 3.6 blocks tall. It hovers on a wisp tail, has a cracked bone mask with
+  one glowing eye, a crown of horns, very long clawed arms (chains around the left one) and a ragged shroud.
+  For now it only has its model: it floats in place and watches nearby players. Preview it with
+  `/summon jjkfruits:cursed_guardian`. Its fruit, the summon and its powers come later.
+
 ## Shared
 Reverse Cursed Technique (heals **all** your health, clears bad effects) · Black Flash (7% chance on a melee hit:
 ×2.5 damage) · Domain Clash (open a domain inside another domain's reach and both shatter). Blocks are always
