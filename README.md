@@ -53,8 +53,8 @@ Max cursed energy: 5000 (regenerates 60 per second).
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
 
 ## Yuta (work in progress)
-- **Cursed Guardian**: Yuta's guardian curse, about 3.6 blocks tall. It hovers on a wisp tail, has a cracked bone mask with
-  one glowing eye, a crown of horns, very long clawed arms (chains around the left one) and a ragged shroud.
+- **Cursed Guardian**: Yuta's guardian curse, about 3.6 blocks tall. It hovers on a wisp tail, has a round, eyeless bone skull,
+  a crown of horns, very long clawed arms (chains around the left one) and a ragged shroud.
   For now it only has its model: it floats in place and watches nearby players. Preview it with
   `/summon jjkfruits:cursed_guardian`. Its fruit, the summon and its powers come later.
 

@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 
 /**
  * Yuta's guardian curse (original design): a hunched, hovering giant about 3.6 blocks tall. A wisp tail instead of
- * legs, a cracked bone mask with one vertical eye and a jaw that opens, a crown of bent horns, bone shoulder plates,
+ * legs, a round, eyeless bone skull with a jaw that opens, a crown of bent horns, bone shoulder plates,
  * arms that reach almost to the ground with three claws each, chains around the left forearm and a ragged shroud
  * around the waist. Texture 128x128 (cursed_guardian.png, glow parts in cursed_guardian_glow.png).
  */
@@ -79,10 +79,11 @@ public class CursedGuardianModel extends EntityModel<CursedGuardianRenderState> 
                 .texOffs(52, 0).addBox(-6.0F, -16.0F, -1.0F, 12.0F, 4.0F, 6.0F),
             PartPose.rotation(HUNCH, 0.0F, 0.0F));
 
-        // Head: bone mask with one vertical eye and a row of upper teeth; tilted back up so it looks ahead.
+        // Head: round, eyeless bone skull (three crossed boxes) with a row of upper teeth; tilted back up so it looks ahead.
         CubeListBuilder skull = CubeListBuilder.create()
-            .texOffs(52, 10).addBox(-5.0F, -11.0F, -6.0F, 10.0F, 11.0F, 9.0F)
-            .texOffs(90, 12).addBox(-1.5F, -9.0F, -6.5F, 3.0F, 5.0F, 1.0F);
+            .texOffs(0, 74).addBox(-5.0F, -10.0F, -6.0F, 10.0F, 10.0F, 10.0F)
+            .texOffs(40, 74).addBox(-4.0F, -11.0F, -5.0F, 8.0F, 12.0F, 8.0F)
+            .texOffs(72, 74).addBox(-6.0F, -9.0F, -5.0F, 12.0F, 8.0F, 8.0F);
         for (int i = 0; i < 4; i++) {
             skull.texOffs(100, 12).addBox(-4.0F + i * 2.0F, 0.0F, -6.0F, 1.0F, 2.0F, 1.0F);
         }
