@@ -55,15 +55,18 @@ public final class GojoEvents {
         // Six Eyes: Gojo's techniques (and the shared ones) cost 25% less. Inside his own domain another 30% less.
         CursedPowers.addCostModifier((player, t) -> {
             CursedData d = CursedData.get(player);
-            if (!d.gojo || t.owner == Sorcerer.SUKUNA) {
+            if (!d.hasPowers(Sorcerer.GOJO) || t.owner == Sorcerer.SUKUNA) {
                 return 1.0;
             }
             Domain own = DomainManager.domainOf(player);
             return own != null && own.owner == Sorcerer.GOJO ? 0.75 * 0.7 : 0.75;
         });
         CursedPowers.addRefreshHook((player, data) -> {
-            if (!data.gojo) {
+            if (!data.hasPowers(Sorcerer.GOJO)) {
+                // no Limitless (fruit given up, or a borrowed power ended): every Gojo toggle goes off
                 data.infinity = false;
+                data.blueActive = false;
+                data.markDirty();
                 if (data.floating) {
                     setFloating(player, data, false);
                 }
@@ -79,7 +82,7 @@ public final class GojoEvents {
 
     /** Six Eyes sight is active: Gojo power + blindfold. */
     public static boolean sixEyesActive(Player p) {
-        return CursedData.get(p).gojo && wearsBlindfold(p);
+        return CursedData.get(p).hasPowers(Sorcerer.GOJO) && wearsBlindfold(p);
     }
 
     /** Float lasts this long (10 s), costs no energy, and then needs {@link #FLOAT_COOLDOWN} to recover. */
@@ -124,7 +127,7 @@ public final class GojoEvents {
             return;
         }
         CursedData data = CursedData.get(player);
-        if (!data.gojo) {
+        if (!data.hasPowers(Sorcerer.GOJO)) {
             return;
         }
         ServerLevel level = (ServerLevel) player.level();
@@ -203,7 +206,7 @@ public final class GojoEvents {
             return;
         }
         CursedData data = CursedData.get(player);
-        if (!data.gojo || !data.infinity) {
+        if (!data.hasPowers(Sorcerer.GOJO) || !data.infinity) {
             return;
         }
         DamageSource src = event.getSource();

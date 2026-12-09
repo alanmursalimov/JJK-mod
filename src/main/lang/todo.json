@@ -1,0 +1,13 @@
+{
+  "item.jjkfruits.todo_fruit": "Todo's Fruit",
+  "title.jjkfruits.todo": "Boogie Woogie",
+  "subtitle.jjkfruits.todo": "Clap once, and the world changes places.",
+  "technique.jjkfruits.todo_boogie_woogie": "Boogie Woogie",
+  "technique.jjkfruits.todo_swap_others": "Swap Others",
+  "message.jjkfruits.todo.no_target": "Nothing to swap with. The clap echoes into empty air",
+  "message.jjkfruits.todo.marked": "Marked %s. Look at another target and use again to swap.",
+  "message.jjkfruits.todo.mark_expired": "The mark on %s faded",
+  "message.jjkfruits.todo.swap_same": "Pick a different target to swap with",
+  "message.jjkfruits.todo.swap_far": "Those two are not in the same place",
+  "message.jjkfruits.todo.riding": "You can't swap while riding"
+}

@@ -31,10 +31,29 @@ public final class CursedData {
     public boolean blueActive;
     /** technique id -> game time when the cooldown ends. */
     public final Map<String, Long> cooldowns = new HashMap<>();
+    /** Fruits other than Gojo/Sukuna that this player ate. */
+    public final java.util.EnumSet<Sorcerer> fruits = java.util.EnumSet.noneOf(Sorcerer.class);
+    /**
+     * Free per-character state, saved and synced. Use namespaced keys: "hakari.jackpot_end", "yuta.copied" ...
+     * Use {@link #getVar}/{@link #setVar} (setVar marks the data dirty).
+     */
+    public final Map<String, Double> vars = new HashMap<>();
 
     private transient boolean dirty;
 
     public CursedData() {
+    }
+
+    private CursedData(boolean gojo, boolean sukuna, float energy, boolean infinity, boolean floating, Map<String, Long> cooldowns,
+                       java.util.List<String> fruits, Map<String, Double> vars) {
+        this(gojo, sukuna, energy, infinity, floating, cooldowns);
+        for (String f : fruits) {
+            try {
+                this.fruits.add(Sorcerer.valueOf(f));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        this.vars.putAll(vars);
     }
 
     private CursedData(boolean gojo, boolean sukuna, float energy, boolean infinity, boolean floating, Map<String, Long> cooldowns) {
@@ -52,7 +71,9 @@ public final class CursedData {
         Codec.FLOAT.optionalFieldOf("energy", BASE_MAX_ENERGY).forGetter(d -> d.energy),
         Codec.BOOL.optionalFieldOf("infinity", false).forGetter(d -> d.infinity),
         Codec.BOOL.optionalFieldOf("floating", false).forGetter(d -> d.floating),
-        Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("cooldowns", Map.of()).forGetter(d -> d.cooldowns)
+        Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("cooldowns", Map.of()).forGetter(d -> d.cooldowns),
+        Codec.STRING.listOf().optionalFieldOf("fruits", java.util.List.of()).forGetter(d -> d.fruits.stream().map(Enum::name).toList()),
+        Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("vars", Map.of()).forGetter(d -> d.vars)
     ).apply(i, CursedData::new));
 
     public static final StreamCodec<ByteBuf, CursedData> STREAM_CODEC = new StreamCodec<>() {
@@ -65,7 +86,9 @@ public final class CursedData {
             boolean floating = buf.readBoolean();
             boolean blue = buf.readBoolean();
             Map<String, Long> cds = ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_LONG).decode(buf);
-            CursedData d = new CursedData(gojo, sukuna, energy, infinity, floating, cds);
+            java.util.List<String> fr = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf);
+            Map<String, Double> vars = ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE).decode(buf);
+            CursedData d = new CursedData(gojo, sukuna, energy, infinity, floating, cds, fr, vars);
             d.blueActive = blue;
             return d;
         }
@@ -79,6 +102,8 @@ public final class CursedData {
             buf.writeBoolean(d.floating);
             buf.writeBoolean(d.blueActive);
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_LONG).encode(buf, new HashMap<>(d.cooldowns));
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).encode(buf, d.fruits.stream().map(Enum::name).toList());
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE).encode(buf, new HashMap<>(d.vars));
         }
     };
 
@@ -90,12 +115,60 @@ public final class CursedData {
         return switch (s) {
             case GOJO -> this.gojo;
             case SUKUNA -> this.sukuna;
-            case SHARED -> this.gojo || this.sukuna;
+            case SHARED -> hasAny();
+            default -> this.fruits.contains(s);
         };
     }
 
+    /**
+     * Owns this fruit or currently borrows its whole power (see {@link Techniques#addPowerGrant}). Use this for
+     * passives and running techniques (Infinity, Float, Six Eyes ...); use {@link #has} for fruit ownership.
+     */
+    public boolean hasPowers(Sorcerer s) {
+        return has(s) || (s != Sorcerer.SHARED && Techniques.powerGranted(this, s));
+    }
+
+    /** Sorcerers whose power is lent to this player right now without owning the fruit, in enum order. */
+    public java.util.List<Sorcerer> borrowed() {
+        java.util.List<Sorcerer> out = new java.util.ArrayList<>();
+        for (Sorcerer s : Sorcerer.values()) {
+            if (s.isFruit() && !has(s) && Techniques.powerGranted(this, s)) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
     public boolean hasAny() {
-        return this.gojo || this.sukuna;
+        return this.gojo || this.sukuna || !this.fruits.isEmpty();
+    }
+
+    /** Every fruit this player ate (not SHARED), in enum order. */
+    public java.util.List<Sorcerer> owned() {
+        java.util.List<Sorcerer> out = new java.util.ArrayList<>();
+        for (Sorcerer s : Sorcerer.values()) {
+            if (s.isFruit() && has(s)) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
+    public double getVar(String key, double fallback) {
+        return this.vars.getOrDefault(key, fallback);
+    }
+
+    public void setVar(String key, double value) {
+        Double old = this.vars.put(key, value);
+        if (old == null || old != value) {
+            markDirty();
+        }
+    }
+
+    public void removeVar(String key) {
+        if (this.vars.remove(key) != null) {
+            markDirty();
+        }
     }
 
     /** Maximum cursed energy (5000). */

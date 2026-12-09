@@ -59,6 +59,18 @@ public final class CursedPowers {
         REFRESH_HOOKS.add(hook);
     }
 
+    /** Returns a message to block the use (e.g. Higuruma's confiscation), or null to allow it. */
+    public interface UseBlocker {
+        @org.jspecify.annotations.Nullable Component blocked(ServerPlayer player, Technique technique);
+    }
+
+    private static final List<UseBlocker> USE_BLOCKERS = new ArrayList<>();
+
+    /** Add a check that can forbid a technique use (sealed techniques, confiscation ...). */
+    public static void addUseBlocker(UseBlocker blocker) {
+        USE_BLOCKERS.add(blocker);
+    }
+
     public static void addCostModifier(ToDoubleBiFunction<ServerPlayer, Technique> modifier) {
         COST_MODIFIERS.add(modifier);
     }
@@ -76,6 +88,9 @@ public final class CursedPowers {
             data.gojo = true;
         } else if (sorcerer == Sorcerer.SUKUNA) {
             data.sukuna = true;
+        } else if (sorcerer != Sorcerer.SHARED) {
+            data.fruits.add(sorcerer);
+            data.markDirty();
         }
         if (sorcerer != Sorcerer.SHARED) {
             FruitRegistry.get(player.level().getServer()).setOwner(sorcerer, player.getUUID());
@@ -95,6 +110,12 @@ public final class CursedPowers {
         if (sorcerer == Sorcerer.SUKUNA || sorcerer == Sorcerer.SHARED) {
             data.sukuna = false;
         }
+        if (sorcerer == Sorcerer.SHARED) {
+            data.fruits.clear();
+        } else {
+            data.fruits.remove(sorcerer);
+        }
+        data.markDirty();
         data.energy = Math.min(data.energy, data.maxEnergy());
         sync(player);
         refresh(player);
@@ -116,12 +137,19 @@ public final class CursedPowers {
     /** Full server-side use flow: ownership, paralysis, cooldown, energy, then activate. */
     public static void tryUse(ServerPlayer player, Technique technique) {
         CursedData data = CursedData.get(player);
-        if (!data.has(technique.owner) || player.isSpectator() || !player.isAlive()) {
+        if (!Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
             return;
         }
         if (DomainManager.isParalyzed(player)) {
             player.sendOverlayMessage(Component.translatable("message.jjkfruits.paralyzed").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             return;
+        }
+        for (UseBlocker b : USE_BLOCKERS) {
+            Component why = b.blocked(player, technique);
+            if (why != null) {
+                player.sendOverlayMessage(why);
+                return;
+            }
         }
         long now = player.level().getGameTime();
         if (data.onCooldown(BURNOUT, now) && !technique.id.equals("reverse_cursed_technique") && !technique.isToggledOn(data)) {

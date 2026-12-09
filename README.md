@@ -1,24 +1,43 @@
 # Jujutsu Cursed Fruits (MC 26.1.2 / NeoForge 26.1.2.130)
-Install `jjkfruits-1.0.0.jar` on the **server and every client**. It works alongside the Elytra Slot mod.
+Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **server and every client**. It works alongside the Elytra Slot mod.
 
 ## The fruits (not craftable, not in creative, not obtainable with commands, hidden from JEI)
-- Powers come **only** from eating a fruit. There are no admin commands any more.
+- Powers come **only** from eating a fruit (in normal play).
+- **Testing commands (operators only, will be removed for the real server):** `/jjk give <fruit|all> [players]`
+  (gives the power directly, skips Sukuna's trial), `/jjk remove <fruit|all> [players]`, `/jjk fruit <fruit>` (a valid
+  fruit item, only while nobody has that power), `/jjk energy [amount]` (default: full), `/jjk cooldowns` (clears all),
+  `/jjk list` (who has which power). Fruit names: gojo, sukuna, todo, nanami, megumi, yuta, hakari, higuruma, jogo,
+  kashimo, choso, inumaki, toji, mahito.
+- **`/removepowers`** removes all of **your own** powers; `/removepowers <fruit>` (e.g. `/removepowers gojo`, tab
+  completes the ones you have) removes just one. It never affects other players. The fruit is freed, so a new one can
+  be born again from a chest.
 - Each fruit is **unique**: only one copy of each can exist in the world, and only one person can ever eat it.
   Any extra copy crumbles to dust as soon as it lands in someone's inventory. If the one copy is destroyed
   (lava, the void, despawning), a new one can appear again.
 - **How to get them:** throw a normal chest into **water** and it turns into Gojo's fruit; throw a chest into
-  **lava** and it turns into Sukuna's fruit. This only works while that fruit doesn't exist yet and nobody has its
+  **lava** and it turns into Sukuna's fruit. Every other fruit: throw a chest into water **together with that
+  character's catalyst item** (note block = Todo, clock = Nanami, bone = Megumi, diamond = Yuta, gold ingot = Hakari,
+  book = Higuruma, magma cream = Jogo, lightning rod = Kashimo, redstone = Choso, honey bottle = Inumaki,
+  iron chain = Toji, soul sand = Mahito). The chest and one catalyst are used up. This only works while that fruit doesn't exist yet and nobody has its
   power; otherwise the chest stays a chest (and burns in lava). The fruits can't burn in lava.
 - A fruit made any other way (`/give`, creative tricks) crumbles to dust right away, and the fruits don't show up
   in command suggestions.
-- One player can eat both. That gives a **new form**: Sukuna's body (taller, four arms) with white hair and Gojo's blue eyes.
+- One player can eat several fruits (pick the active character with the ring, hold R; G/H cycle its techniques and
+  V opens its domain). One player can eat both Gojo's and Sukuna's. That gives a **new form**: Sukuna's body (taller, four arms) with white hair and Gojo's blue eyes.
 - Sukuna's fruit first takes you into your mindscape to beat Sukuna's shadow (220 HP boss). If you lose you don't die:
   you come back and the fruit drops so you can try again. Nobody else can eat it while your trial runs.
 - Blindfold: craft 3 wool (any colour) across the middle row.
 
 ## Controls (change them in Controls > Cursed Techniques)
-R = use technique · H = next technique · G = previous technique · V = Domain Expansion · B = Infinity on/off
-The cursed energy bar and the selected technique are at the bottom right of the screen.
+R = use technique (short press) · **hold R (0.3 s) = character ring** · H = next technique · G = previous technique ·
+V = Domain Expansion · B = Infinity on/off
+- **Character ring:** hold R and a ring with one segment per character you have opens in the middle of the screen
+  (borrowed powers, e.g. from Hakari's jackpot, have a gold rim; the game keeps running). Point the mouse at a
+  segment and release R (or click) to select it; Esc closes it without changing anything. A short press of R uses the
+  selected technique when you release the key.
+- **G / H only cycle through the selected character's techniques** (plus the shared ones, Reverse Cursed Technique and
+  Cursed Energy Infusion, at the end of the list). **V** opens the selected character's domain.
+The cursed energy bar, the selected technique and the selected character's name are at the bottom right of the screen.
 Max cursed energy: 5000 (regenerates 60 per second).
 
 ## Gojo (blue)
@@ -52,15 +71,344 @@ Max cursed energy: 5000 (regenerates 60 per second).
   hit every living thing within **200 blocks**, except on the shrine platform. Knockback grows near the shrine,
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
 
-## Yuta (work in progress)
-- **Cursed Guardian**: Yuta's guardian curse, about 3.6 blocks tall. It hovers on a wisp tail, has a round, eyeless bone skull,
-  a crown of horns, very long clawed arms (chains around the left one) and a ragged shroud.
-  For now it only has its model: it floats in place and watches nearby players. Preview it with
-  `/summon jjkfruits:cursed_guardian`. Its fruit, the summon and its powers come later.
+## Aoi Todo (gold, Boogie Woogie)
+- **How to get the fruit:** throw a chest into water together with a **note block**. Chests in water still give Gojo's
+  fruit when no note block is thrown with them.
+- **Passive:** while you hold his power you are stronger and tougher: +4 attack damage, +20% movement speed and
+  +4 max health (2 extra hearts).
+- **Every technique** starts with a loud clap and a white burst at your hands.
+- **Boogie Woogie:** swap places with whatever you look at (range 40): a mob, a player, a dropped item, an arrow or
+  other projectile, an armour stand. Each of you keeps your own facing and velocity. Cheap and quick (0.5 s cooldown).
+  Boogie Woogie needs something to swap with: with nothing in sight you get a dull clap, grey puffs along your line of
+  sight and the message "Nothing to swap with", and no energy is spent.
+- **Swap Others:** first use marks the thing you look at (it glows). Look at a second thing and use again to swap the
+  marked one with it. A mark fades after 20 seconds. Like Boogie Woogie it gives the "Nothing to swap with" feedback
+  when you look at nothing; using it on the marked thing itself does nothing.
+
+## Kento Nanami (yellow, Ratio Technique)
+- **How to get the fruit:** throw a chest into water together with a **clock**.
+- **Ratio (passive):** while you hold his power, every living thing you look at within 8 blocks shows its **7:3 weak
+  point**: a line of yellow dust drawn around its body, 70% of its body length down from the top. Only you see it.
+  - A melee hit that lands **on the line** (aim at the height of the line; the game checks where your look ray
+    crosses the target's body) is always a weak-point crit: double damage, a bright white and gold line, a crit sound
+    and "7:3 - weak point" on your action bar.
+  - Every **third** melee hit on the same target is a weak-point crit too, wherever it lands. Just before that hit the
+    line turns white and gold and sparkles, so you know the next hit crits. Switch target or wait about 10 seconds and
+    the count starts again.
+- **Collapse:** punch the surface you look at (range 8). A 5x5x2 slab of blocks behind the face you hit breaks apart
+  into flying debris (it vanishes where it lands: no rubble, no item drops) and a shockwave hits everything within
+  3.5 blocks of the impact. Blocks that are unbreakable, or protected by a domain or the mob griefing rule, stay as they
+  are, and blocks with inventories are not touched. It also works with nothing to punch: looking at air or something
+  far away, it goes off at the end of its reach in the look direction (blast, shockwave and damage, no blocks). A
+  yellow line from your hands marks the impact. While Collapse is selected, the 5x5 area on the face you look at (or
+  the ring at the end of its reach) is outlined in yellow dust on your screen.
+- **Overtime (toggle):** only switchable on after 6 pm (in the evening and at night). While it is on you get
+  Strength II, Speed I and extra cursed energy regeneration (about 7 per tick in total). It turns itself off at
+  sunrise. Before 6 pm the attempt is refused with "Not overtime yet".
+- **Machete Slash:** a short, strong slash in a 4-block, 120 degree cone in front of you. The nearest target always
+  takes a weak-point crit. It also swings when nothing is in front of you (the cone is drawn in yellow dust with a
+  sweeping slash). While Machete Slash is selected, its cone is outlined in yellow dust on your screen.
+
+### Megumi Fushiguro: Ten Shadows
+
+**How the fruit is born:** throw a chest and a **bone** into water together. The shadow fruit appears.
+
+**Techniques** (cycle with H / G, use with R):
+
+- **Ten Shadows: Divine Dogs**: toggle. Summons the white and black Divine Dogs that hunt your target.
+- **Ten Shadows: Nue**: toggle. Summons Nue, a huge owl-like shikigami you can ride to fly; it strikes with lightning.
+- **Ten Shadows: Toad**: toggle. The Toad's tongue grabs your target and pulls it to you.
+- **Ten Shadows: Max Elephant**: toggle. A heavy elephant that floods the area with a water blast.
+- **Ten Shadows: Round Deer**: toggle. Heals you and nearby allies over time.
+- **Eight-Handled Sword Divergent Sila Divine General Mahoraga**: sneak and use to perform the ritual. Very expensive, 10 minute cooldown. Mahoraga adapts to the damage that hits it. Once it has been defeated it is tamed: then this works like the other shikigami (use to call it, use again to send it back), no sneak and no cooldown.
+- **Shadow Sink**: dive into your shadow for 4 seconds (invisible, Speed III, no fall damage), then jump out.
+- **Shadow Storage**: opens your ender chest.
+- **Domain: Chimera Shadow Garden** (V): a closed domain with a floor of shadow liquid. Enemies sink (Slowness III) and every 3 seconds a shadow hand grabs one of them. You get Speed II, and your Ten Shadows shikigami cost no cursed energy inside.
+
+Shikigami are toggles: use once to summon, use again to send them back. The HUD shows which ones are out.
+
+### Yuta Okkotsu: Copy and Rika
+
+**How the fruit is born:** throw a chest and a **diamond** into water together. The white fruit appears.
+
+**Techniques** (cycle with H / G, use with R):
+
+- **Copy**: look at a player (range 8) to copy one of their techniques at random, or look at a Blaze (Fireball), a Creeper (Explosion) or an Enderman (Teleport). The copied technique is remembered.
+- **Mimicry**: uses the technique you copied. It costs what that technique costs. Some Gojo or Sukuna techniques may not work through Mimicry and say so.
+- **Rika: Queen of Curses**: toggle. Calls Rika to fight beside you. Sneak while using it for **Full Manifestation**: Rika becomes huge and stronger for at most 5 minutes, then goes back. Full Manifestation has a 10 minute cooldown after it ends.
+- **Pure Love Beam**: only while Rika is out. A huge line of cursed energy, 60 blocks long, that hits everything on its path and cuts through blocks near it. Costs half of your whole energy bar.
+- **Reverse Cursed Technique: Output**: heals the player or mob you look at (range 10) fully and clears their bad effects. Yuta can heal others.
+- **Domain: Authentic Mutual Love** (V): a closed domain covered with swords. Every 2 seconds one sword fires at a random enemy: 12 domain damage, with a beam in the colour of the technique you copied.
+
+### Kinji Hakari (Idle Death Gamble)
+
+**How the fruit is born:** throw a chest and a **Gold Ingot** into water together.
+
+**Techniques**
+- **Domain Expansion: Idle Death Gamble** (V): a closed pachinko hall. Everyone inside is lit up and a little
+  nauseous, but nobody gets hurt. Every 12 seconds a slot roll plays: three reels tick through 1 to 7 and stop.
+  Three equal numbers is the **jackpot** (1 in 4), and two equal numbers sometimes shows a "RIICHI!" tease first.
+- **Jackpot** (4 min 11 s): every technique costs 0 cursed energy, your energy stays full and you get
+  Regeneration V. A hit that would kill you heals you to full instead. The hall closes when it starts; the timer
+  shows in the overlay.
+- **Rough Energy** (R): a fast barrage of 8 pachinko balls along your crosshair, 3 damage and knockback each.
+- **Shutter Doors** (R): two steel shutters slam onto the target you look at (range 12): 14 damage and Slowness
+  for 3 seconds.
+
+### Hiromi Higuruma (Deadly Sentencing)
+
+**How the fruit is born:** throw a chest and a **Book** into water together.
+
+**Techniques**
+- **Domain Expansion: Deadly Sentencing** (V): a courtroom, laid out in the direction you face: wooden panelling,
+  a red aisle, a raised judge's bench with gold trim and lamps, a witness stand, your own table, the defendant's dock
+  and a gallery with benches behind a rail. The **Judgeman** appears behind the bench: a tall hooded shikigami in a
+  black judge's robe with a pale stitched-mouth face and big round eyes, holding the scales of justice. It cannot be
+  hurt or pushed and disappears when the court closes.
+  The Judgeman picks the nearest person inside and **places them in the dock**, turns its head to them and reads the
+  charge in chat ("JUDGEMAN: ..."). Its scales swing while it weighs the case, then crash down on a guilty verdict
+  (it points at the accused) or settle level on not guilty. Nobody is hurt. Guilty means someone who has killed
+  (a player with player or mob kills, or any hostile mob):
+  - a **player** has all cursed techniques sealed for 2 minutes and drops what they hold in their main hand;
+  - a **mob** is Weakened and Slowed for 60 seconds;
+  - you receive the **Executioner's Sword** for 60 seconds. One hit on a guilty target kills it, then the sword
+    crumbles. Not guilty ends the court at once.
+- **Gavel** (R): a giant gavel smashes the entity you look at (range 6): 16 damage and a hard push down.
+- **Gavel Growth** (R): for 10 seconds your gavel grows: +2 melee reach and +6 melee damage.
+
+### Jogo: Disaster Flames
+
+**How the fruit is born:** throw a chest and a **Magma Cream** into water together. The Strange Molten Fruit appears.
+
+**Passive:** while you hold Jogo's power you take no fire or lava damage.
+
+**Techniques**
+- **Ember Insects** (R): six small fire insects that hunt the nearest enemy within 20 blocks and burst on contact (6 damage and set on fire, no block damage).
+- **Volcano** (R): the ground under your crosshair (25 blocks) cracks for a second, then erupts. A ring of magma and a lava column rise up, launching everything above it with 18 fire damage. The changed blocks go back to normal after 5 seconds.
+- **Maximum: Meteor** (sneak + Volcano): a molten ball falls from 40 blocks up over three seconds, then explodes with a radius of 8 (50 damage at the centre, fire, and it breaks blocks when mobGriefing allows). Big cost, 60 second cooldown.
+- **Fire Breath** (R): a flamethrower cone six blocks long, sustained for two seconds.
+- **Coffin of the Iron Mountain** (V, domain): a closed domain shaped like the inside of a volcano, with black stone walls, basalt and magma floor and lava falling from the rim. Everyone trapped burns for 3 domain damage per second, and fire resistance does not stop it.
+
+### Hajime Kashimo: Mythical Beast Amber
+
+**How the fruit is born:** throw a chest and a **Lightning Rod** into water together. The Strange Sparking Fruit appears.
+
+**Passive: Charge.** Each of Kashimo's melee hits charges the target with electricity. His next lightning technique on a charged target deals double damage.
+
+**Techniques**
+- **Lightning Strike** (R): a bolt on the entity you look at (30 blocks), 14 damage. The bolt is a visual effect only, so Kashimo is never hurt by his own lightning.
+- **Chain Lightning** (R): an electric arc from your hand to the target that jumps to up to four more nearby enemies, 10 damage each.
+- **Mythical Beast Amber** (R, sneak to confirm): for 60 seconds you become lightning. You get Speed III, Jump Boost and Resistance II, a blue electric aura, dashes when you jump in the air, and your melee hits call lightning down on the target. When it ends your body breaks: Weakness III, Slowness III and Mining Fatigue for 60 seconds, your energy drops to zero, and Amber goes on cooldown for 20 minutes.
+
+### Choso: Blood Manipulation
+
+Choso does not spend cursed energy. Every technique is paid in **blood**, which is taken straight from his health. A technique is refused when it would leave him below two hearts.
+
+- **Piercing Blood** (R): an instant compressed blood beam, 50 blocks long. It pierces up to five living things (22 damage each) and stops at solid blocks. Costs 3 hearts.
+  - **Convergence** (sneak, then R): charge for one second longer, then a 35-damage beam per target. Costs 4 hearts.
+- **Supernova**: eight blood orbs circle Choso and then burst outward. Each orb explodes on the first living thing it hits for 8 damage. Costs 2 hearts.
+- **Slicing Exorcism**: a spinning blood disk flies 20 blocks forward and comes back like a boomerang, cutting everything it passes for 10 damage. Costs 1.5 hearts.
+- **Flowing Red Scale** (toggle): Strength II, Speed II and Haste II while it is on. It drains 1 health every 3 seconds.
+- **Blood Edge**: hardens the blood on his hand. The next melee hit within 5 seconds deals +10 damage and gives Wither I for 3 seconds. Costs 1 heart.
+
+Passive: Choso's body makes blood fast. While he is out of combat, he regenerates 1 health every 2 seconds, and he is immune to Poison.
+
+**How the fruit is born:** throw a chest and a redstone into water together.
+
+### Toge Inumaki: Cursed Speech
+
+Inumaki's words are law. Every command is its own technique (cycle with H / G, use with R) and costs **throat strain** instead of cursed energy. A command is shown in chat, as a big title on the screen of Inumaki and of every player it hits, and is spoken with a deep, distorted layered voice. The voice is visible: expanding purple and black rings of sound travel out along the cone with cursed glyphs (enchanting-table symbols) riding in them, and sonic booms ripple through. Players hit get a purple flash and a violent screen shake.
+
+**Reach:** every living thing in an 80 degree cone in front of him, up to **30 blocks**. **Sneak while speaking** and the voice goes out in all directions (360 degrees, 14 blocks), at 25% more strain. He is never hit by his own words. Players and bosses (Ender Dragon, Wither, Warden, Sukuna's shadow) are affected at roughly half strength and cost 50% more strain.
+
+**Throat strain** is shown as a bar with a percentage in the overlay while it is above 0 (purple, then gold above 45%, red above 75%; at 75%+ his throat visibly bleeds). It eases by 2 per second. A honey bottle (throat syrup) clears 50. At 100 he coughs blood (6 damage) and cannot speak for 20 seconds.
+
+| Command | Strain | Effect (mobs / players and bosses) |
+|---|---|---|
+| **Don't move!** | 8 | Frozen, no mining, no hitting: 7 s / 3 s. Mobs lose their AI. |
+| **Blast away!** | 10 | Huge knockback and 8 / 4 damage; hitting a wall deals 12 / 6 more. |
+| **Crush!** | 12 | 24 / 10 damage and an invisible weight pins them to the ground (Slowness IV) for 4 s / 2 s. |
+| **Sleep!** | 10 | Blindness, heavy Slowness, Weakness, Mining Fatigue for 12 s / 5 s (players also get Nausea). Mobs stop moving and fighting. |
+| **Run away!** | 8 | Mobs flee for 12 s. Players are forced to run away from him for 2.5 s. Everyone gets Speed III. |
+| **Explode!** | 20 | A blast at each victim (no block damage): 18 / 10 damage, fire, a shove. |
+| **Twist!** | 14 | 20 / 12 damage and the victim is spun around for 1.5 s (players' view is rotated), Nausea and Slowness. |
+| **Plummet!** | 14 | The victim is thrown up and slammed into the ground. Damage grows with the height (up to 38 / 20), plus a shockwave that hurts everyone next to the impact. |
+| **Come here!** | 8 | Victims are dragged through the air straight to Inumaki, then briefly slowed. |
+| **Stop!** | 6 | Every projectile in the cone hangs frozen in mid-air for 3 s (fireballs and the like are cancelled afterwards, arrows drop). Living things are halted for 2.5 s / 1.5 s. |
+| **Die!** | 70 | The strongest word: 40 damage (14 and Wither for players and bosses, so it never one-shots a boss). Only usable while strain is **25% or less**; it hurts Inumaki (6) and takes his voice for 6 seconds. 20 s cooldown. |
+
+Every command works even with nobody there: the words still ring out with all the visuals (useful to scare, or to set up Stop against arrows).
+
+**How the fruit is born:** throw a chest and a honey bottle into water together.
+
+---
+
+## Toji Fushiguro (Heavenly Restriction)
+
+Toji has no cursed energy at all. His techniques cost nothing; his power is his body.
+
+**How the fruit is born:** throw a chest and an iron chain into water together.
+
+**Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +35% movement speed, +1 step height, higher jumps, half fall damage.
+Slowness and Weakness from techniques can't touch him. (He does not move faster than normal.)
+
+**Techniques** (cycle with H / G, use with R):
+- **Inverted Spear of Heaven**: puts the spear into your main hand. There is only ever **one** spear per player: if
+  you already have it in your inventory or in the Weapon Worm, that one is moved to your hand (whatever you held goes
+  to your inventory); a new one is made only when you have none. Use again to stow it into the Weapon Worm. If a spare
+  copy turns up (a creative copy, or an old one from a chest or the ground after you made a new one) it is deleted as
+  soon as it is seen in an inventory or on the ground. Its hits cancel Infinity and switch off the victim's active
+  toggles.
+- **Playful Cloud**: the same for the three-section staff: one per player, summoning moves the existing one to your
+  hand. Hits deal extra damage and launch the target far back.
+- **Weapon Worm**: opens a personal 27-slot (three rows) storage that stays with you through closing, relogging and
+  death. Weapons you stow go in here first.
+- **Heavenly Dash**: a lightning lunge of 12 blocks in the direction you face. Everything on the way is hit.
+
+## Mahito (Idle Transfiguration)
+
+Mahito reshapes souls. Nothing is safe from his touch, except those who carry the Sukuna fruit: Sukuna protects their soul.
+
+**How the fruit is born:** throw a chest and soul sand into water together.
+
+**Techniques** (cycle with H / G, use with R):
+- **Idle Transfiguration**: primes your hand for 5 seconds. Your next melee hit reshapes the victim's soul for 20 damage
+  that ignores armor. A common mob of up to 30 max health is turned into a transfigured human that fights for you.
+- **Self-Transfiguration: Blade Arms** (toggle): your arms become blades, +8 attack damage and a longer reach.
+  They drain cursed energy while they are out.
+- **Polymorphic Soul Isomer**: throws a ball of compressed transfigured souls that bursts into four fragments.
+- **Instant Spirit Body of Distorted Killing**: the true form for 30 seconds: Resistance III, Strength III, Speed II.
+  Everything done to Mahito heals him a little. Long cooldown (8 minutes).
+- **Self-Embodiment of Perfection** (domain, V): a closed hall of flesh and hands. Everyone inside is touched every
+  second for soul damage that ignores armor.
+
+## Summons (shikigami, Rika, transfigured humans)
+
+Everything that fights beside a sorcerer is a *summon*. All of them follow their owner, defend him (they go for whatever
+hurt him or whatever he hits), never attack him or his other summons, never drop loot or XP and leave in a puff of
+shadow when they are dismissed, when the owner dies, logs out or changes dimension. Only one of each kind can be out
+at a time. Summons are not saved: they are gone after a restart.
+
+- **Divine Dogs** (Megumi): a white and a black shadow dog. Fast pack hunters: they circle the target on opposite sides
+  and take turns leaping in. If one dies, the survivor inherits its power (stronger, faster, tougher).
+- **Nue** (Megumi): a huge owl-like shikigami with a white owl mask, enormous grey-white wings with black shadow tips,
+  a fanned tail and black talons. It glides on slow wing beats, flaps hard when climbing, and sweeps its wings back
+  and throws its talons forward when it dives.
+  - **Riding**: right-click it to ride it: look to steer, jump to climb, look down and move forward to dive, sneak to
+    get off (a short slow fall protects you). While you ride, Nue fires a **lightning arc every 2 seconds** into the
+    enemy you are looking at (up to 16 blocks: monsters, players, or anything fighting you), or into whatever you
+    just hit or whatever just hurt you. Passive animals and villagers are never zapped just because you looked at them.
+  - **Without a rider** it circles above its target, **dive-bombs** it and discharges on impact: a bolt from the sky,
+    arcs into every enemy within 4 blocks and a thunder crack. Between dives it also shoots lightning arcs at targets
+    within 16 blocks.
+  - Every shock: zig-zag lightning arc with sparks and a flash, damage, and a stun (Slowness IV + Mining Fatigue for
+    3 seconds, the target's movement is cut off).
+- **Toad** (Megumi): shoots its tongue at the target (up to 12 blocks) and yanks it to you. When you are nearly dead it
+  hops away from the danger and pulls you out.
+- **Max Elephant** (Megumi): huge, slow and extremely tanky. Sprays a water torrent from its trunk (damage, knockback,
+  puts out fires) and drops its weight on enemies (stomp and leap shockwave).
+- **Round Deer** (Megumi): never fights. Heals you and your summons with green pulses and cleanses harmful effects.
+- **Mahoraga** (Megumi): the Eight-Handled Sword Divergent Sila Divine General is an exorcism: it is hostile to
+  everyone, **you included**. It looks like in the anime: a towering pale muscular body, dark hakama with a rope belt,
+  four small white wings over its eyes, a segmented tail from the back of its head that swings as it moves, the golden eight-handled dharma wheel lying flat above its head, and the
+  Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, about 400 health, a telegraphed Sword of Extermination (2.5x damage to the undead) and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
+  projectiles, explosions, fire, each cursed technique) turns the wheel above its head; after three turns that kind of
+  damage does nothing at all. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
+  so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up.
+  The untamed Mahoraga only attacks players and their summons (never ordinary mobs) and glows, so it can be seen
+  through walls. It does not go away when its summoner dies, logs out or changes dimension, and it is saved with the
+  world: the only way to end the ritual is to defeat it. **Taming:** when anyone defeats it, it does not die: it
+  kneels to its summoner, heals fully and from then on fights for them (it follows them and attacks whatever attacks
+  them or what they attack). After that the summoner can call it and send it back any time with no cooldown. If the
+  tamed Mahoraga is killed it can simply be called again. Removing Megumi's power forgets the taming.
+- **Rika** (Yuta): a huge pale curse (about 4 blocks tall) with a white shell over the top of her head, two bulging red
+  eyes just under it, a distended grin full of big sharp teeth, white tendrils streaming from the back of her head, a
+  bony white upper body with bulging ribs that ends in a black shadow tail, and two long lanky arms with long black
+  nails. She stays near Yuta like a loyal dog: a few blocks away (never inside him), drifting around him from time to
+  time and watching him, floating through blocks, and teleporting back if she gets more than 12 blocks away. She only
+  fights what attacks Yuta (or her) and what Yuta attacks, and she is very fast.
+  - **Claw swipes**: quick alternating swipes with both hands.
+  - **Grab**: grabs a mob (or player) with both hands, crushes it for a moment (damage over time), then either lifts it
+    overhead and slams it into the ground (shockwave around the impact) or hurls it far away, aimed at another enemy if
+    there is one (it hits everything it crashes into). She holds one victim at a time. Big mobs can be grabbed too.
+  - **Hammer blow**: bosses and creatures too big to grab get a two-handed overhead slam instead.
+  - **Roar**: when Yuta is in trouble or many enemies are close, her mouth opens wide and she screams: a shockwave
+    that hurts, slows, weakens and blows back everything around her.
+  - **Full Rika** (about 6 blocks tall, darker skin with purple glowing cracks): much more damage and health, even
+    faster attacks, and a ground smash that hits everything within 10 blocks when several enemies are close.
+- **Transfigured Human** (Mahito): a grotesque creature made from a mob. Fights for Mahito for two minutes, then collapses.
+
+## Cursed Guardian (extra, preview only)
+- An original hovering curse, about 3.6 blocks tall: wisp tail, round eyeless bone skull, crown of horns, very long
+  clawed arms (chains around the left one), ragged shroud. It only floats in place and watches nearby players: no
+  fruit and no powers. Preview it with `/summon jjkfruits:cursed_guardian`.
 
 ## Shared
+### Cursed Energy Infusion (every sorcerer)
+
+A shared technique in everybody's cycle (after Reverse Cursed Technique). It is a toggle: press R once to run your
+cursed energy through your weapon, press again to stop.
+
+- While on, melee hits with a weapon (swords, axes, spears, tridents, maces and the mod's weapons such as the
+  Executioner's Sword, Inverted Spear of Heaven and Playful Cloud) deal **+60% damage and +4 extra**.
+- Costs 50 CE to switch on, **40 CE per infused hit**, and 8 CE per second while it is on. It turns off by itself
+  when your cursed energy runs out.
+- The weapon burns with a cursed energy aura: sparks in your fruit's colour and dark blue / black cursed flames along
+  the blade (everyone nearby sees it). Infused hits burst with soul flames and a dark slash trace.
+- Works with Sukuna's four arms: the whole four-arm strike is infused (an off-hand weapon counts for Sukuna).
+- Mining tools (pickaxes, shovels, hoes) are not weapons.
+
+### Domain perfection (domain clashes)
+
+Casting a domain while standing inside someone else's domain starts a clash. The **more perfect** domain survives
+and the other one shatters (both casters get a message, the loser's barrier explodes in its colour and the winner's
+energy swallows it). Two domains of equal rank both shatter.
+
+| Rank | Domain | Sorcerer |
+| --- | --- | --- |
+| 10 | Malevolent Shrine | Sukuna |
+| 10 | Unlimited Void | Gojo |
+| 8 | Self-Embodiment of Perfection | Mahito |
+| 7 | Authentic Mutual Love | Yuta |
+| 6 | Coffin of the Iron Mountain | Jogo |
+| 5 | Idle Death Gamble | Hakari |
+| 5 | Deadly Sentencing | Higuruma |
+| 3 | Chimera Shadow Garden (incomplete) | Megumi |
+
+A domain borrowed through Hakari's jackpot keeps its own rank (Unlimited Void is rank 10).
+
+### Hakari's jackpot borrows Limitless and Fuga
+
+When Idle Death Gamble hits the jackpot (4 min 11 s), Hakari also gets **all of Gojo's power** and **Sukuna's Fuga**
+for as long as the jackpot lasts ("Jackpot! Limitless and Fuga borrowed"):
+
+- Blue, Red / Max Red, Hollow Purple / 200% Purple, Blink and Float appear in the technique cycle, plus Fuga.
+- Infinity on B, the Six Eyes passive (blindfold sight, cheaper techniques) and Unlimited Void: during the jackpot
+  V casts Unlimited Void.
+- Everything stays free like the rest of the jackpot. When the jackpot ends the borrowed techniques disappear,
+  Infinity, Float and Blue switch off, and a borrowed Unlimited Void collapses.
+- Only Fuga is borrowed from Sukuna: no other Sukuna techniques, no extra arms, no extra health.
+- If Hakari already owns the Gojo (or Sukuna) fruit, nothing changes for that power.
+- The HUD shows one small coloured pip per fruit; borrowed powers blink with a gold rim.
+
+### Techniques that now fire without a target
+
+These attacks no longer refuse to work when nothing is in the crosshair. They go off at the looked-at block, or at the maximum-range point in the look direction, with full visuals and sound and their area effect.
+
+- **Kashimo, Lightning Strike:** with no entity in the crosshair the bolt strikes the looked-at block (or the ground under the point 30 blocks away) and hits everything within 3 blocks of the impact, with a scorched ring and sparks.
+- **Kashimo, Chain Lightning:** with no target the arc (now a jagged, crackling line) runs into the looked-at block or ends in the air at 30 blocks. Anything within 5 blocks of that point is caught and the chain continues from it.
+- **Jogo, Volcano / Meteor (sneak):** with no block in the crosshair the eruption or meteor lands on the ground below the point at 25 blocks. Over a bottomless void a Volcano still erupts in the air (damage and fire, no blocks changed).
+- **Hakari, Shutter Doors:** the two shutters now close in and slam shut on the spot you look at (range 16): the entity, the looked-at block, or the point at max range. Everything between them takes 14 damage and Slowness. It still slams when nothing is there.
+- **Higuruma, Gavel:** range 10 (was 6). With no entity it smashes the looked-at block or the max-range point: debris of the block, dust rings and a shockwave. Everything within 2.5 blocks takes damage (16 to the main target, 10 to the rest).
+- **Yuta, Copy:** still needs someone to copy, but now has aim assist (the nearest player, Blaze, Creeper or Enderman within 8 blocks and about 30 degrees of your view is picked) and a clear message plus a fizzle effect when there is nobody.
+- **Yuta, Reverse Cursed Technique: Output:** with nobody in the crosshair he mends himself (now with a message and a healing ring).
+- **Choso:** Piercing Blood, Supernova, Slicing Exorcism, Flowing Red Scale and Blood Edge already needed no target. The beam now splashes blood where it ends (block or max range).
+- **Megumi, Mahito:** nothing required a target already (summons, Shadow Sink / Storage, touch, blade arms, Soul Isomer, true form).
+
+**Steady camera:** with any fruit your field of view no longer widens when you get faster (Toji, Todo, Speed effects) or fly; drawing a bow still zooms in.
+
 Reverse Cursed Technique (heals **all** your health, clears bad effects) · Black Flash (7% chance on a melee hit:
-×2.5 damage) · Domain Clash (open a domain inside another domain's reach and both shatter). Blocks are always
+×2.5 damage) · Domain Clash (open a domain inside another domain's reach: the more perfect one wins, see above). Blocks are always
 restored when a domain ends.
 
 Block destruction by techniques (Blue, Purple, World Cutting Slash, Fuga's explosion and fire) follows the `mob_griefing` game rule:

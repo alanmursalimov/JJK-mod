@@ -1,0 +1,14 @@
+{
+  "item.jjkfruits.jogo_fruit": "Strange Molten Fruit",
+  "title.jjkfruits.jogo": "Disaster Flames",
+  "subtitle.jjkfruits.jogo": "Every mountain was once a fire, waiting for the right moment to wake.",
+  "technique.jjkfruits.ember_insects": "Ember Insects",
+  "technique.jjkfruits.volcano": "Volcano (Maximum: Meteor)",
+  "technique.jjkfruits.fire_breath": "Fire Breath",
+  "technique.jjkfruits.iron_coffin": "Coffin of the Iron Mountain",
+  "domain.jjkfruits.iron_coffin": "Coffin of the Iron Mountain",
+  "message.jjkfruits.jogo.no_ground": "No ground in range",
+  "message.jjkfruits.jogo.volcano": "Disaster Flames: Volcano",
+  "message.jjkfruits.jogo.meteor": "Maximum Output: Meteor",
+  "message.jjkfruits.jogo.coffin_trapped": "The iron mountain closes around you and the heat rises."
+}

@@ -35,6 +35,7 @@ public final class CursedEvents {
         bus.addListener(CursedEvents::onRespawn);
         bus.addListener(CursedEvents::onChangeDimension);
         bus.addListener(CursedEvents::onBlackFlash);
+        CursedInfusion.register(bus);
     }
 
     /**
@@ -54,12 +55,28 @@ public final class CursedEvents {
         }
         Sorcerer kind = fluid.is(net.minecraft.tags.FluidTags.WATER) ? Sorcerer.GOJO
             : fluid.is(net.minecraft.tags.FluidTags.LAVA) ? Sorcerer.SUKUNA : null;
+        net.minecraft.world.entity.item.ItemEntity catalyst = null;
+        if (kind == Sorcerer.GOJO) {
+            // A catalyst item next to the chest in the water picks one of the newer fruits instead (FruitBirth).
+            for (net.minecraft.world.entity.item.ItemEntity other : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    item.getBoundingBox().inflate(2.0), e -> e != item && e.isAlive() && FruitBirth.catalystFor(e.getItem()) != null)) {
+                catalyst = other;
+                kind = FruitBirth.catalystFor(other.getItem());
+                break;
+            }
+        }
         if (kind == null || CursedFruitItem.of(kind) == null) {
             return;
         }
         net.minecraft.world.item.ItemStack fruit = CursedFruitItem.mint(level.getServer(), CursedFruitItem.of(kind));
         if (fruit == null) {
             return;
+        }
+        if (catalyst != null) {
+            catalyst.getItem().shrink(1);
+            if (catalyst.getItem().isEmpty()) {
+                catalyst.discard();
+            }
         }
         item.getItem().shrink(1);
         if (item.getItem().isEmpty()) {
@@ -70,12 +87,12 @@ public final class CursedEvents {
         born.setDeltaMovement(0, 0.35, 0);
         born.setPickUpDelay(20);
         level.addFreshEntity(born);
-        int color = kind == Sorcerer.GOJO ? FX.GOJO_BLUE : 0xE0303A;
+        int color = kind.color;
         FX.explode(level, FX.dust(color, 1.6F), c, 60, 0.4);
-        FX.burst(level, kind == Sorcerer.GOJO ? net.minecraft.core.particles.ParticleTypes.BUBBLE_POP : net.minecraft.core.particles.ParticleTypes.LAVA, c, 20, 0.4, 0.1);
+        FX.burst(level, kind != Sorcerer.SUKUNA ? net.minecraft.core.particles.ParticleTypes.BUBBLE_POP : net.minecraft.core.particles.ParticleTypes.LAVA, c, 20, 0.4, 0.1);
         FX.burst(level, net.minecraft.core.particles.ParticleTypes.END_ROD, c, 15, 0.3, 0.08);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5F, kind == Sorcerer.GOJO ? 1.6F : 0.6F);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, kind == Sorcerer.GOJO ? 1.8F : 0.7F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5F, kind != Sorcerer.SUKUNA ? 1.6F : 0.6F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, kind != Sorcerer.SUKUNA ? 1.8F : 0.7F);
     }
 
     /** The one valid fruit was destroyed (lava, cactus, despawn, the void): a new one may exist. */

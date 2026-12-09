@@ -32,7 +32,8 @@ public final class CursedHud {
         int right = g.guiWidth() - 8;
         int x = right - w;
         int y = g.guiHeight() - 34;
-        int barColor = data.gojo && data.sukuna ? 0xFFB060FF : data.gojo ? 0xFF3FA9FF : 0xFFE0303A;
+        java.util.List<com.jjkfruits.core.Sorcerer> owned = data.owned();
+        int barColor = owned.size() > 1 ? 0xFFB060FF : owned.isEmpty() ? 0xFFF2F2F2 : 0xFF000000 | owned.get(0).color;
         float frac = Math.max(0.0F, Math.min(1.0F, data.energy / data.maxEnergy()));
 
         // energy bar
@@ -62,6 +63,33 @@ public final class CursedHud {
             g.text(font, name, nameX, y + 9, 0xFFFFFFFF, true);
             if (status != null) {
                 g.text(font, status, right - font.width(status), y + 9, statusColor, true);
+            }
+        }
+        // selected character (name in its colour) + one small pip per fruit (owned: solid; borrowed, e.g. Hakari's
+        // jackpot: blinking with a gold rim)
+        java.util.List<com.jjkfruits.core.Sorcerer> borrowed = data.borrowed();
+        int pips = owned.size() + borrowed.size();
+        int py = y + 20;
+        int nameW = 0;
+        com.jjkfruits.core.Sorcerer chosen = CharacterSelection.current(data);
+        if (chosen != null) {
+            Component who = Component.translatable("ring.jjkfruits.name." + chosen.key());
+            nameW = font.width(who);
+            g.text(font, who, right - nameW, py - 2, 0xFF000000 | chosen.color, true);
+            nameW += 5;
+        }
+        if (pips > 1 || !borrowed.isEmpty()) {
+            int px = right - nameW - pips * 6 + 1;
+            for (com.jjkfruits.core.Sorcerer s : owned) {
+                g.fill(px - 1, py - 1, px + 5, py + 5, s == chosen ? 0xFFFFFFFF : 0xC0000000);
+                g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
+                px += 6;
+            }
+            boolean blink = (player.tickCount / 8) % 2 == 0;
+            for (com.jjkfruits.core.Sorcerer s : borrowed) {
+                g.fill(px - 1, py - 1, px + 5, py + 5, blink ? 0xFFFFD94A : s == chosen ? 0xFFFFFFFF : 0xC0000000);
+                g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
+                px += 6;
             }
         }
         long burn = data.cooldownEnd(CursedPowers.BURNOUT) - player.level().getGameTime();

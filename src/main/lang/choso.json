@@ -1,0 +1,14 @@
+{
+  "item.jjkfruits.choso_fruit": "Choso's Cursed Fruit",
+  "title.jjkfruits.choso": "Blood Manipulation",
+  "subtitle.jjkfruits.choso": "Your blood is your power. Spend it wisely.",
+  "technique.jjkfruits.piercing_blood": "Piercing Blood",
+  "technique.jjkfruits.supernova": "Supernova",
+  "technique.jjkfruits.slicing_exorcism": "Slicing Exorcism",
+  "technique.jjkfruits.flowing_red_scale": "Flowing Red Scale",
+  "technique.jjkfruits.blood_edge": "Blood Edge",
+  "message.jjkfruits.choso.no_blood": "Not enough blood: you would fall below two hearts",
+  "message.jjkfruits.choso.scale_on": "Flowing Red Scale",
+  "message.jjkfruits.choso.scale_off": "Flowing Red Scale: off",
+  "message.jjkfruits.choso.edge_on": "Blood Edge: next hit"
+}

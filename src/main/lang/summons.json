@@ -1,0 +1,23 @@
+{
+  "entity.jjkfruits.divine_dog": "Divine Dog",
+  "entity.jjkfruits.nue": "Nue",
+  "entity.jjkfruits.toad": "Toad",
+  "entity.jjkfruits.max_elephant": "Max Elephant",
+  "entity.jjkfruits.round_deer": "Round Deer",
+  "entity.jjkfruits.mahoraga": "Eight-Handled Sword Divergent Sila Divine General Mahoraga",
+  "entity.jjkfruits.rika": "Rika",
+  "entity.jjkfruits.transfigured_human": "Transfigured Human",
+  "death.attack.jjkfruits.summons_mahoraga": "%1$s was exorcised",
+  "death.attack.jjkfruits.summons_mahoraga.player": "%1$s was exorcised by %2$s",
+  "death.attack.jjkfruits.summons_mahoraga_adapted": "%1$s could not stop the Divine General",
+  "death.attack.jjkfruits.summons_mahoraga_adapted.player": "%1$s could not stop %2$s",
+  "message.jjkfruits.summons_dog_power": "The surviving Divine Dog inherits its brother's power...",
+  "message.jjkfruits.summons_toad_rescue": "Toad pulls you out of danger!",
+  "message.jjkfruits.summons_mahoraga_ritual": "The exorcism ritual begins. The Divine General does not choose a side.",
+  "message.jjkfruits.summons_mahoraga_turn": "The wheel turns: %1$s (%2$s/%3$s)",
+  "message.jjkfruits.summons_mahoraga_adapted": "Mahoraga has adapted to: %1$s",
+  "message.jjkfruits.summons_mahoraga_counter": "Mahoraga adapts its blade to %1$s's defence!",
+  "message.jjkfruits.summons_mahoraga_dead": "The Divine General falls. The ritual is over.",
+  "message.jjkfruits.summons_mahoraga_done": "The ritual is complete. Mahoraga fades away.",
+  "message.jjkfruits.summons_mahoraga_tamed": "The Divine General has been defeated. Mahoraga now serves %1$s."
+}
