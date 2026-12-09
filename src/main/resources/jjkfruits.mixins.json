@@ -10,7 +10,8 @@
     "BlockDisplayAccessor"
   ],
   "client": [
-    "client.MinecraftMixin"
+    "client.MinecraftMixin",
+    "client.HakariDanceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -50,6 +50,12 @@ public final class MahitoEvents {
     }
 
     public static void register(IEventBus bus) {
+        // The hands of Self-Embodiment of Perfection are never saved for real: drop leftovers (after a crash) as they load.
+        bus.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, e -> {
+            if (e.loadedFromDisk() && e.getEntity().entityTags().contains(FleshHands.DISPLAY_TAG)) {
+                e.setCanceled(true);
+            }
+        });
         bus.addListener(ServerTickEvent.Post.class, e -> MahitoTasks.tick());
         bus.addListener(ServerStoppingEvent.class, e -> MahitoTasks.clear());
         bus.addListener(PlayerTickEvent.Post.class, MahitoEvents::onPlayerTick);

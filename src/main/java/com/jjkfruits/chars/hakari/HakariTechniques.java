@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
 public final class HakariTechniques {
     private static final int GOLD = 0xFFD94A;
     private static final int GREEN = 0x7CF0A0;
+    /** The normal Idle Death Gamble cooldown (after a jackpot, or after the third miss in a row). */
+    public static final int DOMAIN_COOLDOWN = 20 * 120;
 
     public static final Technique IDLE_DEATH_GAMBLE = Techniques.register(new Technique("idle_death_gamble", Sorcerer.HAKARI) {
         @Override
@@ -41,7 +43,8 @@ public final class HakariTechniques {
 
         @Override
         public int cooldown(ServerPlayer p, CursedData d) {
-            return 20 * 120;
+            // set at cast; a miss with attempts left clears it again (see IdleDeathGamble#onClosed)
+            return DOMAIN_COOLDOWN;
         }
 
         @Override

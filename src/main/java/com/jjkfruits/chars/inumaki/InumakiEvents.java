@@ -67,11 +67,18 @@ public final class InumakiEvents {
 
     /** Throat syrup: a honey bottle clears 50 strain. */
     private static void onFinishItem(LivingEntityUseItemEvent.Finish event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !event.getItem().is(Items.HONEY_BOTTLE)) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getItem().is(Items.HONEY_BOTTLE) || event.getItem().is(InumakiContent.THROAT_MEDICINE.get()))) {
             return;
         }
         CursedData data = CursedData.get(player);
         if (!data.has(Sorcerer.INUMAKI)) {
+            return;
+        }
+        if (event.getItem().is(InumakiContent.THROAT_MEDICINE.get())) {
+            // medicine heals the whole throat, including a coughing fit
+            data.setVar(InumakiVoice.STRAIN, 0.0);
+            data.setVar(InumakiVoice.MUTE_UNTIL, 0.0);
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.inumaki.medicine").withColor(Sorcerer.INUMAKI.color));
             return;
         }
         double strain = data.getVar(InumakiVoice.STRAIN, 0.0);

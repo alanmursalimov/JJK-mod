@@ -36,12 +36,14 @@ public final class CursedHud {
         int barColor = owned.size() > 1 ? 0xFFB060FF : owned.isEmpty() ? 0xFFF2F2F2 : 0xFF000000 | owned.get(0).color;
         float frac = Math.max(0.0F, Math.min(1.0F, data.energy / data.maxEnergy()));
 
-        // energy bar
-        g.fill(x - 1, y - 1, x + w + 1, y + 6, 0xC0000000);
-        g.fill(x, y, x + (int) (w * frac), y + 5, barColor);
-        g.fill(x, y, x + (int) (w * frac), y + 1, 0x60FFFFFF);
-        Component energy = Component.translatable("hud.jjkfruits.energy", (int) data.energy);
-        g.text(font, energy, right - font.width(energy), y - 10, 0xFFDDDDDD, true);
+        // energy bar (not for Toji alone: he has no cursed energy)
+        if (com.jjkfruits.core.SharedTechniques.hasCursedEnergy(data)) {
+            g.fill(x - 1, y - 1, x + w + 1, y + 6, 0xC0000000);
+            g.fill(x, y, x + (int) (w * frac), y + 5, barColor);
+            g.fill(x, y, x + (int) (w * frac), y + 1, 0x60FFFFFF);
+            Component energy = Component.translatable("hud.jjkfruits.energy", (int) data.energy);
+            g.text(font, energy, right - font.width(energy), y - 10, 0xFFDDDDDD, true);
+        }
 
         // selected technique + cooldown
         Technique t = JJKClient.selectedTechnique(data);

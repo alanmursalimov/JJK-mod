@@ -1,0 +1,11 @@
+{
+  "hakari_domain_theme": {
+    "subtitle": "subtitles.jjkfruits.hakari_domain_theme",
+    "sounds": [
+      {
+        "name": "jjkfruits:hakari/tucca_donka",
+        "stream": true
+      }
+    ]
+  }
+}

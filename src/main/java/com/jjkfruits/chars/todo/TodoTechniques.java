@@ -33,6 +33,9 @@ public final class TodoTechniques {
 
     public static void init() {
         // Touching this class registers the techniques (see class statics below).
+        // The swap key belongs to Mark: whoever may use Mark (also Yuta after copying it) may swap with the mark.
+        Techniques.addGrant((data, t) -> t == MARK_SWAP && (Techniques.canUse(data, MARK)
+            || data.hasPowers(Sorcerer.YUTA) && com.jjkfruits.chars.yuta.YutaTechniques.copied(data) == MARK));
     }
 
     /** Boogie Woogie: swap places with whatever you look at. */
@@ -113,6 +116,63 @@ public final class TodoTechniques {
             TodoClap.clap(player);
             TodoClap.swap(mark.target(), target);
             return true;
+        }
+    });
+
+    /**
+     * Boogie Woogie: Mark. Mark the entity you look at; from then on the swap key trades places with it.
+     * Marking another target replaces the mark; using it on nothing (or while crouching) clears the mark.
+     */
+    public static final Technique MARK = Techniques.register(new Technique("todo_mark", Sorcerer.TODO) {
+        @Override
+        public float cost(ServerPlayer player, CursedData data) {
+            return 5.0F;
+        }
+
+        @Override
+        public int cooldown(ServerPlayer player, CursedData data) {
+            return 0;
+        }
+
+        @Override
+        public boolean activate(ServerPlayer player, CursedData data) {
+            Entity target = player.isShiftKeyDown() ? null : TodoClap.lookTarget(player, REACH);
+            if (target == null) {
+                if (TodoMark.clear(player.getUUID())) {
+                    player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.mark_cleared").withStyle(ChatFormatting.GRAY));
+                } else {
+                    TodoClap.dudClap(player);
+                }
+                return false;
+            }
+            TodoMark.set(player, target);
+            TodoClap.clap(player);
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.mark_set", target.getDisplayName(),
+                Component.keybind("key.jjkfruits.todo_swap")).withStyle(ChatFormatting.WHITE));
+            return true;
+        }
+    });
+
+    /** Swap with the marked entity. Not in the cycle: fired by its own key (default N). */
+    public static final Technique MARK_SWAP = Techniques.register(new Technique("todo_mark_swap", Sorcerer.TODO) {
+        @Override
+        public float cost(ServerPlayer player, CursedData data) {
+            return 10.0F;
+        }
+
+        @Override
+        public int cooldown(ServerPlayer player, CursedData data) {
+            return 0;
+        }
+
+        @Override
+        public boolean inCycle() {
+            return false;
+        }
+
+        @Override
+        public boolean activate(ServerPlayer player, CursedData data) {
+            return TodoMark.swap(player);
         }
     });
 

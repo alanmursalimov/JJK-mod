@@ -140,6 +140,9 @@ public final class CursedPowers {
         if (!Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
             return;
         }
+        if (technique.isDomain() && releaseOwnDomain(player, data, technique)) {
+            return;
+        }
         if (DomainManager.isParalyzed(player)) {
             player.sendOverlayMessage(Component.translatable("message.jjkfruits.paralyzed").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             return;
@@ -176,6 +179,35 @@ public final class CursedPowers {
             }
             data.markDirty();
         }
+    }
+
+    /** Minimum wait after dismissing a domain before that domain can be cast again (10 s). */
+    public static final int DOMAIN_RELEASE_COOLDOWN = 20 * 10;
+
+    /**
+     * The domain key on the player's own open domain of that character dismisses it: it crumbles, for free, whatever
+     * the cast cooldown says. The cast cooldown afterwards is what is left of it, at least
+     * {@link #DOMAIN_RELEASE_COOLDOWN}. Returns true when the key press was used up here (released, or the domain is
+     * already crumbling). A domain of another character falls through to a normal cast (a clash by rank, see
+     * {@link DomainManager#open}).
+     */
+    private static boolean releaseOwnDomain(ServerPlayer player, CursedData data, Technique technique) {
+        com.jjkfruits.domain.Domain own = DomainManager.domainOf(player);
+        if (own == null || own.isClosed()) {
+            data.removeVar(DomainManager.OPEN_VAR); // stale (for example after a crash)
+            return false;
+        }
+        if (own.owner != technique.owner) {
+            return false;
+        }
+        if (DomainManager.release(own, true)) {
+            long now = player.level().getGameTime();
+            if (data.cooldownEnd(technique.id) < now + DOMAIN_RELEASE_COOLDOWN) {
+                data.setCooldown(technique.id, now, DOMAIN_RELEASE_COOLDOWN);
+            }
+            data.markDirty();
+        }
+        return true;
     }
 
     // ---- damage helpers -------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 package com.jjkfruits.chars.higuruma.client;
 
 import com.jjkfruits.JJKFruits;
+import com.jjkfruits.chars.higuruma.Judgeman;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -14,7 +15,8 @@ import net.minecraft.util.Mth;
 
 /**
  * Judgeman: a tall hooded figure in a black judge's robe with a pale grotesque face (big round eyes, stitched mouth),
- * holding the scales of justice out in its right hand. The robe ends in tatters above the floor (it floats).
+ * holding the scales of justice out in its right hand and a big wooden gavel (gold bands) in its left. The robe ends
+ * in tatters above the floor (it floats). On the verdict the gavel is raised high and slammed down on the bench.
  */
 public class JudgemanModel extends EntityModel<JudgemanRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(JJKFruits.id("higuruma_judgeman"), "main");
@@ -28,6 +30,7 @@ public class JudgemanModel extends EntityModel<JudgemanRenderState> {
     private final ModelPart beam;
     private final ModelPart leftPan;
     private final ModelPart rightPan;
+    private final ModelPart gavel;
 
     public JudgemanModel(ModelPart root) {
         super(root);
@@ -40,6 +43,7 @@ public class JudgemanModel extends EntityModel<JudgemanRenderState> {
         this.beam = this.scales.getChild("beam");
         this.leftPan = this.beam.getChild("left_pan");
         this.rightPan = this.beam.getChild("right_pan");
+        this.gavel = this.leftArm.getChild("gavel");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -64,7 +68,7 @@ public class JudgemanModel extends EntityModel<JudgemanRenderState> {
         PartDefinition rightArm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
             .texOffs(72, 20).addBox(-3.0F, -1.0F, -2.5F, 4.0F, 14.0F, 5.0F)
             .texOffs(90, 20).addBox(-2.5F, 13.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offset(-6.5F, -10.0F, 0.0F));
-        body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+        PartDefinition leftArm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
             .texOffs(72, 20).mirror().addBox(-1.0F, -1.0F, -2.5F, 4.0F, 14.0F, 5.0F)
             .texOffs(90, 20).mirror().addBox(-0.5F, 13.0F, -1.5F, 3.0F, 3.0F, 3.0F), PartPose.offset(6.5F, -10.0F, 0.0F));
 
@@ -80,6 +84,14 @@ public class JudgemanModel extends EntityModel<JudgemanRenderState> {
         beam.addOrReplaceChild("right_pan", CubeListBuilder.create()
             .texOffs(30, 64).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F)
             .texOffs(34, 64).addBox(-2.5F, 5.0F, -2.5F, 5.0F, 1.0F, 5.0F), PartPose.offset(-5.5F, 0.5F, 0.0F));
+        // the gavel, gripped in the left hand: handle sticking forward out of the fist, a big barrel head with two
+        // gold bands at its end, and a gold pommel behind the fist
+        leftArm.addOrReplaceChild("gavel", CubeListBuilder.create()
+            .texOffs(0, 80).addBox(-1.0F, -1.0F, -13.0F, 2.0F, 2.0F, 14.0F)
+            .texOffs(82, 80).addBox(-1.5F, -1.5F, 1.0F, 3.0F, 3.0F, 2.0F)
+            .texOffs(34, 80).addBox(-2.5F, -5.0F, -17.5F, 5.0F, 10.0F, 5.0F)
+            .texOffs(56, 80).addBox(-3.0F, -4.0F, -18.0F, 6.0F, 1.0F, 6.0F)
+            .texOffs(56, 80).addBox(-3.0F, 3.0F, -18.0F, 6.0F, 1.0F, 6.0F), PartPose.offset(1.0F, 14.5F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 
@@ -107,10 +119,54 @@ public class JudgemanModel extends EntityModel<JudgemanRenderState> {
         this.leftPan.zRot = -state.scaleTilt;
         this.rightPan.zRot = -state.scaleTilt;
 
-        // left arm hangs, or points at the accused on a guilty verdict
+        // left arm hangs with the gavel held forward, or points the gavel at the accused on a guilty verdict
         float p = Mth.clamp(state.point, 0.0F, 1.0F);
-        this.leftArm.xRot = Mth.lerp(p, 0.05F + Mth.sin(age * 0.05F + 1.0F) * 0.03F, -1.45F + state.headPitch * Mth.DEG_TO_RAD);
-        this.leftArm.yRot = Mth.lerp(p, 0.0F, Mth.clamp(state.headYaw, -60.0F, 60.0F) * Mth.DEG_TO_RAD * 0.8F);
-        this.leftArm.zRot = Mth.lerp(p, -0.1F, 0.0F);
+        float restX = Mth.lerp(p, 0.05F + Mth.sin(age * 0.05F + 1.0F) * 0.03F, -1.45F + state.headPitch * Mth.DEG_TO_RAD);
+        float restY = Mth.lerp(p, 0.0F, Mth.clamp(state.headYaw, -60.0F, 60.0F) * Mth.DEG_TO_RAD * 0.8F);
+        float restZ = Mth.lerp(p, -0.1F, 0.0F);
+        float restWrist = Mth.lerp(p, 0.35F, Mth.HALF_PI);
+        this.leftArm.xRot = restX;
+        this.leftArm.yRot = restY;
+        this.leftArm.zRot = restZ;
+        this.gavel.xRot = restWrist;
+
+        // the verdict: raise the gavel high behind the head, slam it down on the bench, hold, then lower it
+        float s = state.strike;
+        if (s >= 0.0F) {
+            float impact = Judgeman.STRIKE_IMPACT;
+            float raised = impact - 2.0F;
+            float hold = 16.0F;
+            float armX;
+            float wrist;
+            float blend = 1.0F;
+            if (s < raised) {
+                float k = ease(s / raised);
+                armX = Mth.lerp(k, restX, -2.75F);
+                wrist = Mth.lerp(k, restWrist, -0.3F);
+                blend = k;
+            } else if (s < impact) {
+                float k = (s - raised) / (impact - raised);
+                k *= k; // accelerating down
+                armX = Mth.lerp(k, -2.75F, -1.1F);
+                wrist = Mth.lerp(k, -0.3F, 1.5F);
+            } else if (s < hold) {
+                float recoil = Mth.sin((s - impact) / (hold - impact) * Mth.PI) * 0.12F;
+                armX = -1.1F - recoil;
+                wrist = 1.5F - recoil;
+            } else {
+                float k = ease(Math.min(1.0F, (s - hold) / (Judgeman.STRIKE_TICKS - hold)));
+                armX = Mth.lerp(k, -1.1F, restX);
+                wrist = Mth.lerp(k, 1.5F, restWrist);
+                blend = 1.0F - k;
+            }
+            this.leftArm.xRot = armX;
+            this.leftArm.yRot = Mth.lerp(blend, restY, 0.0F);
+            this.leftArm.zRot = Mth.lerp(blend, restZ, -0.05F);
+            this.gavel.xRot = wrist;
+        }
+    }
+
+    private static float ease(float k) {
+        return k * k * (3.0F - 2.0F * k);
     }
 }

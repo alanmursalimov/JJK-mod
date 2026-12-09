@@ -9,5 +9,14 @@
   "message.jjkfruits.todo.mark_expired": "The mark on %s faded",
   "message.jjkfruits.todo.swap_same": "Pick a different target to swap with",
   "message.jjkfruits.todo.swap_far": "Those two are not in the same place",
-  "message.jjkfruits.todo.riding": "You can't swap while riding"
+  "message.jjkfruits.todo.riding": "You can't swap while riding",
+  "technique.jjkfruits.todo_mark": "Boogie Woogie: Mark",
+  "technique.jjkfruits.todo_mark_swap": "Boogie Woogie: Swap with Marked",
+  "key.jjkfruits.todo_swap": "Boogie Woogie: Swap with Marked (Todo)",
+  "message.jjkfruits.todo.mark_set": "Marked %s. Press %s to swap places with it",
+  "message.jjkfruits.todo.mark_cleared": "Mark removed",
+  "message.jjkfruits.todo.mark_none": "Nobody is marked. Use Boogie Woogie: Mark on a target first",
+  "message.jjkfruits.todo.mark_lost": "The marked target is gone",
+  "message.jjkfruits.todo.mark_dimension": "The marked target is in another dimension",
+  "message.jjkfruits.todo.mark_blocked": "A domain blocks the swap"
 }

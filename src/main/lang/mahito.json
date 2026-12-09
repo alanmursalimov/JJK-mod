@@ -15,7 +15,21 @@
   "message.jjkfruits.mahito_true_form": "Instant Spirit Body of Distorted Killing",
   "message.jjkfruits.mahito_true_ends": "Your true form fades",
   "message.jjkfruits.sukuna_rejects": "Sukuna's soul rejects your touch",
-  "message.jjkfruits.flesh_trapped": "You are trapped in a hall of hands. Every second, your soul is touched.",
+  "message.jjkfruits.flesh_trapped": "Mahito's hands rise around you. In 5 seconds they touch your soul: open your own domain, raise Infinity or kill Mahito!",
   "death.attack.jjkfruits.mahito_soul": "%1$s had their soul reshaped",
-  "death.attack.jjkfruits.mahito_soul.player": "%1$s had their soul reshaped by %2$s"
+  "death.attack.jjkfruits.mahito_soul.player": "%1$s had their soul reshaped by %2$s",
+  "block.jjkfruits.mahito_hand_flesh": "Mahito's Hand",
+  "message.jjkfruits.flesh_countdown": "Soul touch in %s...",
+  "message.jjkfruits.flesh_countdown_caster": "Soul touch in %s... (%s souls in your hands)",
+  "title.jjkfruits.flesh_touched": "Soul Touched",
+  "subtitle.jjkfruits.flesh_touched": "Your shape is no longer yours",
+  "message.jjkfruits.flesh_saved_domain": "Your own domain shields your soul: the hands crumble!",
+  "message.jjkfruits.flesh_saved_infinity": "Infinity: the hands can never close on you",
+  "message.jjkfruits.flesh_escaped": "%s escaped your hands",
+  "message.jjkfruits.flesh_burst": "%s's shape bursts apart",
+  "message.jjkfruits.flesh_immune_gojo": "Mahito's hands stop at your Infinity: they never touch you",
+  "message.jjkfruits.flesh_immune_sukuna": "Your soul knows its own shape: Mahito's hands cannot hold it",
+  "message.jjkfruits.flesh_immune_caster": "%s's soul cannot be touched",
+  "death.attack.jjkfruits.mahito_burst": "%1$s's reshaped body burst apart",
+  "death.attack.jjkfruits.mahito_burst.player": "%1$s's body was reshaped until it burst by %2$s"
 }

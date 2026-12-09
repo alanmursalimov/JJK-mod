@@ -23,9 +23,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Judgeman of Deadly Sentencing: a tall hooded shikigami in a black judge's robe with a pale stitched-mouth face,
- * holding the scales of justice. It floats behind the judge's bench, turns its head to the accused, and its scales
- * swing while it weighs the case and tip on the verdict. It cannot be hurt, pushed or targeted, is never saved, and
- * vanishes with its court.
+ * holding the scales of justice in one hand and a big wooden gavel in the other. It floats behind the judge's bench,
+ * turns its head to the accused, and its scales swing while it weighs the case; on the verdict it raises the gavel and
+ * slams it down on the bench, the scales tip, and (guilty) it points the gavel at the accused. It cannot be hurt,
+ * pushed or targeted, is never saved, and vanishes with its court.
  */
 public class Judgeman extends Mob {
     public static final int IDLE = 0;
@@ -33,6 +34,9 @@ public class Judgeman extends Mob {
     public static final int WEIGHING = 1;
     public static final int GUILTY = 2;
     public static final int NOT_GUILTY = 3;
+    /** Client: ticks of the verdict gavel strike (raise, slam at {@link #STRIKE_IMPACT}, hold, lower). */
+    public static final int STRIKE_TICKS = 26;
+    public static final int STRIKE_IMPACT = 8;
 
     private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(Judgeman.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ACCUSED = SynchedEntityData.defineId(Judgeman.class, EntityDataSerializers.INT);
@@ -53,6 +57,9 @@ public class Judgeman extends Mob {
     public float headPitchO;
     public float point;
     public float pointO;
+    /** Ticks since the verdict strike started, or -1 when not striking. */
+    public int strikeTicks = -1;
+    private int lastPhase = IDLE;
 
     public Judgeman(EntityType<? extends Judgeman> type, Level level) {
         super(type, level);
@@ -118,8 +125,16 @@ public class Judgeman extends Mob {
         this.headPitchO = this.headPitch;
         this.pointO = this.point;
         int phase = getPhase();
+        if (phase != this.lastPhase) {
+            this.lastPhase = phase;
+            this.strikeTicks = phase == GUILTY || phase == NOT_GUILTY ? 0 : -1;
+        } else if (this.strikeTicks >= 0 && ++this.strikeTicks > STRIKE_TICKS) {
+            this.strikeTicks = -1;
+        }
+        // until the gavel lands, the scales keep swinging; they tip on the impact
+        boolean landed = this.strikeTicks < 0 || this.strikeTicks >= STRIKE_IMPACT;
         float t = this.tickCount;
-        float want = switch (phase) {
+        float want = switch (landed ? phase : WEIGHING) {
             case WEIGHING -> Mth.sin(t * 0.3F) * 0.4F;                 // swinging back and forth
             case GUILTY -> 0.5F + Mth.sin(t * 0.25F) * 0.03F;         // crashed down to one side
             case NOT_GUILTY -> Mth.sin(t * 0.2F) * 0.03F;            // level, at rest
@@ -140,7 +155,9 @@ public class Judgeman extends Mob {
         }
         this.headYaw += (wantYaw - this.headYaw) * 0.12F;
         this.headPitch += (wantPitch - this.headPitch) * 0.12F;
-        this.point += ((phase == GUILTY ? 1.0F : 0.0F) - this.point) * 0.15F;
+        // guilty: once the strike is over, the gavel is pointed at the accused
+        boolean pointing = phase == GUILTY && (this.strikeTicks < 0 || this.strikeTicks >= 16);
+        this.point += ((pointing ? 1.0F : 0.0F) - this.point) * 0.15F;
     }
 
     void vanish() {

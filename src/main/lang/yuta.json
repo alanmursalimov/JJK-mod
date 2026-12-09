@@ -21,5 +21,11 @@
   "message.jjkfruits.yuta.no_room": "No room to teleport there",
   "message.jjkfruits.yuta.healed_by": "Healed by %s",
   "message.jjkfruits.yuta.summon_failed": "Shikigami could not be summoned",
-  "message.jjkfruits.yuta.healed_self": "Nobody in sight: you mend your own wounds"
+  "message.jjkfruits.yuta.healed_self": "Nobody in sight: you mend your own wounds",
+  "entity.jjkfruits.yuta_domain_sword": "Domain Sword",
+  "hud.jjkfruits.yuta.rika_timer": "Rika %s",
+  "message.jjkfruits.yuta.rika_warning_30": "Rika: 30 seconds left!",
+  "message.jjkfruits.yuta.rika_warning_10": "Rika: 10 seconds left!",
+  "message.jjkfruits.yuta.rika_time_up": "Rika's time is up: she returns to the ring (cooldown 5 min)",
+  "message.jjkfruits.yuta.rika_dismissed": "Rika returns to the ring (cooldown 1 min)"
 }

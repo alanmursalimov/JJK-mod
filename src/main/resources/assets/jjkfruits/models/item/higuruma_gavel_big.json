@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:item/higuruma_gavel",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [ 0, -90, 55 ],
+      "translation": [ 0, 9.37, -0.45 ],
+      "scale": [ 1.55, 1.55, 1.55 ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [ 0, 90, -55 ],
+      "translation": [ 0, 9.37, -0.45 ],
+      "scale": [ 1.55, 1.55, 1.55 ]
+    },
+    "firstperson_righthand": {
+      "rotation": [ 0, -90, 25 ],
+      "translation": [ 1.13, 5.17, 1.85 ],
+      "scale": [ 0.95, 0.95, 0.95 ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [ 0, 90, -25 ],
+      "translation": [ 1.13, 5.17, 1.85 ],
+      "scale": [ 0.95, 0.95, 0.95 ]
+    }
+  }
+}

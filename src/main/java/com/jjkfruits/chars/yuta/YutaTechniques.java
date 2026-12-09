@@ -44,6 +44,9 @@ public final class YutaTechniques {
     public static final String COPIED = "yuta.copied";
     public static final String RIKA_ON = "yuta.rika_on";
     public static final String RIKA_FULL = "yuta.rika_full";
+    /** Game time at which Rika (either form) has to go back into the ring. */
+    public static final String RIKA_UNTIL = "yuta.rika_until";
+    /** Old key (full form only); still cleared. */
     public static final String RIKA_FULL_UNTIL = "yuta.rika_full_until";
 
     private static final int COPY_RANGE = 8;
@@ -233,7 +236,11 @@ public final class YutaTechniques {
 
     // ---- Rika ---------------------------------------------------------------------------------------------------
 
-    /** Rika: a toggle. Use to call her (partial manifestation); sneak while using it for the full form (5 minutes). */
+    /**
+     * Rika: a toggle. Use to call her (partial manifestation); sneak while using it for the full form. Either way she
+     * stays at most 5 minutes, then returns to the ring and Rika cools down for 5 minutes; sending her back earlier
+     * (use it again) only costs a 1 minute cooldown. The clock runs in {@link YutaEvents}.
+     */
     public static final Technique RIKA = Techniques.register(new Technique("rika", Sorcerer.YUTA) {
         @Override
         public float cost(ServerPlayer p, CursedData d) {
@@ -254,13 +261,10 @@ public final class YutaTechniques {
         public boolean activate(ServerPlayer player, CursedData data) {
             long now = player.level().getGameTime();
             if (isRikaOn(data)) {
-                boolean full = data.getVar(RIKA_FULL, 0.0) == 1.0;
-                Summons.dismiss(player, SummonKind.RIKA);
-                Summons.dismiss(player, SummonKind.RIKA_FULL);
-                if (full) {
-                    data.setCooldown(RIKA.id, now, YutaEvents.FULL_COOLDOWN);
-                }
-                YutaEvents.clearRika(data);
+                // sent back before her time is up: short cooldown
+                YutaEvents.sendRikaBack(player);
+                YutaEvents.endRika(player, data, YutaEvents.RIKA_EARLY_COOLDOWN);
+                player.sendOverlayMessage(Component.translatable("message.jjkfruits.yuta.rika_dismissed").withStyle(ChatFormatting.LIGHT_PURPLE));
                 return true;
             }
             boolean full = player.isShiftKeyDown();
@@ -269,9 +273,9 @@ public final class YutaTechniques {
                 return false;
             }
             data.setVar(RIKA_ON, 1.0);
+            data.setVar(RIKA_UNTIL, now + YutaEvents.RIKA_TICKS);
             if (full) {
                 data.setVar(RIKA_FULL, 1.0);
-                data.setVar(RIKA_FULL_UNTIL, now + YutaEvents.FULL_TICKS);
             }
             return true;
         }

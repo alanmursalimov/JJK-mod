@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
  * separate part that opens to roar); long white tendrils streaming from the back of the head; two long lanky arms
  * with long fingers and black nails. Model space is about 30 px tall (the entity's SCALE attribute makes her
  * 3.8 / 6 blocks tall). The arms use a two-bone IK aimed
- * at {@link Rika#holdOffset} while grabbing, slamming, throwing or smashing, so the hands meet exactly where the
+ * at {@link Rika#holdOffset} while grabbing, throwing or smashing, so the hands meet exactly where the
  * held victim is placed.
  */
 public class RikaModel extends EntityModel<RikaRenderState> {
@@ -314,8 +314,13 @@ public class RikaModel extends EntityModel<RikaRenderState> {
         }
 
         switch (state.attackState) {
-            case Rika.GRAB, Rika.SLAM, Rika.THROW, Rika.SMASH -> {
-                this.torso.xRot = state.attackState == Rika.SMASH && t < Rika.SMASH_HIT - 3 ? -0.15F : 0.25F;
+            case Rika.GRAB, Rika.THROW, Rika.SMASH -> {
+                if (state.attackState == Rika.THROW) {
+                    // lean back while lifting the victim overhead, lunge forward on the release
+                    this.torso.xRot = t < Rika.THROW_RELEASE ? -0.2F : 0.4F;
+                } else {
+                    this.torso.xRot = state.attackState == Rika.SMASH && t < Rika.SMASH_HIT - 3 ? -0.15F : 0.25F;
+                }
                 double[] o = Rika.holdOffset(state.attackState, t);
                 boolean holding = state.heldHalfWidth > 0.0F;
                 float spread = holding ? state.heldHalfWidth + 2.3F : (state.attackState == Rika.SMASH ? 2.6F : 5.0F);
@@ -326,16 +331,10 @@ public class RikaModel extends EntityModel<RikaRenderState> {
                 aim(this.left, tx, ty, tz);
                 float grip = holding || state.attackState == Rika.SMASH ? 1.0F
                     : (state.attackState == Rika.GRAB ? -0.2F + Math.min(1.0F, t / Rika.GRAB_REACH) * 0.6F : 0.3F);
-                if (holding) {
-                    grip += Mth.sin(age * 0.8F) * 0.1F; // squeezing
-                }
                 this.right.curl(grip, age);
                 this.left.curl(grip, age);
-                if (state.attackState == Rika.SLAM || state.attackState == Rika.SMASH) {
-                    this.head.xRot -= 0.25F;
-                }
-                if (holding) {
-                    this.head.xRot += 0.25F; // look down at the victim
+                if (state.attackState == Rika.SMASH || (state.attackState == Rika.THROW && holding)) {
+                    this.head.xRot -= 0.25F; // looks up at her raised hands
                 }
             }
             case Rika.ROAR -> {

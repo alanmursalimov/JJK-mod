@@ -13,6 +13,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.Holder;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Game-bus logic for Todo: the passive body and mark expiry. */
@@ -23,6 +26,14 @@ public final class TodoEvents {
     static void register(IEventBus bus) {
         bus.addListener(ServerTickEvent.Post.class, TodoEvents::onServerTick);
         CursedPowers.addRefreshHook(TodoEvents::refresh);
+        // Boogie Woogie: Mark state is dropped on logout, death (either side) and server stop
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> TodoMark.clear(e.getEntity().getUUID()));
+        bus.addListener(LivingDeathEvent.class, e -> {
+            if (!e.getEntity().level().isClientSide()) {
+                TodoMark.onEntityDied(e.getEntity());
+            }
+        });
+        bus.addListener(ServerStoppingEvent.class, e -> TodoMark.clearAll());
     }
 
     /** Passive body: +4 attack damage, +20% speed, +4 max health while Todo's fruit is owned. */
@@ -50,5 +61,6 @@ public final class TodoEvents {
     private static void onServerTick(ServerTickEvent.Post event) {
         long now = event.getServer().getTickCount();
         TodoTechniques.expireMarks(now);
+        TodoMark.tick(event.getServer(), now);
     }
 }

@@ -89,7 +89,7 @@ public final class CursedInfusion {
         if (!isOn(data)) {
             return;
         }
-        if (!data.hasAny() || !player.isAlive()) {
+        if (!SharedTechniques.hasCursedEnergy(data) || !player.isAlive()) {
             set(player, data, false);
             return;
         }
@@ -109,7 +109,7 @@ public final class CursedInfusion {
         CursedData data = CursedData.get(attacker);
         // the main hand must hold a weapon; Sukuna's four arms also strike with an off-hand weapon
         boolean armed = isWeapon(attacker.getMainHandItem()) || (data.sukuna && isWeapon(attacker.getOffhandItem()));
-        if (!isOn(data) || !armed) {
+        if (!isOn(data) || !armed || !SharedTechniques.hasCursedEnergy(data)) {
             return;
         }
         if (!attacker.isCreative() && !data.trySpend(COST_PER_HIT)) {

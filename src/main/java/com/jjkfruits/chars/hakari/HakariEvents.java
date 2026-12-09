@@ -10,12 +10,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -34,6 +41,64 @@ final class HakariEvents {
         // and Sukuna's Fuga. Read on both sides from the synced flag.
         Techniques.addPowerGrant((data, s) -> s == Sorcerer.GOJO && jackpotFlag(data));
         Techniques.addGrant((data, t) -> FUGA_ID.equals(t.id) && jackpotFlag(data));
+
+        // Idle Death Gamble: a retry after a miss is free (the cooldown is cleared by the domain itself).
+        CursedPowers.addCostModifier((player, t) -> HakariTechniques.IDLE_DEATH_GAMBLE.id.equals(t.id)
+            && IdleDeathGamble.retryPending(player, CursedData.get(player)) ? 0.0 : 1.0);
+        // Inside the open hall nobody acts: Hakari too (the domain key still dismisses it, that is checked first).
+        CursedPowers.addUseBlocker((player, t) -> IdleDeathGamble.holding(player) != null
+            ? Component.translatable("message.jjkfruits.hakari_frozen").withStyle(ChatFormatting.GRAY) : null);
+        bus.addListener(EventPriority.HIGH, LivingIncomingDamageEvent.class, HakariEvents::onFrozenDamage);
+        bus.addListener(AttackEntityEvent.class, e -> {
+            // server only: the domain list belongs to the server thread
+            if (e.getEntity() instanceof ServerPlayer p && IdleDeathGamble.holding(p) != null) {
+                e.setCanceled(true);
+            }
+        });
+        bus.addListener(PlayerInteractEvent.RightClickItem.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p && IdleDeathGamble.holding(p) != null) {
+                e.setCanceled(true);
+                e.setCancellationResult(InteractionResult.FAIL);
+            }
+        });
+        // arrows, tridents, snowballs, fireballs ... shot by anyone held in the hall never appear
+        bus.addListener(EntityJoinLevelEvent.class, e -> {
+            if (!e.loadedFromDisk() && !e.getLevel().isClientSide() && e.getEntity() instanceof Projectile proj
+                    && proj.getOwner() instanceof net.minecraft.world.entity.LivingEntity owner && IdleDeathGamble.holding(owner) != null) {
+                e.setCanceled(true);
+            }
+        });
+    }
+
+    /** Inside the open hall nobody can hurt anybody (and nobody held there can hurt anything). */
+    private static void onFrozenDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
+        Entity attacker = event.getSource().getEntity();
+        if (IdleDeathGamble.holding(event.getEntity()) != null || attacker != null && IdleDeathGamble.holding(attacker) != null) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** A free retry that was not used in time: the streak ends and the rest of the normal cooldown applies. */
+    private static void checkRetryWindow(ServerPlayer player, CursedData data) {
+        if (data.getVar(IdleDeathGamble.ATTEMPTS_VAR, 0.0) <= 0.0) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        // a retry that is still open or collapsing settles the streak itself when it closes
+        if (data.getVar(IdleDeathGamble.RETRY_UNTIL_VAR, -1.0) > now
+                || com.jjkfruits.domain.DomainManager.domainOf(player) instanceof IdleDeathGamble) {
+            return;
+        }
+        data.removeVar(IdleDeathGamble.ATTEMPTS_VAR);
+        data.removeVar(IdleDeathGamble.RETRY_UNTIL_VAR);
+        data.setCooldown(HakariTechniques.IDLE_DEATH_GAMBLE.id, now, HakariTechniques.DOMAIN_COOLDOWN - IdleDeathGamble.RETRY_WINDOW);
+        data.markDirty();
+        if (data.has(Sorcerer.HAKARI)) {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.hakari_streak_over").withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private static final String FUGA_ID = "fuga";
@@ -88,6 +153,9 @@ final class HakariEvents {
             return;
         }
         CursedData data = CursedData.get(player);
+        if (player.tickCount % 10 == 0) {
+            checkRetryWindow(player, data);
+        }
         double end = data.getVar(IdleDeathGamble.JACKPOT_VAR, -1.0);
         if (end < 0) {
             if (data.getVar(IdleDeathGamble.JACKPOT_FLAG, 0.0) > 0.0) {

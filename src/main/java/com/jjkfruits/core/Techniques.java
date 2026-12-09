@@ -63,6 +63,10 @@ public final class Techniques {
 
     /** Whether the player may use this technique: owns its fruit, or borrows it (single grant or whole power). */
     public static boolean canUse(CursedData data, Technique technique) {
+        // Toji has no cursed energy (Heavenly Restriction): no Reverse Cursed Technique, no Infusion for him alone
+        if (technique.owner == Sorcerer.SHARED && !SharedTechniques.hasCursedEnergy(data)) {
+            return false;
+        }
         if (data.hasPowers(technique.owner)) {
             return true;
         }

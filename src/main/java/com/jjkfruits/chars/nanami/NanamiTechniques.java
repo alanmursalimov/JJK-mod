@@ -200,7 +200,7 @@ public final class NanamiTechniques {
             for (LivingEntity target : targets) {
                 float amount = first ? DAMAGE * 2.0F : DAMAGE;
                 if (first) {
-                    NanamiRatio.weakPoint(level, target);
+                    NanamiRatio.weakPoint(player, target);
                 }
                 target.hurt(CursedPowers.damage(level, CursedPowers.SLASH, player), amount);
                 target.knockback(0.5, -flat.x, -flat.z);

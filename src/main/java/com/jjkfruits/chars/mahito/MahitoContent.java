@@ -30,6 +30,9 @@ public final class MahitoContent {
     /** Self-Embodiment of Perfection: dark, damp flesh floor. */
     public static final DeferredBlock<DomainBlock> FLESH_FLOOR = BLOCKS.registerBlock("mahito_flesh_floor", DomainBlock::new,
         () -> ModBlocks.domainProps(MapColor.COLOR_BROWN, 4));
+    /** Self-Embodiment of Perfection: grey stitched skin of the giant hands (only shown through block displays). */
+    public static final DeferredBlock<DomainBlock> HAND_FLESH = BLOCKS.registerBlock("mahito_hand_flesh", DomainBlock::new,
+        () -> ModBlocks.domainProps(MapColor.COLOR_LIGHT_GRAY, 0));
 
     private MahitoContent() {
     }

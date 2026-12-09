@@ -25,6 +25,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -53,6 +54,7 @@ public final class DomainManager {
         bus.addListener(DomainManager::onBreak);
         bus.addListener(DomainManager::onPlace);
         bus.addListener(DomainManager::onExplosion);
+        bus.addListener(DomainManager::onLogin);
     }
 
     /**
@@ -80,19 +82,71 @@ public final class DomainManager {
     /**
      * Try to open a domain. A caster standing inside someone else's domain causes a domain clash: the more perfect
      * domain (see {@link #perfection}) survives and the other shatters; equal domains both shatter. Domains may not
-     * overlap otherwise, and a caster can only hold one domain.
-     * Returns OPENED when the new domain opened (also after winning a clash), CLASH when it lost or tied.
+     * overlap otherwise, and a caster can only hold one domain: casting the domain of another character (a player
+     * with several fruits) over their own open one makes the two clash by rank, the newer one winning a tie.
+     * Returns OPENED when the new domain opened (also after winning a clash), CLASH when it lost or tied,
+     * ALREADY_OPEN when the caster's domain of the same character is open.
      */
     public static Result open(Domain domain) {
         LivingEntity caster = domain.caster();
+        Domain own = null;
         for (Domain d : ACTIVE) {
-            if (d.casterId.equals(domain.casterId)) {
+            if (d.casterId.equals(domain.casterId) && !d.isClosed()) {
+                own = d;
+                break;
+            }
+        }
+        if (own != null && own.isCollapsing()) {
+            // already crumbling: finish it now so the new domain can take its place
+            own.close();
+            ACTIVE.remove(own);
+            own = null;
+        }
+        if (own != null) {
+            if (own.owner == domain.owner) {
                 return Result.ALREADY_OPEN;
+            }
+            // A sorcerer with several techniques casts a second domain over the first: the two clash by rank (the
+            // higher one survives, equal ranks: the newer replaces the older). First make sure the new one has room.
+            for (Domain d : ACTIVE) {
+                if (d == own || d.level != domain.level || d.isClosed() || d.isCollapsing()) {
+                    continue;
+                }
+                if (caster != null && d.influences(caster.position())) {
+                    continue; // a clash with that domain, handled below
+                }
+                if (d.overlaps(domain.centerVec, domain.physicalRadius())) {
+                    return Result.TOO_CLOSE;
+                }
+            }
+            if (perfection(domain) < perfection(own)) {
+                clash(own, domain, own);
+                return Result.CLASH;
+            }
+            // the replaced domain's own closing burnout must not hit the sorcerer now standing in the new one
+            com.jjkfruits.core.CursedData data = caster instanceof ServerPlayer sp ? com.jjkfruits.core.CursedData.get(sp) : null;
+            Long burnout = data == null ? null : data.cooldowns.get(com.jjkfruits.core.CursedPowers.BURNOUT);
+            clash(own, domain, domain);
+            if (data != null) {
+                if (burnout == null) {
+                    data.cooldowns.remove(com.jjkfruits.core.CursedPowers.BURNOUT);
+                } else {
+                    data.cooldowns.put(com.jjkfruits.core.CursedPowers.BURNOUT, burnout);
+                }
+                data.markDirty();
             }
         }
         boolean wonClash = false;
         for (Domain d : new ArrayList<>(ACTIVE)) {
             if (d.level != domain.level || d.isClosed()) {
+                continue;
+            }
+            if (d.isCollapsing()) {
+                // a crumbling domain in the way finishes collapsing at once
+                if (caster != null && d.influences(caster.position()) || d.overlaps(domain.centerVec, domain.physicalRadius())) {
+                    d.close();
+                    ACTIVE.remove(d);
+                }
                 continue;
             }
             if (caster != null && d.influences(caster.position())) {
@@ -146,9 +200,10 @@ public final class DomainManager {
             level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2.0F, 0.6F);
             FX.flashAround(level, c, 48, winner.owner.color, 0.7F, 14);
         }
+        boolean selfClash = existing.casterId.equals(incoming.casterId);
         Component msg = winner == null
             ? Component.translatable("message.jjkfruits.domain_clash").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
-            : Component.translatable("message.jjkfruits.domain_clash_won",
+            : Component.translatable(selfClash ? "message.jjkfruits.domain_self_clash" : "message.jjkfruits.domain_clash_won",
                 winner.displayName().copy().withColor(winner.owner.color),
                 (winner == existing ? incoming : existing).displayName().copy().withColor((winner == existing ? incoming : existing).owner.color))
                 .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD);
@@ -157,7 +212,23 @@ public final class DomainManager {
                 p.sendSystemMessage(msg);
             }
         }
-        if (winner != null) {
+        if (winner != null && selfClash) {
+            if (existing.caster() instanceof ServerPlayer sp) {
+                int rNew = perfection(incoming);
+                int rOld = perfection(existing);
+                Component newName = incoming.displayName().copy().withColor(incoming.owner.color);
+                Component oldName = existing.displayName().copy().withColor(existing.owner.color);
+                Component overlay;
+                if (winner == existing) {
+                    overlay = Component.translatable("message.jjkfruits.domain_swap_lost", newName, rNew, oldName, rOld).withStyle(ChatFormatting.RED);
+                } else if (rNew == rOld) {
+                    overlay = Component.translatable("message.jjkfruits.domain_swap_equal", newName, oldName, rNew).withColor(incoming.owner.color);
+                } else {
+                    overlay = Component.translatable("message.jjkfruits.domain_swap_won", newName, rNew, oldName, rOld).withColor(incoming.owner.color);
+                }
+                sp.sendOverlayMessage(overlay);
+            }
+        } else if (winner != null) {
             Domain loser = winner == existing ? incoming : existing;
             if (winner.caster() instanceof ServerPlayer wp) {
                 wp.sendOverlayMessage(Component.translatable("message.jjkfruits.domain_clash_you_won", perfection(winner), perfection(loser)).withColor(winner.owner.color));
@@ -168,14 +239,79 @@ public final class DomainManager {
         }
     }
 
+    /**
+     * Release a domain: it crumbles over {@link Domain#COLLAPSE_TICKS} (blocks go back from the outside in) with a
+     * burst of its colour, then closes. {@code byCaster}: the caster dismissed it (domain key), otherwise it simply
+     * ran out. Returns false when it was already closed or collapsing.
+     */
+    public static boolean release(Domain d, boolean byCaster) {
+        if (d.isClosed() || d.isCollapsing()) {
+            return false;
+        }
+        ServerLevel level = d.level;
+        int color = d.owner.color;
+        double r = d.physicalRadius();
+        Vec3 base = d.centerVec;
+        Vec3 mid = base.add(0, d.hasBarrier() ? Math.min(r * 0.5, 6.0) : 2.0, 0);
+        // the barrier cracks all over and its shards rain inward
+        FX.sphere(level, FX.dust(color, 2.6F), base, Math.max(r - 1.0, 2.0), byCaster ? 520 : 320, false);
+        FX.sphere(level, FX.dust(0xFFFFFF, 1.4F), base, Math.max(r - 1.0, 2.0), byCaster ? 160 : 80, false);
+        FX.implode(level, FX.dust(color, 1.8F), mid, Math.max(r * 0.8, 3.0), byCaster ? 140 : 80);
+        FX.ring(level, FX.dust(color, 2.2F), base.add(0, 0.3, 0), Math.max(r - 1.5, 2.0), 90);
+        FX.burst(level, ParticleTypes.END_ROD, mid, 40, r * 0.3, 0.05);
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.6F);
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 3.0F, 0.6F);
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
+        if (byCaster) {
+            level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 3.0F, 0.5F);
+            FX.flashAround(level, mid, r + 16, color, 0.45F, 10);
+            FX.shakeAround(level, mid, r + 16, 0.4F, 10);
+            Component name = d.displayName().copy().withColor(color);
+            if (d.caster() instanceof ServerPlayer cp) {
+                cp.sendOverlayMessage(Component.translatable("message.jjkfruits.domain_released", name).withColor(color));
+            }
+            d.forEachVictim(e -> {
+                if (e instanceof ServerPlayer p) {
+                    p.sendOverlayMessage(Component.translatable("message.jjkfruits.domain_collapses", name).withStyle(ChatFormatting.GRAY));
+                }
+            });
+        }
+        d.collapse();
+        return true;
+    }
+
+    /** Synced CursedData var: ordinal of the {@link Sorcerer} whose domain this player has open (absent: none). */
+    public static final String OPEN_VAR = "domain.open_owner";
+
+    /** Keep {@link #OPEN_VAR} up to date for player casters (the client's domain key reads it). */
+    static void trackOpen(Domain d, boolean open) {
+        ServerPlayer p = d.level.getServer().getPlayerList().getPlayer(d.casterId);
+        if (p == null) {
+            return;
+        }
+        com.jjkfruits.core.CursedData data = com.jjkfruits.core.CursedData.get(p);
+        if (open) {
+            data.setVar(OPEN_VAR, d.owner.ordinal());
+        } else if ((int) data.getVar(OPEN_VAR, -1) == d.owner.ordinal()) {
+            data.removeVar(OPEN_VAR);
+        }
+    }
+
+    /** The character whose domain this player has open, from synced data (works on the client too). */
+    public static @Nullable Sorcerer openDomainOwner(com.jjkfruits.core.CursedData data) {
+        int o = (int) data.getVar(OPEN_VAR, -1);
+        Sorcerer[] all = Sorcerer.values();
+        return o >= 0 && o < all.length ? all[o] : null;
+    }
+
     public static List<Domain> active() {
         return ACTIVE;
     }
 
-    /** The domain the entity is trapped in, if any. */
+    /** The domain the entity is trapped in, if any (a crumbling domain no longer holds anyone). */
     public static @Nullable Domain trappingDomain(Entity e) {
         for (Domain d : ACTIVE) {
-            if (d.level == e.level() && d.isTrapped(e)) {
+            if (d.level == e.level() && !d.isClosed() && !d.isCollapsing() && d.isTrapped(e)) {
                 return d;
             }
         }
@@ -184,7 +320,7 @@ public final class DomainManager {
 
     public static @Nullable Domain domainOf(LivingEntity caster) {
         for (Domain d : ACTIVE) {
-            if (d.isCaster(caster)) {
+            if (d.isCaster(caster) && !d.isClosed()) {
                 return d;
             }
         }
@@ -202,7 +338,7 @@ public final class DomainManager {
 
     public static boolean isParalyzed(LivingEntity e) {
         Domain d = trappingDomain(e);
-        return d != null && !d.isCaster(e) && d.isParalyzed(e);
+        return d != null && !d.isCaster(e) && !d.isCollapsing() && d.isParalyzed(e);
     }
 
     /** Blocks in or on any open domain may not be changed by techniques, players or explosions. */
@@ -242,6 +378,13 @@ public final class DomainManager {
             if (d.isClosed()) {
                 ACTIVE.remove(d);
             }
+        }
+    }
+
+    /** A domain closed while its caster was offline (logout) leaves a stale {@link #OPEN_VAR}: clear it. */
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && domainOf(p) == null) {
+            com.jjkfruits.core.CursedData.get(p).removeVar(OPEN_VAR);
         }
     }
 

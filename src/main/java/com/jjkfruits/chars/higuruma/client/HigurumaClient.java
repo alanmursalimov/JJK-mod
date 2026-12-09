@@ -11,9 +11,13 @@ public final class HigurumaClient {
     }
 
     public static void init(IEventBus modBus) {
-        modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class,
-            e -> e.registerLayerDefinition(JudgemanModel.LAYER, JudgemanModel::createBodyLayer));
-        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-            e -> e.registerEntityRenderer(HigurumaContent.JUDGEMAN.get(), JudgemanRenderer::new));
+        modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class, e -> {
+            e.registerLayerDefinition(JudgemanModel.LAYER, JudgemanModel::createBodyLayer);
+            e.registerLayerDefinition(GavelSmashModel.LAYER, GavelSmashModel::createLayer);
+        });
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
+            e.registerEntityRenderer(HigurumaContent.JUDGEMAN.get(), JudgemanRenderer::new);
+            e.registerEntityRenderer(HigurumaContent.GAVEL_SMASH.get(), GavelSmashRenderer::new);
+        });
     }
 }

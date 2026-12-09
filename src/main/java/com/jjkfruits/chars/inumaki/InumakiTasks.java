@@ -1,11 +1,17 @@
 package com.jjkfruits.chars.inumaki;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.util.FX;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
@@ -14,6 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -35,12 +43,94 @@ public final class InumakiTasks {
     }
 
     private static final List<Task> TASKS = new ArrayList<>();
+    /** Which speaker's command each task belongs to (visual waves have no owner). */
+    private static final Map<Task, UUID> OWNERS = new IdentityHashMap<>();
+    /** Potion effects each speaker's commands put on victims, so a new command can take them off again. */
+    private static final Map<UUID, List<Applied>> APPLIED = new HashMap<>();
+    /** The speaker whose command is being applied right now. */
+    private static UUID current;
+
+    /** {@code before}: what the victim already had of this effect (a potion, a beacon...), put back on cancel. */
+    private record Applied(LivingEntity victim, Holder<MobEffect> effect, int amplifier, int ticks, long until,
+            MobEffectInstance before) {
+    }
 
     private InumakiTasks() {
     }
 
     static void add(Task task) {
         TASKS.add(task);
+        if (current != null && !(task instanceof Wave)) {
+            OWNERS.put(task, current);
+        }
+    }
+
+    /** Marks the start of a command by this speaker: tasks and effects added until {@link #endCommand} belong to him. */
+    static void beginCommand(ServerPlayer speaker) {
+        current = speaker.getUUID();
+    }
+
+    static void endCommand() {
+        current = null;
+    }
+
+    /** Puts a potion effect on a victim and remembers it so that {@link #cancel} can remove exactly this effect. */
+    static void giveEffect(LivingEntity victim, Holder<MobEffect> effect, int ticks, int amplifier, boolean ambient, boolean particles) {
+        MobEffectInstance had = victim.getEffect(effect);
+        MobEffectInstance before = had == null ? null
+            : new MobEffectInstance(effect, had.getDuration(), had.getAmplifier(), had.isAmbient(), had.isVisible(), had.showIcon());
+        victim.addEffect(new MobEffectInstance(effect, ticks, amplifier, ambient, particles, true));
+        if (current == null) {
+            return;
+        }
+        List<Applied> list = APPLIED.computeIfAbsent(current, k -> new ArrayList<>());
+        long now = victim.level().getGameTime();
+        list.removeIf(a -> a.until < now || a.victim.isRemoved());
+        list.add(new Applied(victim, effect, amplifier, ticks, now + ticks, before));
+    }
+
+    /**
+     * A new command cancels the previous one: every task of this speaker ends right now (AI back on, gravity back on,
+     * pulls and pushes stop) and the potion effects his commands applied are taken off their victims again.
+     */
+    static void cancel(ServerPlayer speaker) {
+        UUID id = speaker.getUUID();
+        for (Iterator<Task> it = TASKS.iterator(); it.hasNext();) {
+            Task t = it.next();
+            if (id.equals(OWNERS.get(t))) {
+                it.remove();
+                OWNERS.remove(t);
+                try {
+                    t.finish();
+                } catch (RuntimeException ex) {
+                    com.jjkfruits.JJKFruits.LOGGER.error("Inumaki task cancel failed", ex);
+                }
+            }
+        }
+        List<Applied> list = APPLIED.remove(id);
+        if (list == null) {
+            return;
+        }
+        for (Applied a : list) {
+            LivingEntity v = a.victim;
+            if (v.isRemoved() || !v.isAlive() || v.level().getGameTime() > a.until) {
+                continue;
+            }
+            MobEffectInstance cur = v.getEffect(a.effect);
+            // Only the effect this command gave: a stronger or longer effect from something else stays.
+            if (cur != null && cur.getAmplifier() == a.amplifier && cur.getDuration() <= a.ticks) {
+                v.removeEffect(a.effect);
+                // removeEffect also drops what the command's effect was covering up: give that back.
+                MobEffectInstance b = a.before;
+                if (b != null) {
+                    long elapsed = v.level().getGameTime() - (a.until - a.ticks);
+                    int left = b.isInfiniteDuration() ? MobEffectInstance.INFINITE_DURATION : (int) (b.getDuration() - elapsed);
+                    if (left == MobEffectInstance.INFINITE_DURATION || left > 0) {
+                        v.addEffect(new MobEffectInstance(a.effect, left, b.getAmplifier(), b.isAmbient(), b.isVisible(), b.showIcon()));
+                    }
+                }
+            }
+        }
     }
 
     static void register(IEventBus bus) {
@@ -50,6 +140,8 @@ public final class InumakiTasks {
                 t.finish();
             }
             TASKS.clear();
+            OWNERS.clear();
+            APPLIED.clear();
         });
     }
 
@@ -67,6 +159,7 @@ public final class InumakiTasks {
             }
             if (!alive) {
                 TASKS.remove(t);
+                OWNERS.remove(t);
                 t.finish();
             }
         }
@@ -243,6 +336,11 @@ public final class InumakiTasks {
                 this.mob.getNavigation().moveTo(goal.x, goal.y, goal.z, 1.6);
             }
             return true;
+        }
+
+        @Override
+        public void finish() {
+            this.mob.getNavigation().stop();
         }
     }
 

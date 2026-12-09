@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -51,9 +50,9 @@ public final class InumakiTechniques {
     /** "Don't move!": victims are held for 7 s (3 s for players and bosses): no movement, no mining, no hitting. */
     public static final Technique DONT_MOVE = command("dont_move", 8, 40, (level, caster, v, weak) -> {
         int ticks = potion(weak, 140, 60);
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 255, false, false, true));
-        v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 4, false, false, true));
-        v.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 4, false, false, true));
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, ticks, 255, false, false);
+        InumakiTasks.giveEffect(v, MobEffects.WEAKNESS, ticks, 4, false, false);
+        InumakiTasks.giveEffect(v, MobEffects.MINING_FATIGUE, ticks, 4, false, false);
         InumakiTasks.add(new InumakiTasks.Freeze(v, ticks));
         InumakiTasks.add(new InumakiTasks.Aura(v, ticks, InumakiVoice.VOICE_PURPLE));
     });
@@ -76,7 +75,7 @@ public final class InumakiTechniques {
         v.setDeltaMovement(0, -2.4, 0);
         v.hurtMarked = true;
         int ticks = potion(weak, 80, 40);
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 3, false, false, true));
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, ticks, 3, false, false);
         InumakiTasks.add(new InumakiTasks.Press(level, v, ticks));
         Vec3 feet = v.position().add(0, 0.1, 0);
         FX.burst(level, ParticleTypes.EXPLOSION, feet, 1, 0, 0);
@@ -87,12 +86,12 @@ public final class InumakiTechniques {
     /** "Sleep!": Blindness, Slowness and Weakness for 12 s (5 s for players and bosses). Mobs stop moving and fighting. */
     public static final Technique SLEEP = command("sleep", 10, 50, (level, caster, v, weak) -> {
         int ticks = potion(weak, 240, 100);
-        v.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, true, true));
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, weak ? 3 : 6, false, true, true));
-        v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 4, false, true, true));
-        v.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 4, false, true, true));
+        InumakiTasks.giveEffect(v, MobEffects.BLINDNESS, ticks, 0, false, true);
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, ticks, weak ? 3 : 6, false, true);
+        InumakiTasks.giveEffect(v, MobEffects.WEAKNESS, ticks, 4, false, true);
+        InumakiTasks.giveEffect(v, MobEffects.MINING_FATIGUE, ticks, 4, false, true);
         if (weak) {
-            v.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ticks, 0, false, true, true));
+            InumakiTasks.giveEffect(v, MobEffects.NAUSEA, ticks, 0, false, true);
         }
         if (v instanceof Mob m) {
             InumakiTasks.add(new InumakiTasks.Freeze(m, ticks));
@@ -109,7 +108,7 @@ public final class InumakiTechniques {
         } else {
             InumakiTasks.add(new InumakiTasks.Repel(v, caster, ticks, 0.55));
         }
-        v.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 2, false, true, true));
+        InumakiTasks.giveEffect(v, MobEffects.SPEED, ticks, 2, false, true);
         InumakiTasks.add(new InumakiTasks.Aura(v, Math.min(ticks, 60), 0xFFE070));
     });
 
@@ -134,8 +133,8 @@ public final class InumakiTechniques {
     public static final Technique TWIST = command("twist", 14, 50, (level, caster, v, weak) -> {
         hurt(level, caster, v, weak ? 12.0F : 20.0F);
         int ticks = potion(weak, 30, 20);
-        v.addEffect(new MobEffectInstance(MobEffects.NAUSEA, potion(weak, 200, 100), 0, false, true, true));
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, potion(weak, 100, 50), 2, false, true, true));
+        InumakiTasks.giveEffect(v, MobEffects.NAUSEA, potion(weak, 200, 100), 0, false, true);
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, potion(weak, 100, 50), 2, false, true);
         InumakiTasks.add(new InumakiTasks.Freeze(v, ticks));
         InumakiTasks.add(new InumakiTasks.Spin(level, v, ticks, weak ? 40.0F : 62.0F));
         Vec3 c = v.position().add(0, v.getBbHeight() * 0.5, 0);
@@ -150,7 +149,7 @@ public final class InumakiTechniques {
     /** "Come here!": victims are dragged through the air to Inumaki and are left winded for a moment. */
     public static final Technique COME_HERE = command("come_here", 8, 40, (level, caster, v, weak) -> {
         InumakiTasks.add(new InumakiTasks.Pull(level, caster, v, weak ? 0.65 : 1.0));
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, potion(weak, 60, 30), 2, false, true, true));
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, potion(weak, 60, 30), 2, false, true);
     });
 
     /**
@@ -159,7 +158,7 @@ public final class InumakiTechniques {
      */
     public static final Technique STOP = command("stop", 6, 30, (level, caster, v, weak) -> {
         int ticks = potion(weak, 50, 30);
-        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 255, false, false, true));
+        InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, ticks, 255, false, false);
         InumakiTasks.add(new InumakiTasks.Freeze(v, ticks));
         InumakiTasks.add(new InumakiTasks.Aura(v, ticks, 0xFFFFFF));
     }, 100, (level, caster, data, around) -> {
@@ -182,8 +181,8 @@ public final class InumakiTechniques {
         Vec3 c = v.position().add(0, v.getBbHeight() * 0.5, 0);
         hurt(level, caster, v, weak ? 14.0F : 40.0F);
         if (weak) {
-            v.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1, false, true, true));
-            v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2, false, true, true));
+            InumakiTasks.giveEffect(v, MobEffects.WITHER, 100, 1, false, true);
+            InumakiTasks.giveEffect(v, MobEffects.SLOWNESS, 60, 2, false, true);
         }
         FX.explode(level, FX.dust(InumakiVoice.VOICE_DARK, 2.2F), c, 50, 0.6);
         FX.explode(level, FX.dust(0xFF2040, 1.2F), c, 20, 0.4);
@@ -229,16 +228,22 @@ public final class InumakiTechniques {
                 boolean around = player.isShiftKeyDown();
                 List<LivingEntity> victims = InumakiVoice.victims(player, around);
                 boolean big = victims.stream().anyMatch(InumakiVoice::isPlayerOrBoss);
+                InumakiTasks.cancel(player);
                 InumakiVoice.speak(player, id, victims, around);
-                if (extra != null) {
-                    extra.run(level, player, data, around);
-                }
-                for (LivingEntity v : victims) {
-                    if (!v.isAlive()) {
-                        continue;
+                InumakiTasks.beginCommand(player);
+                try {
+                    if (extra != null) {
+                        extra.run(level, player, data, around);
                     }
-                    InumakiVoice.mark(level, v);
-                    effect.apply(level, player, v, InumakiVoice.isPlayerOrBoss(v));
+                    for (LivingEntity v : victims) {
+                        if (!v.isAlive()) {
+                            continue;
+                        }
+                        InumakiVoice.mark(level, v);
+                        effect.apply(level, player, v, InumakiVoice.isPlayerOrBoss(v));
+                    }
+                } finally {
+                    InumakiTasks.endCommand();
                 }
                 double cost = strain;
                 if (scaleStrain) {

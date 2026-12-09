@@ -96,6 +96,27 @@ public final class SharedTechniques {
     private SharedTechniques() {
     }
 
+    /**
+     * Whether the player has cursed energy at all: any fruit but Toji's (Heavenly Restriction), or a borrowed power
+     * (Hakari's jackpot). The shared techniques (Reverse Cursed Technique, Infusion) need this.
+     */
+    public static boolean hasCursedEnergy(CursedData data) {
+        if (!data.hasAny()) {
+            return false;
+        }
+        for (Sorcerer s : data.owned()) {
+            if (s != Sorcerer.TOJI) {
+                return true;
+            }
+        }
+        for (Sorcerer s : data.borrowed()) {
+            if (s != Sorcerer.TOJI) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void init() {
     }
 }

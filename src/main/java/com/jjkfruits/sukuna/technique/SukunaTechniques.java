@@ -55,6 +55,10 @@ public final class SukunaTechniques {
     public static final float FUGA_EXPLOSION_POWER = 9.0F;
     /** Everything within this distance of the blast catches fire. */
     public static final int FUGA_FIRE_RADIUS = 16;
+    /** Flight time of Fuga's arrow in ticks (speed 1.6 per tick: about 192 blocks, 3x the old 40 ticks). */
+    public static final int FUGA_MAX_TICKS = 120;
+    /** Flight time of the boss's flame arrows in ticks (about 64 blocks). */
+    public static final int ARROW_MAX_TICKS = 40;
     public static final float WCS_DAMAGE = 34.0F;
     public static final float AMPLIFICATION_DRAIN = 7.0F;
 
@@ -287,7 +291,7 @@ public final class SukunaTechniques {
                     }
                     return true;
                 }
-                fireArrow(level, player, hand, player.getLookAngle(), 1.6, FUGA_DAMAGE, FUGA_RADIUS, true);
+                fireArrow(level, player, hand, player.getLookAngle(), 1.6, FUGA_DAMAGE, FUGA_RADIUS, true, FUGA_MAX_TICKS);
                 return false;
             });
             return true;
@@ -296,11 +300,14 @@ public final class SukunaTechniques {
 
     /** Launch a flame arrow (simulated projectile) with a flame burst but no explosion. Used by the boss. */
     public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius) {
-        fireArrow(level, attacker, start, dir, speed, damage, radius, false);
+        fireArrow(level, attacker, start, dir, speed, damage, radius, false, ARROW_MAX_TICKS);
     }
 
-    /** Launch a flame arrow. {@code massive}: a real explosion plus a firestorm where it lands. */
-    public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius, boolean massive) {
+    /**
+     * Launch a flame arrow. {@code massive}: a real explosion plus a firestorm where it lands.
+     * {@code maxTicks}: flight time before it bursts in mid-air if it hits nothing.
+     */
+    public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius, boolean massive, int maxTicks) {
         Vec3 vel = dir.normalize().scale(speed);
         SukunaFX.sound(level, start, SoundEvents.BLAZE_SHOOT, 1.5F, 0.6F);
         SukunaFX.sound(level, start, SoundEvents.FIRECHARGE_USE, 1.2F, 0.8F);
@@ -316,7 +323,7 @@ public final class SukunaTechniques {
             FX.line(level, FX.dust(0xFF7A20, 1.4F), from, segEnd, 0.4);
             FX.point(level, ParticleTypes.LAVA, segEnd);
             FX.point(level, ParticleTypes.SMOKE, from);
-            if (stop != null || hitEntity || age >= 40 || !level.isLoaded(BlockPos.containing(segEnd))) {
+            if (stop != null || hitEntity || age >= maxTicks || !level.isLoaded(BlockPos.containing(segEnd))) {
                 flameExplosion(level, attacker, segEnd, damage, radius);
                 if (massive) {
                     massiveExplosion(level, attacker, segEnd);
@@ -438,7 +445,7 @@ public final class SukunaTechniques {
                     return true;
                 }
                 SukunaChantPayload.sendAround(level, player.position(), 48, "chant.jjkfruits.wcs.cut", 0xFFFFFF, 30);
-                worldSlash(level, player, player.getEyePosition(), player.getLookAngle(), 40.0, 7.0, WCS_DAMAGE);
+                worldSlash(level, player, player.getEyePosition(), player.getLookAngle(), 54.0, 7.0, WCS_DAMAGE);
                 return false;
             });
             return true;

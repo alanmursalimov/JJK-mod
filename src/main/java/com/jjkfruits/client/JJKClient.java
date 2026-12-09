@@ -54,6 +54,8 @@ public final class JJKClient {
     public static final KeyMapping CYCLE_BACK = new KeyMapping("key.jjkfruits.cycle_back", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
     public static final KeyMapping DOMAIN = new KeyMapping("key.jjkfruits.domain", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping INFINITY = new KeyMapping("key.jjkfruits.infinity", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+    /** Opens Toji's Weapon Worm directly. */
+    public static final KeyMapping WEAPON_WORM = new KeyMapping("key.jjkfruits.weapon_worm", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
 
     /** Ticks the use key must be held before the character ring opens (about 0.3 s). */
     private static final int LONG_PRESS_TICKS = 7;
@@ -70,6 +72,7 @@ public final class JJKClient {
             e.register(CYCLE_BACK);
             e.register(DOMAIN);
             e.register(INFINITY);
+            e.register(WEAPON_WORM);
         });
         modBus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAbove(VanillaGuiLayers.HOTBAR, JJKFruits.id("cursed_hud"), CursedHud::render));
         modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(ScreenFxPayload.TYPE, (p, ctx) -> ScreenFx.receive(p)));
@@ -115,13 +118,22 @@ public final class JJKClient {
 
     /**
      * Which domain the domain key casts: the domain of the selected character (ring) if it has one and it is usable;
-     * otherwise a borrowed domain first (Hakari's jackpot: Unlimited Void), then the domain of the fruit whose technique
-     * is selected, then the first usable domain of an owned fruit.
+     * otherwise the domain the player has open (so V dismisses it); otherwise a borrowed domain first (Hakari's jackpot:
+     * Unlimited Void), then the domain of the fruit whose technique is selected, then the first usable domain of an
+     * owned fruit. The server decides what the press does: the open domain of that character is dismissed, another
+     * one is cast (over an own open domain of another character: a clash by rank).
      */
     private static Technique domainToCast(CursedData data) {
         Sorcerer chosen = CharacterSelection.current(data);
         if (chosen != null) {
             Technique d = Techniques.domainOf(chosen);
+            if (d != null && Techniques.canUse(data, d)) {
+                return d;
+            }
+        }
+        Sorcerer open = com.jjkfruits.domain.DomainManager.openDomainOwner(data);
+        if (open != null) {
+            Technique d = Techniques.domainOf(open);
             if (d != null && Techniques.canUse(data, d)) {
                 return d;
             }
@@ -174,6 +186,12 @@ public final class JJKClient {
             Technique inf = Techniques.get("infinity");
             if (inf != null && Techniques.canUse(data, inf)) {
                 ClientPacketDistributor.sendToServer(new UseTechniquePayload("infinity"));
+            }
+        }
+        while (WEAPON_WORM.consumeClick()) {
+            Technique worm = Techniques.get("weapon_worm");
+            if (worm != null && Techniques.canUse(data, worm)) {
+                ClientPacketDistributor.sendToServer(new UseTechniquePayload("weapon_worm"));
             }
         }
     }

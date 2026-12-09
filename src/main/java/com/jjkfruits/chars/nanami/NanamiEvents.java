@@ -57,9 +57,6 @@ public final class NanamiEvents {
             return;
         }
         CursedData data = CursedData.get(player);
-        if (player.tickCount % 4 == 0 && data.has(Sorcerer.NANAMI)) {
-            NanamiRatio.preview(player);
-        }
         if (!overtimeOn(data)) {
             return;
         }

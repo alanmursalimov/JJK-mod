@@ -43,6 +43,10 @@ public final class TojiEvents {
     static final net.minecraft.resources.Identifier GIFT_SPEED = JJKFruits.id("toji_gift_speed");
     static final net.minecraft.resources.Identifier GIFT_STEP = JJKFruits.id("toji_gift_step");
     static final net.minecraft.resources.Identifier GIFT_JUMP = JJKFruits.id("toji_gift_jump");
+    static final net.minecraft.resources.Identifier GIFT_KNOCKBACK = JJKFruits.id("toji_gift_knockback");
+    static final net.minecraft.resources.Identifier GIFT_EXPLOSION = JJKFruits.id("toji_gift_explosion");
+    /** Heavenly Restriction durability: he takes only this fraction of every hit (75% reduction), never zero. */
+    static final float DURABILITY_FACTOR = 0.25F;
 
     private TojiEvents() {
     }
@@ -54,17 +58,21 @@ public final class TojiEvents {
         bus.addListener(EntityTickEvent.Post.class, TojiEvents::onEntityTick);
         // Runs even when Gojo's Infinity already cancelled the hit: the spear must get through.
         bus.addListener(EventPriority.HIGHEST, true, LivingIncomingDamageEvent.class, TojiEvents::onIncomingDamage);
+        // Last: after every bonus (infusion, arms, domain damage) so the whole hit is cut down.
+        bus.addListener(EventPriority.LOWEST, LivingIncomingDamageEvent.class, TojiEvents::onToughness);
 
         CursedPowers.addRefreshHook((player, data) -> applyGifts(player, data.has(Sorcerer.TOJI)));
     }
 
-    /** Max health, attack damage, movement speed, step height, jump and immunity to Slowness and Weakness. */
+    /** Max health, attack damage, movement speed, step height, jump, knockback resistance (immunity to Slowness and Weakness in the tick). */
     private static void applyGifts(ServerPlayer player, boolean on) {
         modify(player, Attributes.MAX_HEALTH, GIFT_HEALTH, 10.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.ATTACK_DAMAGE, GIFT_DAMAGE, 6.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.MOVEMENT_SPEED, GIFT_SPEED, 0.35, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, on);
         modify(player, Attributes.STEP_HEIGHT, GIFT_STEP, 1.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.JUMP_STRENGTH, GIFT_JUMP, 0.15, AttributeModifier.Operation.ADD_VALUE, on);
+        modify(player, Attributes.KNOCKBACK_RESISTANCE, GIFT_KNOCKBACK, 0.8, AttributeModifier.Operation.ADD_VALUE, on);
+        modify(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, GIFT_EXPLOSION, 0.8, AttributeModifier.Operation.ADD_VALUE, on);
         if (on) {
             player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
         }
@@ -104,6 +112,18 @@ public final class TojiEvents {
         // Heavenly Restriction: techniques cannot slow or weaken him.
         player.removeEffect(MobEffects.SLOWNESS);
         player.removeEffect(MobEffects.WEAKNESS);
+    }
+
+    /**
+     * Heavenly Restriction durability: Toji takes a quarter of every hit (fire, magic, explosions, techniques, falls
+     * ...), but he can still be killed. Only damage that bypasses invulnerability (the void, /kill) is not reduced.
+     */
+    private static void onToughness(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player victim) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            || !CursedData.get(victim).has(Sorcerer.TOJI)) {
+            return;
+        }
+        event.setAmount(event.getAmount() * DURABILITY_FACTOR);
     }
 
     /**

@@ -40,6 +40,7 @@ public class JudgemanRenderer extends MobRenderer<Judgeman, JudgemanRenderState,
         state.headYaw = Mth.lerp(partialTicks, entity.headYawO, entity.headYaw);
         state.headPitch = Mth.lerp(partialTicks, entity.headPitchO, entity.headPitch);
         state.point = Mth.lerp(partialTicks, entity.pointO, entity.point);
+        state.strike = entity.strikeTicks < 0 ? -1.0F : Math.min(entity.strikeTicks + partialTicks, (float) Judgeman.STRIKE_TICKS);
     }
 
     @Override

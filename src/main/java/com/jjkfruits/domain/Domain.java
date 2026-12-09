@@ -44,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public abstract class Domain {
     public static final int BUILD_TICKS = 12;
+    /** Ticks a released (or expired) domain takes to crumble: blocks go back from the outside in. */
+    public static final int COLLAPSE_TICKS = 20;
     private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     public final ServerLevel level;
@@ -63,6 +65,10 @@ public abstract class Domain {
     private int buildIndex;
     private boolean closed;
     private boolean opened;
+    /** Ticks since the collapse started (-1: not collapsing). */
+    private int collapseAge = -1;
+    private List<BlockPos> collapseOrder = List.of();
+    private int collapseIndex;
 
     protected Domain(ServerLevel level, LivingEntity caster, Sorcerer owner, int radius, int duration) {
         this.level = level;
@@ -188,6 +194,11 @@ public abstract class Domain {
         return this.closed;
     }
 
+    /** Released or expired: the barrier is crumbling, the sure-hit has stopped, it closes in a moment. */
+    public boolean isCollapsing() {
+        return this.collapseAge >= 0 && !this.closed;
+    }
+
     /**
      * Every victim except the caster (alive, in this level): the trapped entities of a closed domain, or everything
      * living within the radius of an open domain (except those shut inside another domain's barrier).
@@ -243,6 +254,7 @@ public abstract class Domain {
 
     final void open() {
         this.opened = true;
+        DomainManager.trackOpen(this, true);
         if (!hasBarrier()) {
             this.trapped.add(this.casterId);
             this.buildOrder = List.of();
@@ -295,6 +307,10 @@ public abstract class Domain {
         if (this.closed) {
             return;
         }
+        if (this.collapseAge >= 0) {
+            collapseStep();
+            return;
+        }
         LivingEntity caster = caster();
         if (caster == null || !caster.isAlive() || caster.level() != this.level) {
             close();
@@ -307,6 +323,49 @@ public abstract class Domain {
         tickEffects();
         this.age++;
         if (this.age >= this.duration) {
+            DomainManager.release(this, false);
+        }
+    }
+
+    /**
+     * Start a visible collapse: over {@link #COLLAPSE_TICKS} the saved blocks go back from the outside in (the
+     * structure first, then the barrier, then the floor), with shards of the barrier falling. Then {@link #close}.
+     * No sure-hit and no barrier rules while collapsing. Called by {@link DomainManager#release}.
+     */
+    final void collapse() {
+        if (this.closed || this.collapseAge >= 0) {
+            return;
+        }
+        if (!this.opened || this.saved.isEmpty()) {
+            close();
+            return;
+        }
+        this.collapseOrder = new ArrayList<>(this.saved.keySet());
+        this.collapseIndex = this.collapseOrder.size() - 1;
+        this.collapseAge = 0;
+    }
+
+    private void collapseStep() {
+        this.collapseAge++;
+        int total = this.collapseOrder.size();
+        int keep = this.collapseAge >= COLLAPSE_TICKS ? 0 : total - (int) ((long) total * this.collapseAge / COLLAPSE_TICKS);
+        net.minecraft.util.RandomSource r = this.level.getRandom();
+        int shards = 0;
+        while (this.collapseIndex >= keep && this.collapseIndex >= 0) {
+            BlockPos p = this.collapseOrder.get(this.collapseIndex--);
+            BlockState original = this.saved.remove(p);
+            if (original == null) {
+                continue;
+            }
+            BlockState current = this.level.getBlockState(p);
+            this.level.setBlock(p, original, PLACE_FLAGS);
+            if (shards < 30 && !current.isAir() && r.nextInt(10) == 0) {
+                shards++;
+                this.level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, current),
+                    true, true, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.4, 0.4, 0.4, 0.1);
+            }
+        }
+        if (this.collapseIndex < 0) {
             close();
         }
     }
@@ -399,6 +458,7 @@ public abstract class Domain {
             return;
         }
         this.closed = true;
+        DomainManager.trackOpen(this, false);
         List<Map.Entry<BlockPos, BlockState>> entries = new ArrayList<>(this.saved.entrySet());
         for (int i = entries.size() - 1; i >= 0; i--) {
             Map.Entry<BlockPos, BlockState> e = entries.get(i);

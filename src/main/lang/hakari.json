@@ -12,5 +12,16 @@
   "message.jjkfruits.hakari_miss": "Miss...",
   "message.jjkfruits.hakari_jackpot": "JACKPOT!",
   "message.jjkfruits.hakari_jackpot_sub": "Free techniques, full energy, unkillable for 4:11",
-  "message.jjkfruits.hakari_jackpot_over": "The jackpot is over."
+  "message.jjkfruits.hakari_jackpot_over": "The jackpot is over.",
+  "subtitles.jjkfruits.hakari_domain_theme": "Idle Death Gamble theme plays",
+  "entity.jjkfruits.hakari_bingo_machine": "Pachinko Machine",
+  "message.jjkfruits.hakari_attempt": "Idle Death Gamble: attempt %s/%s",
+  "message.jjkfruits.hakari_spin": "Spin %s/%s  -  Attempt %s/%s",
+  "message.jjkfruits.hakari_miss_again": "Miss... one more spin!",
+  "message.jjkfruits.hakari_miss_retry": "No jackpot. Cast again for free: attempt %s/%s",
+  "message.jjkfruits.hakari_miss_out": "No jackpot. Out of luck: the cooldown starts",
+  "message.jjkfruits.hakari_retry": "Free retry! Cast Idle Death Gamble again: attempt %s/%s",
+  "message.jjkfruits.hakari_out_of_luck": "Three misses in a row: Idle Death Gamble is on cooldown",
+  "message.jjkfruits.hakari_streak_over": "Your lucky streak ran out: Idle Death Gamble is on cooldown",
+  "message.jjkfruits.hakari_frozen": "Nobody can act inside the pachinko hall"
 }
