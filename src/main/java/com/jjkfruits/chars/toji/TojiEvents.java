@@ -39,7 +39,7 @@ public final class TojiEvents {
     /** Attribute modifier ids (applied while he is Toji, removed otherwise). */
     static final net.minecraft.resources.Identifier GIFT_HEALTH = JJKFruits.id("toji_gift_health");
     static final net.minecraft.resources.Identifier GIFT_DAMAGE = JJKFruits.id("toji_gift_damage");
-    /** Old speed gift: no longer given, the modifier is only removed if an older build left it on the player. */
+    /** Speed gift (+35%). The camera FOV is kept steady for fruit owners on the client (client/FovLock). */
     static final net.minecraft.resources.Identifier GIFT_SPEED = JJKFruits.id("toji_gift_speed");
     static final net.minecraft.resources.Identifier GIFT_STEP = JJKFruits.id("toji_gift_step");
     static final net.minecraft.resources.Identifier GIFT_JUMP = JJKFruits.id("toji_gift_jump");
@@ -58,11 +58,11 @@ public final class TojiEvents {
         CursedPowers.addRefreshHook((player, data) -> applyGifts(player, data.has(Sorcerer.TOJI)));
     }
 
-    /** Max health, attack damage, step height, jump and immunity to Slowness and Weakness. */
+    /** Max health, attack damage, movement speed, step height, jump and immunity to Slowness and Weakness. */
     private static void applyGifts(ServerPlayer player, boolean on) {
         modify(player, Attributes.MAX_HEALTH, GIFT_HEALTH, 10.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.ATTACK_DAMAGE, GIFT_DAMAGE, 6.0, AttributeModifier.Operation.ADD_VALUE, on);
-        modify(player, Attributes.MOVEMENT_SPEED, GIFT_SPEED, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, false);
+        modify(player, Attributes.MOVEMENT_SPEED, GIFT_SPEED, 0.35, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, on);
         modify(player, Attributes.STEP_HEIGHT, GIFT_STEP, 1.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.JUMP_STRENGTH, GIFT_JUMP, 0.15, AttributeModifier.Operation.ADD_VALUE, on);
         if (on) {

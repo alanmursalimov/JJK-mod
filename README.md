@@ -237,7 +237,7 @@ Toji has no cursed energy at all. His techniques cost nothing; his power is his 
 
 **How the fruit is born:** throw a chest and an iron chain into water together.
 
-**Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +1 step height, higher jumps, half fall damage.
+**Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +35% movement speed, +1 step height, higher jumps, half fall damage.
 Slowness and Weakness from techniques can't touch him. (He does not move faster than normal.)
 
 **Techniques** (cycle with H / G, use with R):
@@ -378,6 +378,8 @@ These attacks no longer refuse to work when nothing is in the crosshair. They go
 - **Yuta, Reverse Cursed Technique: Output:** with nobody in the crosshair he mends himself (now with a message and a healing ring).
 - **Choso:** Piercing Blood, Supernova, Slicing Exorcism, Flowing Red Scale and Blood Edge already needed no target. The beam now splashes blood where it ends (block or max range).
 - **Megumi, Mahito:** nothing required a target already (summons, Shadow Sink / Storage, touch, blade arms, Soul Isomer, true form).
+
+**Steady camera:** with any fruit your field of view no longer widens when you get faster (Toji, Todo, Speed effects) or fly; drawing a bow still zooms in.
 
 Reverse Cursed Technique (heals **all** your health, clears bad effects) · Black Flash (7% chance on a melee hit:
 ×2.5 damage) · Domain Clash (open a domain inside another domain's reach: the more perfect one wins, see above). Blocks are always

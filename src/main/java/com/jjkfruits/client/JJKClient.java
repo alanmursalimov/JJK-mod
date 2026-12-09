@@ -73,6 +73,7 @@ public final class JJKClient {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> onClientTick());
         NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeCameraAngles.class, ScreenFx::onCamera);
 
+        FovLock.register();
         GojoClient.init(modBus);
         SukunaClient.init(modBus);
         TodoClient.init(modBus);
