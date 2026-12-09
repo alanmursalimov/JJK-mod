@@ -120,6 +120,25 @@ public final class CursedData {
         };
     }
 
+    /**
+     * Owns this fruit or currently borrows its whole power (see {@link Techniques#addPowerGrant}). Use this for
+     * passives and running techniques (Infinity, Float, Six Eyes ...); use {@link #has} for fruit ownership.
+     */
+    public boolean hasPowers(Sorcerer s) {
+        return has(s) || (s != Sorcerer.SHARED && Techniques.powerGranted(this, s));
+    }
+
+    /** Sorcerers whose power is lent to this player right now without owning the fruit, in enum order. */
+    public java.util.List<Sorcerer> borrowed() {
+        java.util.List<Sorcerer> out = new java.util.ArrayList<>();
+        for (Sorcerer s : Sorcerer.values()) {
+            if (s.isFruit() && !has(s) && Techniques.powerGranted(this, s)) {
+                out.add(s);
+            }
+        }
+        return out;
+    }
+
     public boolean hasAny() {
         return this.gojo || this.sukuna || !this.fruits.isEmpty();
     }

@@ -137,7 +137,7 @@ public final class CursedPowers {
     /** Full server-side use flow: ownership, paralysis, cooldown, energy, then activate. */
     public static void tryUse(ServerPlayer player, Technique technique) {
         CursedData data = CursedData.get(player);
-        if (!data.has(technique.owner) || player.isSpectator() || !player.isAlive()) {
+        if (!Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
             return;
         }
         if (DomainManager.isParalyzed(player)) {

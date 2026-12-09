@@ -3,6 +3,7 @@ package com.jjkfruits.core;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -42,6 +43,52 @@ public final class SharedTechniques {
             FX.burst(level, ParticleTypes.HAPPY_VILLAGER, player.position().add(0, 1, 0), 15, 0.5, 0.0);
             FX.burst(level, ParticleTypes.END_ROD, player.position().add(0, 1, 0), 20, 0.4, 0.05);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.6F);
+            return true;
+        }
+    });
+
+    /**
+     * Cursed Energy Infusion: a toggle. Cursed energy flows through the held weapon: +60% and +4 melee damage, 40 CE
+     * per hit and a small drain while on. See {@link CursedInfusion}.
+     */
+    public static final Technique CURSED_ENERGY_INFUSION = Techniques.register(new Technique("cursed_energy_infusion", Sorcerer.SHARED) {
+        @Override
+        public float cost(ServerPlayer player, CursedData data) {
+            return 50.0F;
+        }
+
+        @Override
+        public int cooldown(ServerPlayer player, CursedData data) {
+            return 20;
+        }
+
+        @Override
+        public boolean isToggle() {
+            return true;
+        }
+
+        @Override
+        public boolean isToggledOn(CursedData data) {
+            return CursedInfusion.isOn(data);
+        }
+
+        @Override
+        public boolean activate(ServerPlayer player, CursedData data) {
+            boolean on = !CursedInfusion.isOn(data);
+            CursedInfusion.set(player, data, on);
+            ServerLevel level = (ServerLevel) player.level();
+            if (on) {
+                int color = CursedInfusion.color(data);
+                FX.burst(level, FX.dust(color, 0x0B0B2E, 1.2F), player.position().add(0, 1, 0), 30, 0.4, 0.04);
+                FX.burst(level, ParticleTypes.SOUL_FIRE_FLAME, player.position().add(0, 1, 0), 12, 0.35, 0.03);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 0.6F);
+                player.sendOverlayMessage(Component.translatable(CursedInfusion.holdsWeapon(player)
+                    ? "message.jjkfruits.infusion_on" : "message.jjkfruits.infusion_on_no_weapon").withColor(color));
+            } else {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.4F);
+                player.sendOverlayMessage(Component.translatable("message.jjkfruits.infusion_off").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
             return true;
         }
     });

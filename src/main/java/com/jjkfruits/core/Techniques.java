@@ -12,6 +12,24 @@ import org.jspecify.annotations.Nullable;
 public final class Techniques {
     private static final Map<String, Technique> BY_ID = new LinkedHashMap<>();
 
+    /** Lends one technique to a player who does not own its fruit (for example Hakari's jackpot lends Fuga). */
+    @FunctionalInterface
+    public interface Grant {
+        boolean grants(CursedData data, Technique technique);
+    }
+
+    /**
+     * Lends a sorcerer's whole power (every technique, the domain and the passives such as Infinity or Six Eyes)
+     * to a player who does not own that fruit. Read on both sides: base it on synced {@link CursedData} only.
+     */
+    @FunctionalInterface
+    public interface PowerGrant {
+        boolean grants(CursedData data, Sorcerer sorcerer);
+    }
+
+    private static final List<Grant> GRANTS = new ArrayList<>();
+    private static final List<PowerGrant> POWER_GRANTS = new ArrayList<>();
+
     private Techniques() {
     }
 
@@ -23,6 +41,39 @@ public final class Techniques {
         return technique;
     }
 
+    /** Register a single-technique grant. Call during mod construction (common side). */
+    public static void addGrant(Grant grant) {
+        GRANTS.add(grant);
+    }
+
+    /** Register a whole-power grant. Call during mod construction (common side). */
+    public static void addPowerGrant(PowerGrant grant) {
+        POWER_GRANTS.add(grant);
+    }
+
+    /** Whether a power grant currently lends this sorcerer's power (not counting a fruit the player owns). */
+    public static boolean powerGranted(CursedData data, Sorcerer sorcerer) {
+        for (PowerGrant g : POWER_GRANTS) {
+            if (g.grants(data, sorcerer)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the player may use this technique: owns its fruit, or borrows it (single grant or whole power). */
+    public static boolean canUse(CursedData data, Technique technique) {
+        if (data.hasPowers(technique.owner)) {
+            return true;
+        }
+        for (Grant g : GRANTS) {
+            if (g.grants(data, technique)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static @Nullable Technique get(String id) {
         return BY_ID.get(id);
     }
@@ -31,15 +82,12 @@ public final class Techniques {
         return Collections.unmodifiableList(new ArrayList<>(BY_ID.values()));
     }
 
-    /** Techniques the player can cycle through, per fruit in enum order, shared last. */
+    /** Techniques the player can cycle through (owned and borrowed), per fruit in enum order, shared last. */
     public static List<Technique> cycleFor(CursedData data) {
         List<Technique> out = new ArrayList<>();
         for (Sorcerer s : Sorcerer.values()) {
-            if (!data.has(s)) {
-                continue;
-            }
             for (Technique t : BY_ID.values()) {
-                if (t.owner == s && t.inCycle()) {
+                if (t.owner == s && t.inCycle() && canUse(data, t)) {
                     out.add(t);
                 }
             }

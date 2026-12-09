@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
@@ -55,8 +56,32 @@ public final class DomainManager {
     }
 
     /**
-     * Try to open a domain. A caster standing inside someone else's domain causes a domain clash: both collapse.
-     * Domains may not overlap otherwise, and a caster can only hold one domain.
+     * Domain perfection ranking, by the domain's owner (a borrowed domain keeps its owner's rank, so Hakari casting
+     * Unlimited Void during his jackpot clashes at rank 9). Higher wins a clash; equal ranks both shatter.
+     */
+    public static int perfection(Sorcerer owner) {
+        return switch (owner) {
+            case SUKUNA -> 10;   // Malevolent Shrine
+            case GOJO -> 9;      // Unlimited Void
+            case MAHITO -> 8;    // Self-Embodiment of Perfection
+            case YUTA -> 7;      // Authentic Mutual Love
+            case JOGO -> 6;      // Coffin of the Iron Mountain
+            case HAKARI -> 5;    // Idle Death Gamble
+            case HIGURUMA -> 5;  // Deadly Sentencing
+            case MEGUMI -> 3;    // Chimera Shadow Garden (incomplete)
+            default -> 4;
+        };
+    }
+
+    public static int perfection(Domain domain) {
+        return perfection(domain.owner);
+    }
+
+    /**
+     * Try to open a domain. A caster standing inside someone else's domain causes a domain clash: the more perfect
+     * domain (see {@link #perfection}) survives and the other shatters; equal domains both shatter. Domains may not
+     * overlap otherwise, and a caster can only hold one domain.
+     * Returns OPENED when the new domain opened (also after winning a clash), CLASH when it lost or tied.
      */
     public static Result open(Domain domain) {
         LivingEntity caster = domain.caster();
@@ -65,16 +90,24 @@ public final class DomainManager {
                 return Result.ALREADY_OPEN;
             }
         }
+        boolean wonClash = false;
         for (Domain d : new ArrayList<>(ACTIVE)) {
-            if (d.level != domain.level) {
+            if (d.level != domain.level || d.isClosed()) {
                 continue;
             }
             if (caster != null && d.influences(caster.position())) {
-                clash(d, domain);
+                int mine = perfection(domain);
+                int theirs = perfection(d);
+                if (mine > theirs) {
+                    clash(d, domain, domain);
+                    wonClash = true;
+                    continue;
+                }
+                clash(d, domain, mine == theirs ? null : d);
                 return Result.CLASH;
             }
             if (d.overlaps(domain.centerVec, domain.physicalRadius())) {
-                return Result.TOO_CLOSE;
+                return wonClash ? Result.CLASH : Result.TOO_CLOSE;
             }
         }
         ACTIVE.add(domain);
@@ -82,21 +115,55 @@ public final class DomainManager {
         return Result.OPENED;
     }
 
-    private static void clash(Domain existing, Domain incoming) {
+    /**
+     * A clash between an open domain and one being cast inside it. {@code winner} is the domain that survives
+     * (null: both shatter). The loser's barrier breaks with its colour, the winner's colour floods the spot.
+     */
+    private static void clash(Domain existing, Domain incoming, @Nullable Domain winner) {
         ServerLevel level = existing.level;
         Vec3 c = existing.centerVec.add(0, 2, 0);
-        existing.close();
-        ACTIVE.remove(existing);
-        FX.explode(level, FX.dust(existing.owner.color, 3.0F), c, 120, 1.2);
-        FX.explode(level, FX.dust(incoming.owner.color, 3.0F), c, 120, 1.2);
+        if (winner != existing) {
+            existing.close();
+            ACTIVE.remove(existing);
+        }
         FX.burst(level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF), c, 3, 1.0, 0);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.5F);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
         FX.shakeAround(level, c, 48, 1.0F, 20);
-        FX.flashAround(level, c, 48, 0xFFFFFF, 0.8F, 12);
+        if (winner == null) {
+            FX.explode(level, FX.dust(existing.owner.color, 3.0F), c, 120, 1.2);
+            FX.explode(level, FX.dust(incoming.owner.color, 3.0F), c, 120, 1.2);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.5F);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
+            FX.flashAround(level, c, 48, 0xFFFFFF, 0.8F, 12);
+        } else {
+            Domain loser = winner == existing ? incoming : existing;
+            // the loser's barrier shards fly out, the winner's energy swallows them
+            FX.explode(level, FX.dust(loser.owner.color, 2.5F), c, 160, 1.6);
+            FX.burst(level, ParticleTypes.CRIT, c, 60, 1.5, 0.6);
+            FX.implode(level, FX.dust(winner.owner.color, 2.0F), c, 6.0, 120);
+            FX.sphere(level, FX.dust(winner.owner.color, 1.8F), c, 3.0, 90, false);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.4F);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.6F, 0.8F);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2.0F, 0.6F);
+            FX.flashAround(level, c, 48, winner.owner.color, 0.7F, 14);
+        }
+        Component msg = winner == null
+            ? Component.translatable("message.jjkfruits.domain_clash").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+            : Component.translatable("message.jjkfruits.domain_clash_won",
+                winner.displayName().copy().withColor(winner.owner.color),
+                (winner == existing ? incoming : existing).displayName().copy().withColor((winner == existing ? incoming : existing).owner.color))
+                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD);
         for (ServerPlayer p : level.players()) {
             if (p.position().distanceTo(c) < existing.radius + 24) {
-                p.sendSystemMessage(Component.translatable("message.jjkfruits.domain_clash").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+                p.sendSystemMessage(msg);
+            }
+        }
+        if (winner != null) {
+            Domain loser = winner == existing ? incoming : existing;
+            if (winner.caster() instanceof ServerPlayer wp) {
+                wp.sendOverlayMessage(Component.translatable("message.jjkfruits.domain_clash_you_won", perfection(winner), perfection(loser)).withColor(winner.owner.color));
+            }
+            if (loser.caster() instanceof ServerPlayer lp) {
+                lp.sendOverlayMessage(Component.translatable("message.jjkfruits.domain_clash_you_lost", perfection(loser), perfection(winner)).withStyle(ChatFormatting.RED));
             }
         }
     }

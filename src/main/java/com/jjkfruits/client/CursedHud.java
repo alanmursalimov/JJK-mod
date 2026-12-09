@@ -65,6 +65,24 @@ public final class CursedHud {
                 g.text(font, status, right - font.width(status), y + 9, statusColor, true);
             }
         }
+        // one small pip per fruit (owned: solid; borrowed, e.g. Hakari's jackpot: blinking with a gold rim)
+        java.util.List<com.jjkfruits.core.Sorcerer> borrowed = data.borrowed();
+        int pips = owned.size() + borrowed.size();
+        if (pips > 1 || !borrowed.isEmpty()) {
+            int px = right - pips * 6 + 1;
+            int py = y + 20;
+            for (com.jjkfruits.core.Sorcerer s : owned) {
+                g.fill(px - 1, py - 1, px + 5, py + 5, 0xC0000000);
+                g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
+                px += 6;
+            }
+            boolean blink = (player.tickCount / 8) % 2 == 0;
+            for (com.jjkfruits.core.Sorcerer s : borrowed) {
+                g.fill(px - 1, py - 1, px + 5, py + 5, blink ? 0xFFFFD94A : 0xC0000000);
+                g.fill(px, py, px + 4, py + 4, 0xFF000000 | s.color);
+                px += 6;
+            }
+        }
         long burn = data.cooldownEnd(CursedPowers.BURNOUT) - player.level().getGameTime();
         if (burn > 0) {
             Component b = Component.translatable("hud.jjkfruits.burnout", (burn + 19) / 20);
