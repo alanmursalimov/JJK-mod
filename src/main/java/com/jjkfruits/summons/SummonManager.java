@@ -76,7 +76,7 @@ public final class SummonManager {
         // Mahoraga's adapted sword is meant to cut through Infinity; if the shared tag does not list its damage type, undo the block.
         gameBus.addListener(EventPriority.LOWEST, true, LivingIncomingDamageEvent.class, e -> {
             if (e.isCanceled() && e.getEntity() instanceof ServerPlayer p && Mahoraga.isMahoragaDamage(e.getSource())
-                && e.getSource().is(SummonEntities.MAHORAGA_ADAPTED) && CursedData.get(p).gojo && CursedData.get(p).infinity) {
+                && e.getSource().is(SummonEntities.MAHORAGA_ADAPTED) && CursedData.get(p).hasPowers(com.jjkfruits.core.Sorcerer.GOJO) && CursedData.get(p).infinity) {
                 e.setCanceled(false);
             }
         });

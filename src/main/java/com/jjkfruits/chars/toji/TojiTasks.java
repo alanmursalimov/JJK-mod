@@ -80,7 +80,7 @@ public final class TojiTasks {
             for (LivingEntity e : this.level.getEntitiesOfClass(LivingEntity.class, sweep, x -> x != this.caster && x.isAlive() && !x.isSpectator())) {
                 if (this.hit.add(e.getUUID())) {
                     e.hurtServer(this.level, CursedPowers.damage(this.level, TojiKeys.DASH, this.caster), DAMAGE);
-                    e.knockback(0.6, this.dir.x, this.dir.z);
+                    e.knockback(0.6, -this.dir.x, -this.dir.z); // knockback pushes towards -(x, z)
                     e.hurtMarked = true;
                     FX.burst(this.level, ParticleTypes.CRIT, e.position().add(0, e.getBbHeight() * 0.5, 0), 10, 0.3, 0.3);
                 }

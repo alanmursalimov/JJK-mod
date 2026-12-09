@@ -21,7 +21,7 @@ energy swallows it). Two domains of equal rank both shatter.
 | Rank | Domain | Sorcerer |
 | --- | --- | --- |
 | 10 | Malevolent Shrine | Sukuna |
-| 9 | Unlimited Void | Gojo |
+| 10 | Unlimited Void | Gojo |
 | 8 | Self-Embodiment of Perfection | Mahito |
 | 7 | Authentic Mutual Love | Yuta |
 | 6 | Coffin of the Iron Mountain | Jogo |
@@ -29,7 +29,7 @@ energy swallows it). Two domains of equal rank both shatter.
 | 5 | Deadly Sentencing | Higuruma |
 | 3 | Chimera Shadow Garden (incomplete) | Megumi |
 
-A domain borrowed through Hakari's jackpot keeps its own rank (Unlimited Void is rank 9).
+A domain borrowed through Hakari's jackpot keeps its own rank (Unlimited Void is rank 10).
 
 ## Hakari's jackpot borrows Limitless and Fuga
 

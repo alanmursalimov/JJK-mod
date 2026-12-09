@@ -62,7 +62,7 @@ public final class DomainManager {
     public static int perfection(Sorcerer owner) {
         return switch (owner) {
             case SUKUNA -> 10;   // Malevolent Shrine
-            case GOJO -> 9;      // Unlimited Void
+            case GOJO -> 10;     // Unlimited Void (equal to the Shrine: a clash between them shatters both)
             case MAHITO -> 8;    // Self-Embodiment of Perfection
             case YUTA -> 7;      // Authentic Mutual Love
             case JOGO -> 6;      // Coffin of the Iron Mountain

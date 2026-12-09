@@ -48,7 +48,7 @@ public final class SummonEntities {
         MobCategory.MISC, b -> b.sized(0.9F, 1.95F).eyeHeight(1.7F).fireImmune().noLootTable().clientTrackingRange(16));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Rika>> RIKA = ENTITIES.registerEntityType("rika", Rika::new,
-        MobCategory.MISC, b -> b.sized(0.8F, 1.9F).eyeHeight(1.6F).noLootTable().clientTrackingRange(12));
+        MobCategory.MISC, b -> b.sized(0.8F, 1.9F).eyeHeight(1.6F).noLootTable().clientTrackingRange(12).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<TransfiguredHuman>> TRANSFIGURED_HUMAN = ENTITIES.registerEntityType("transfigured_human",
         TransfiguredHuman::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).noLootTable().clientTrackingRange(10));

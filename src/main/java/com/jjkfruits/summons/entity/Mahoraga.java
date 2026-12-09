@@ -553,7 +553,7 @@ public class Mahoraga extends SummonBase {
         boolean counter = this.countering.contains(target.getUUID());
         DamageSource src = new DamageSource(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
             .getOrThrow(counter ? SummonEntities.MAHORAGA_ADAPTED : SummonEntities.MAHORAGA), this);
-        boolean infinityUp = target instanceof ServerPlayer sp && CursedData.get(sp).gojo && CursedData.get(sp).infinity;
+        boolean infinityUp = target instanceof ServerPlayer sp && CursedData.get(sp).hasPowers(com.jjkfruits.core.Sorcerer.GOJO) && CursedData.get(sp).infinity;
         int invul = target.invulnerableTime;
         boolean hurt = target.hurtServer(level, src, dmg);
         if (hurt) {
