@@ -1,5 +1,5 @@
 # Jujutsu Cursed Fruits (MC 26.1.2 / NeoForge 26.1.2.130)
-Install `jjkfruits-1.0.0.jar` on the **server and every client**. It works alongside the Elytra Slot mod.
+Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **server and every client**. It works alongside the Elytra Slot mod.
 
 ## The fruits (not craftable, not in creative, not obtainable with commands, hidden from JEI)
 - Powers come **only** from eating a fruit (in normal play).

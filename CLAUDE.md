@@ -5,8 +5,9 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 
 ## Workflow
 - Only compile/build. Do NOT run runServer, runClient or GameTests: the user tests in game himself.
-- Build: `JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 ./gradlew build --no-daemon -q` -> `build/libs/jjkfruits-1.0.0.jar`.
-- Deliver the jar by uploading it to the user's Google Drive (new file), and rename the previous upload to "OLD - ...".
+- Build: `JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 ./gradlew build --no-daemon -q` -> `build/libs/jjkfruits-<mod_version>.jar`.
+- Deliver: bump the patch number of `mod_version` in gradle.properties (1.0.1 -> 1.0.2 ...), build, upload the jar to the
+  user's Google Drive as a new file and trash the previous upload(s). No need to ask before uploading or deleting jars there.
 - Keep this repo private-friendly: the mod is a surprise for a friend.
 
 ## Layout (`src/main/java/com/jjkfruits/`)
