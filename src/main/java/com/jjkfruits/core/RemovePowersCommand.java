@@ -40,6 +40,22 @@ public final class RemovePowersCommand {
                     .executes(ctx -> run(ctx, StringArgumentType.getString(ctx, "fruit"))))));
     }
 
+    /** Take one fruit's power from the player: closes its domain, sends back summons, frees the fruit. */
+    public static void removePower(ServerPlayer player, Sorcerer s) {
+        Domain own = DomainManager.domainOf(player);
+        if (own != null && own.owner == s) {
+            own.close();
+        }
+        if (s == Sorcerer.MEGUMI || s == Sorcerer.YUTA || s == Sorcerer.MAHITO) {
+            Summons.dismissAll(player);
+        }
+        CursedPowers.revoke(player, s);
+        FruitRegistry reg = FruitRegistry.get(player.level().getServer());
+        if (player.getUUID().equals(reg.owner(s))) {
+            reg.setOwner(s, null); // the fruit can be born again
+        }
+    }
+
     private static int run(CommandContext<CommandSourceStack> ctx, String which) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         CursedData data = CursedData.get(player);
@@ -63,19 +79,8 @@ public final class RemovePowersCommand {
             ctx.getSource().sendFailure(Component.translatable("command.jjkfruits.removepowers.none"));
             return 0;
         }
-        FruitRegistry reg = FruitRegistry.get(player.level().getServer());
         for (Sorcerer s : targets) {
-            Domain own = DomainManager.domainOf(player);
-            if (own != null && own.owner == s) {
-                own.close();
-            }
-            if (s == Sorcerer.MEGUMI || s == Sorcerer.YUTA || s == Sorcerer.MAHITO) {
-                Summons.dismissAll(player);
-            }
-            CursedPowers.revoke(player, s);
-            if (player.getUUID().equals(reg.owner(s))) {
-                reg.setOwner(s, null); // the fruit can be born again
-            }
+            removePower(player, s);
             ctx.getSource().sendSuccess(() -> Component.translatable("command.jjkfruits.removepowers.done",
                 Component.translatable("item.jjkfruits." + s.key() + "_fruit").withColor(s.color)).withStyle(ChatFormatting.GRAY), false);
         }

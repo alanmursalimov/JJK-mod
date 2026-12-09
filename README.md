@@ -2,7 +2,12 @@
 Install `jjkfruits-1.0.0.jar` on the **server and every client**. It works alongside the Elytra Slot mod.
 
 ## The fruits (not craftable, not in creative, not obtainable with commands, hidden from JEI)
-- Powers come **only** from eating a fruit. There are no admin commands any more.
+- Powers come **only** from eating a fruit (in normal play).
+- **Testing commands (operators only, will be removed for the real server):** `/jjk give <fruit|all> [players]`
+  (gives the power directly, skips Sukuna's trial), `/jjk remove <fruit|all> [players]`, `/jjk fruit <fruit>` (a valid
+  fruit item, only while nobody has that power), `/jjk energy [amount]` (default: full), `/jjk cooldowns` (clears all),
+  `/jjk list` (who has which power). Fruit names: gojo, sukuna, todo, nanami, megumi, yuta, hakari, higuruma, jogo,
+  kashimo, choso, inumaki, toji, mahito.
 - **`/removepowers`** removes all of **your own** powers; `/removepowers <fruit>` (e.g. `/removepowers gojo`, tab
   completes the ones you have) removes just one. It never affects other players. The fruit is freed, so a new one can
   be born again from a chest.

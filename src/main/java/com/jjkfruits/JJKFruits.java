@@ -60,6 +60,7 @@ public class JJKFruits {
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);
         com.jjkfruits.core.RemovePowersCommand.register(NeoForge.EVENT_BUS);
+        com.jjkfruits.core.TestCommands.register(NeoForge.EVENT_BUS); // TESTING ONLY: remove before the real server
         DomainManager.registerGameEvents(NeoForge.EVENT_BUS);
         LOGGER.info("Jujutsu Cursed Fruits loaded");
     }
