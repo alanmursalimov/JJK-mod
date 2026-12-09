@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>The Judgeman picks the nearest victim, puts it in the dock (an invisible wall closes around the dock: nobody
  * walks, jumps, flies or pearls out) and reads the charge from what the defendant really did (kills, damage dealt,
  * blocks broken, animals bred in its favour; a mob by its nature).</li>
- * <li>DEFENSE: a player defendant writes a defense in chat (15 s; the window closes 2 s after they spoke). A mob
+ * <li>DEFENSE: a player defendant writes a defense in chat (no time limit: the window closes 2 s after they spoke; "silent" stays silent). A mob
  * "speaks" one of a few mob lines.</li>
  * <li>PROSECUTION: Higuruma writes his accusations in chat (same window).</li>
  * <li>The Judgeman deliberates and decides (see {@link CourtCase}: evidence, then the arguments, then a little chance)
@@ -74,8 +74,6 @@ public final class DeadlySentencing extends Domain {
     private static final int TRIAL_AT = 20 * 4;
     /** After the charge (two lines): the defense is called. */
     private static final int DEFENSE_DELAY = LINE_GAP + 20;
-    /** A typing window: 15 s at most... */
-    private static final int WINDOW = 20 * 15;
     /** ...and it closes this long after its speaker first spoke (time for a second sentence). */
     private static final int AFTER_SPEECH = 40;
     /** A mob in the dock "speaks" this long after the defense is called. */
@@ -587,8 +585,14 @@ public final class DeadlySentencing extends Domain {
 
     private void openWindow() {
         this.windowStart = this.age;
-        this.windowEnd = this.age + WINDOW;
+        this.windowEnd = Integer.MAX_VALUE; // no time cap: the speaker has the floor until they write something
         this.spokeAt = -1;
+    }
+
+    /** The trial never times out once it started: the court waits for the defense and the prosecution. */
+    @Override
+    protected boolean holdsOpen() {
+        return this.stage != Stage.WAITING && (this.stage != Stage.DONE || this.adjournAt > this.age);
     }
 
     private boolean windowOver() {
@@ -614,8 +618,7 @@ public final class DeadlySentencing extends Domain {
         }
         Entity speaker = defense ? defendantEntity() : caster();
         if (speaker instanceof ServerPlayer p) {
-            int secs = Math.max(0, (this.windowEnd - this.age + 19) / 20);
-            p.sendOverlayMessage(Component.translatable(defense ? "message.jjkfruits.higuruma_type_defense" : "message.jjkfruits.higuruma_type_prosecution", secs)
+            p.sendOverlayMessage(Component.translatable(defense ? "message.jjkfruits.higuruma_type_defense" : "message.jjkfruits.higuruma_type_prosecution")
                 .withStyle(ChatFormatting.GOLD));
         }
     }
@@ -631,10 +634,10 @@ public final class DeadlySentencing extends Domain {
             judgemanSays("message.jjkfruits.higuruma_jm_defense_mob", this.defendantName);
             return;
         }
-        judgemanSays("message.jjkfruits.higuruma_jm_defense", this.defendantName, WINDOW / 20);
+        judgemanSays("message.jjkfruits.higuruma_jm_defense", this.defendantName);
         if (defendantEntity() instanceof ServerPlayer p) {
             title(p, Component.translatable("message.jjkfruits.higuruma_title_defense").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
-                Component.translatable("message.jjkfruits.higuruma_sub_defense", WINDOW / 20).withStyle(ChatFormatting.GRAY));
+                Component.translatable("message.jjkfruits.higuruma_sub_defense").withStyle(ChatFormatting.GRAY));
             this.level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.5F, 1.2F);
         }
     }
@@ -656,10 +659,10 @@ public final class DeadlySentencing extends Domain {
             this.judgeman.setAccused(judge); // the Judgeman turns to the prosecutor
         }
         String name = judge == null ? "" : judge.getName().getString();
-        judgemanSays("message.jjkfruits.higuruma_jm_prosecution", name, this.defendantName, WINDOW / 20);
+        judgemanSays("message.jjkfruits.higuruma_jm_prosecution", name, this.defendantName);
         if (judge instanceof ServerPlayer p) {
             title(p, Component.translatable("message.jjkfruits.higuruma_title_prosecution").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-                Component.translatable("message.jjkfruits.higuruma_sub_prosecution", WINDOW / 20).withStyle(ChatFormatting.GRAY));
+                Component.translatable("message.jjkfruits.higuruma_sub_prosecution").withStyle(ChatFormatting.GRAY));
             this.level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.5F, 1.0F);
         }
     }
@@ -720,7 +723,9 @@ public final class DeadlySentencing extends Domain {
         }
         dialogue(isDefendant, player.getName().getString(), Component.literal("\"" + text + "\"").withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC));
         statementFx(player);
-        if (isDefendant) {
+        if (text.equalsIgnoreCase("silent")) {
+            // staying silent counts as having spoken, but argues nothing
+        } else if (isDefendant) {
             this.courtCase.hearDefense(text);
         } else {
             this.courtCase.hearProsecution(text, this.defendantName);
@@ -796,7 +801,7 @@ public final class DeadlySentencing extends Domain {
             close(); // not guilty: the court closes early
             return;
         }
-        this.adjournAt = Math.min(this.duration - 1, this.age + ADJOURN_DELAY);
+        this.adjournAt = this.age + ADJOURN_DELAY;
         long now = this.level.getGameTime();
         ServerLevel lvl = this.level;
         judgemanSays(e instanceof ServerPlayer ? "message.jjkfruits.higuruma_jm_sentence_player" : "message.jjkfruits.higuruma_jm_sentence_mob");

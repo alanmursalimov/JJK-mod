@@ -322,9 +322,14 @@ public abstract class Domain {
         }
         tickEffects();
         this.age++;
-        if (this.age >= this.duration) {
+        if (this.age >= this.duration && !holdsOpen()) {
             DomainManager.release(this, false);
         }
+    }
+
+    /** A domain that must not time out yet (Higuruma's court waiting for someone to speak). */
+    protected boolean holdsOpen() {
+        return false;
     }
 
     /**
