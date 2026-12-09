@@ -49,6 +49,9 @@ public final class RemovePowersCommand {
         if (s == Sorcerer.MEGUMI || s == Sorcerer.YUTA || s == Sorcerer.MAHITO) {
             Summons.dismissAll(player);
         }
+        if (s == Sorcerer.MEGUMI) {
+            CursedData.get(player).removeVar(com.jjkfruits.summons.entity.Mahoraga.TAMED_VAR);
+        }
         CursedPowers.revoke(player, s);
         FruitRegistry reg = FruitRegistry.get(player.level().getServer());
         if (player.getUUID().equals(reg.owner(s))) {

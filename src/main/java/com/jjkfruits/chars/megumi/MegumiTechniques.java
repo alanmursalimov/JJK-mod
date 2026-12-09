@@ -8,6 +8,7 @@ import com.jjkfruits.core.Techniques;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.summons.SummonKind;
 import com.jjkfruits.summons.Summons;
+import com.jjkfruits.summons.entity.Mahoraga;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,20 +27,53 @@ public final class MegumiTechniques {
     public static final Technique MAX_ELEPHANT = Techniques.register(new ShikigamiTechnique("max_elephant", SummonKind.MAX_ELEPHANT, 250.0F));
     public static final Technique ROUND_DEER = Techniques.register(new ShikigamiTechnique("round_deer", SummonKind.ROUND_DEER, 180.0F));
 
-    /** The strongest shikigami. Needs a sneak to perform the ritual. Not a toggle: it is dismissed by the summons themselves. */
+    /**
+     * The strongest shikigami. Untamed: the exorcism ritual (sneak + use), expensive, 10 minute cooldown, Mahoraga
+     * attacks everyone. Once defeated it is tamed: then this is a toggle like the other shikigami, with no cooldown.
+     */
     public static final Technique MAHORAGA = Techniques.register(new Technique("mahoraga_ritual", Sorcerer.MEGUMI) {
+        private boolean tamed(CursedData d) {
+            return d.getVar(Mahoraga.TAMED_VAR, 0.0) == 1.0;
+        }
+
         @Override
         public float cost(ServerPlayer p, CursedData d) {
-            return 3000.0F;
+            return tamed(d) ? 800.0F : 3000.0F;
         }
 
         @Override
         public int cooldown(ServerPlayer p, CursedData d) {
-            return 20 * 60 * 10;
+            return tamed(d) ? 0 : 20 * 60 * 10;
+        }
+
+        @Override
+        public boolean isToggle() {
+            return true;
+        }
+
+        @Override
+        public boolean isToggledOn(CursedData d) {
+            return tamed(d) && ShikigamiTechnique.isOn(d, SummonKind.MAHORAGA);
         }
 
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
+            if (tamed(data)) {
+                if (ShikigamiTechnique.isOn(data, SummonKind.MAHORAGA)) {
+                    Summons.dismiss(player, SummonKind.MAHORAGA);
+                    ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, false);
+                    MegumiEvents.handSigns(player);
+                    return true;
+                }
+                if (!Summons.summon(player, SummonKind.MAHORAGA)) {
+                    player.sendOverlayMessage(Component.translatable("message.jjkfruits.megumi.summon_failed").withStyle(ChatFormatting.DARK_GRAY));
+                    return false;
+                }
+                ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, true);
+                MegumiEvents.handSigns(player);
+                MegumiEvents.puddle(player.level(), player.position(), 120);
+                return true;
+            }
             if (!player.isShiftKeyDown()) {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.megumi.sneak_ritual").withStyle(ChatFormatting.DARK_GRAY));
                 return false;
@@ -48,7 +82,6 @@ public final class MegumiTechniques {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.megumi.summon_failed").withStyle(ChatFormatting.DARK_GRAY));
                 return false;
             }
-            ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, true);
             player.sendSystemMessage(Component.translatable("message.jjkfruits.megumi.mahoraga_line").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             MegumiEvents.handSigns(player);
             MegumiEvents.puddle(player.level(), player.position(), 200);

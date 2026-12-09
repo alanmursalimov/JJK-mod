@@ -120,7 +120,7 @@ Max cursed energy: 5000 (regenerates 60 per second).
 - **Ten Shadows: Toad**: toggle. The Toad's tongue grabs your target and pulls it to you.
 - **Ten Shadows: Max Elephant**: toggle. A heavy elephant that floods the area with a water blast.
 - **Ten Shadows: Round Deer**: toggle. Heals you and nearby allies over time.
-- **Eight-Handled Sword Divergent Sila Divine General Mahoraga**: sneak and use to perform the ritual. Very expensive, 10 minute cooldown. Mahoraga adapts to the damage that hits it.
+- **Eight-Handled Sword Divergent Sila Divine General Mahoraga**: sneak and use to perform the ritual. Very expensive, 10 minute cooldown. Mahoraga adapts to the damage that hits it. Once it has been defeated it is tamed: then this works like the other shikigami (use to call it, use again to send it back), no sneak and no cooldown.
 - **Shadow Sink**: dive into your shadow for 4 seconds (invisible, Speed III, no fall damage), then jump out.
 - **Shadow Storage**: opens your ender chest.
 - **Domain: Chimera Shadow Garden** (V): a closed domain with a floor of shadow liquid. Enemies sink (Slowness III) and every 3 seconds a shadow hand grabs one of them. You get Speed II, and your Ten Shadows shikigami cost no cursed energy inside.
@@ -314,8 +314,13 @@ at a time. Summons are not saved: they are gone after a restart.
   Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, about 400 health, a telegraphed Sword of Extermination (2.5x damage to the undead) and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
   projectiles, explosions, fire, each cursed technique) turns the wheel above its head; after three turns that kind of
   damage does nothing at all. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
-  so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up. It disappears
-  when it kills its summoner or is killed; its adaptations die with it.
+  so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up.
+  The untamed Mahoraga only attacks players and their summons (never ordinary mobs) and glows, so it can be seen
+  through walls. It does not go away when its summoner dies, logs out or changes dimension, and it is saved with the
+  world: the only way to end the ritual is to defeat it. **Taming:** when anyone defeats it, it does not die: it
+  kneels to its summoner, heals fully and from then on fights for them (it follows them and attacks whatever attacks
+  them or what they attack). After that the summoner can call it and send it back any time with no cooldown. If the
+  tamed Mahoraga is killed it can simply be called again. Removing Megumi's power forgets the taming.
 - **Rika** (Yuta): a huge pale curse (about 4 blocks tall) with a giant toothy grin, small red eyes, hair-like
   tendrils, a bone ring around her shoulders and two very long clawed arms. She floats right behind Yuta with her arms
   around him, passes through blocks, and teleports back to him if she gets more than 12 blocks away. She protects him:

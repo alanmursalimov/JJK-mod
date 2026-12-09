@@ -59,7 +59,7 @@ public class RoundDeer extends SummonBase {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LivingEntity.class, 10.0F, 1.1, 1.6,
-            e -> (e instanceof Enemy && !(e instanceof SummonBase)) || e instanceof Mahoraga));
+            e -> (e instanceof Enemy && !(e instanceof SummonBase)) || (e instanceof Mahoraga m && !m.isTamed())));
         this.goalSelector.addGoal(5, new com.jjkfruits.summons.goal.FollowOwnerGoal(this, 1.3, 4.5, 2.5));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
@@ -81,7 +81,7 @@ public class RoundDeer extends SummonBase {
             healedAny |= restore(level, owner, mouth, urgent ? 4.0F : 2.5F);
         }
         for (SummonBase s : level.getEntitiesOfClass(SummonBase.class, getBoundingBox().inflate(HEAL_RADIUS), s -> s.isAlive() && this.ownerId != null && this.ownerId.equals(s.getOwnerId()))) {
-            if (!(s instanceof Mahoraga)) {
+            if (!(s instanceof Mahoraga m) || m.isTamed()) {
                 healedAny |= restore(level, s, mouth, 3.0F);
             }
         }

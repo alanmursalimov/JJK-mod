@@ -70,6 +70,11 @@ public abstract class SummonBase extends PathfinderMob {
         return true;
     }
 
+    /** Keeps living (and fighting) while its owner is dead, offline or elsewhere (untamed Mahoraga). */
+    protected boolean staysWithoutOwner() {
+        return false;
+    }
+
     /** Lifetime in ticks, -1 for unlimited. */
     protected int maxLifeTicks() {
         return -1;
@@ -101,7 +106,8 @@ public abstract class SummonBase extends PathfinderMob {
     // ---- loyalty ---------------------------------------------------------------------------------------------
 
     private boolean isFriendlySummon(@Nullable Entity e) {
-        return e instanceof SummonBase other && this.ownerId != null && this.ownerId.equals(other.ownerId) && !(other instanceof Mahoraga);
+        return e instanceof SummonBase other && this.ownerId != null && this.ownerId.equals(other.ownerId)
+            && !(other instanceof Mahoraga m && !m.isTamed()) && !(this instanceof Mahoraga self && !self.isTamed());
     }
 
     @Override
@@ -131,6 +137,13 @@ public abstract class SummonBase extends PathfinderMob {
         super.customServerAiStep(level);
         ServerPlayer owner = getOwner();
         if (owner == null || !owner.isAlive() || owner.isRemoved() || owner.level() != level) {
+            if (staysWithoutOwner()) {
+                if (fightsForOwner() && this.tickCount % 8 == 0) {
+                    updateTarget(level, null);
+                }
+                summonTick(level, null);
+                return;
+            }
             dismiss();
             return;
         }
@@ -151,7 +164,7 @@ public abstract class SummonBase extends PathfinderMob {
         summonTick(level, owner);
     }
 
-    /** Per-tick behaviour of the concrete summon (only called while the owner is valid). */
+    /** Per-tick behaviour of the concrete summon (owner is null only for summons that {@link #staysWithoutOwner()}). */
     protected void summonTick(ServerLevel level, ServerPlayer owner) {
     }
 

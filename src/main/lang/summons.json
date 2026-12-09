@@ -18,5 +18,6 @@
   "message.jjkfruits.summons_mahoraga_adapted": "Mahoraga has adapted to: %1$s",
   "message.jjkfruits.summons_mahoraga_counter": "Mahoraga adapts its blade to %1$s's defence!",
   "message.jjkfruits.summons_mahoraga_dead": "The Divine General falls. The ritual is over.",
-  "message.jjkfruits.summons_mahoraga_done": "The ritual is complete. Mahoraga fades away."
+  "message.jjkfruits.summons_mahoraga_done": "The ritual is complete. Mahoraga fades away.",
+  "message.jjkfruits.summons_mahoraga_tamed": "The Divine General has been defeated. Mahoraga now serves %1$s."
 }

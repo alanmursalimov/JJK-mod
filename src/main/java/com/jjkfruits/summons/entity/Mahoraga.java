@@ -51,6 +51,11 @@ import net.minecraft.world.phys.Vec3;
  * "fire" or one mod technique) it is adapted and that kind does nothing any more. Against a target whose defence
  * blocks its blows (Infinity, ...) it adapts its own attacks and switches to {@code summons_mahoraga_adapted}
  * damage. When it is low on health it falls back and regenerates while the wheel finishes turning.
+ *
+ * <p>An untamed Mahoraga only goes after players and their summons (never ordinary mobs), glows so it can always be
+ * found, is saved with the world and stays when its summoner dies or leaves: only defeating it ends the ritual. When
+ * it is defeated it is tamed instead of dying: from then on it fights for its summoner, who can call it and send it
+ * back at will (no cooldown).
  */
 public class Mahoraga extends SummonBase {
     public static final int IDLE = 0;
@@ -68,6 +73,10 @@ public class Mahoraga extends SummonBase {
     private static final EntityDataAccessor<Integer> DATA_WHEEL = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FLASH = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ADAPTED = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_TAMED = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.BOOLEAN);
+
+    /** CursedData var of the summoner: 1 once they have defeated (tamed) their Mahoraga. */
+    public static final String TAMED_VAR = "megumi.mahoraga_tamed";
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.jjkfruits.mahoraga"),
         BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -116,6 +125,7 @@ public class Mahoraga extends SummonBase {
         builder.define(DATA_WHEEL, 0);
         builder.define(DATA_FLASH, 0);
         builder.define(DATA_ADAPTED, 0);
+        builder.define(DATA_TAMED, false);
     }
 
     @Override
@@ -123,14 +133,36 @@ public class Mahoraga extends SummonBase {
         return SummonKind.MAHORAGA;
     }
 
+    public boolean isTamed() {
+        return this.entityData.get(DATA_TAMED);
+    }
+
+    /** Summoned by a sorcerer who already tamed it: loyal from the start, no ritual. */
+    public void makeTamedSummon() {
+        this.entityData.set(DATA_TAMED, true);
+        setState(IDLE);
+        this.bossEvent.setVisible(false);
+    }
+
     @Override
     public boolean hostileToOwner() {
-        return true;
+        return !isTamed();
     }
 
     @Override
     protected boolean followsOwner() {
-        return false;
+        return isTamed();
+    }
+
+    @Override
+    protected boolean staysWithoutOwner() {
+        return !isTamed();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        // the untamed ritual Mahoraga is kept with the world: it only ends when defeated
+        return !isTamed() && !(isRemoved() && getRemovalReason() != null && !getRemovalReason().shouldSave());
     }
 
     @Override
@@ -168,7 +200,9 @@ public class Mahoraga extends SummonBase {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
+        if (!isTamed()) {
+            this.bossEvent.addPlayer(player);
+        }
     }
 
     @Override
@@ -306,6 +340,13 @@ public class Mahoraga extends SummonBase {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new ChaseGoal());
+        // once tamed it walks with its master
+        this.goalSelector.addGoal(5, new com.jjkfruits.summons.goal.FollowOwnerGoal(this, 1.2, 8.0, 4.0) {
+            @Override
+            public boolean canUse() {
+                return isTamed() && getAttackState() == IDLE && super.canUse();
+            }
+        });
     }
 
     private class ChaseGoal extends Goal {
@@ -344,21 +385,26 @@ public class Mahoraga extends SummonBase {
         }
     }
 
-    // ---- targeting: hostile to all ------------------------------------------------------------------------------
+    // ---- targeting ---------------------------------------------------------------------------------------------
 
     @Override
     protected void updateTarget(ServerLevel level, ServerPlayer owner) {
+        if (isTamed()) {
+            updateTamedTarget(owner);
+            return;
+        }
         if (this.tickCount % 16 != 0 && getTarget() != null && isValidFoe(getTarget())) {
             return;
         }
+        // untamed: players and their summons only, never ordinary mobs
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(40.0), this::isValidFoe)) {
-            if (!(e instanceof Player) && !(e instanceof Enemy) && !(e instanceof SummonBase)) {
+            if (!(e instanceof Player) && !(e instanceof SummonBase)) {
                 continue;
             }
             double score = distanceTo(e);
-            if (e == owner) {
+            if (owner != null && e == owner) {
                 score *= 0.75; // the summoner comes first unless something else is much closer
             } else if (e instanceof SummonBase) {
                 score *= 1.25;
@@ -371,7 +417,33 @@ public class Mahoraga extends SummonBase {
         LivingEntity current = getTarget();
         if (best != null && (current == null || !isValidFoe(current) || best == current || bestScore < distanceTo(current) * 0.6)) {
             setTarget(best);
-        } else if (best == null && current != null && !isValidFoe(current)) {
+        } else if (current != null && !isValidFoe(current)) {
+            setTarget(null);
+        }
+    }
+
+    /** Tamed: fights whatever attacks its master or what its master attacks (and whatever attacks it). */
+    private void updateTamedTarget(ServerPlayer owner) {
+        if (owner == null) {
+            return;
+        }
+        LivingEntity wanted = null;
+        LivingEntity attacker = owner.getLastHurtByMob();
+        LivingEntity victim = owner.getLastHurtMob();
+        LivingEntity own = getLastHurtByMob();
+        if (isValidFoe(attacker) && owner.tickCount - owner.getLastHurtByMobTimestamp() < 160) {
+            wanted = attacker;
+        } else if (isValidFoe(victim) && owner.tickCount - owner.getLastHurtMobTimestamp() < 160) {
+            wanted = victim;
+        } else if (isValidFoe(own) && this.tickCount - getLastHurtByMobTimestamp() < 160) {
+            wanted = own;
+        }
+        LivingEntity current = getTarget();
+        if (wanted != null) {
+            if (wanted != current) {
+                setTarget(wanted);
+            }
+        } else if (current != null && (!isValidFoe(current) || current.distanceToSqr(owner) > 32.0 * 32.0)) {
             setTarget(null);
         }
     }
@@ -381,6 +453,10 @@ public class Mahoraga extends SummonBase {
     @Override
     protected void summonTick(ServerLevel level, ServerPlayer owner) {
         this.stateTicks++;
+        // the untamed one glows (visible through walls) so it can never be lost
+        if (hasGlowingTag() == isTamed()) {
+            setGlowingTag(!isTamed());
+        }
         this.bossEvent.setProgress(getHealth() / getMaxHealth());
         int flash = getFlash();
         if (flash > 0) {
@@ -660,6 +736,10 @@ public class Mahoraga extends SummonBase {
 
     @Override
     public void die(DamageSource source) {
+        if (!isTamed() && level() instanceof ServerLevel level) {
+            tame(level, source);
+            return;
+        }
         super.die(source);
         if (level() instanceof ServerLevel level) {
             Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
@@ -671,20 +751,68 @@ public class Mahoraga extends SummonBase {
         }
     }
 
-    @Override
-    public void dismiss() {
-        if (!isRemoved() && level() instanceof ServerLevel level) {
-            ServerPlayer owner = getOwner();
-            if (owner != null && !owner.isAlive()) {
-                announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_done").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-            }
+    /** Defeated: the ritual is won. Instead of dying it kneels to its summoner and fights for them from now on. */
+    private void tame(ServerLevel level, DamageSource source) {
+        this.entityData.set(DATA_TAMED, true);
+        setHealth(getMaxHealth());
+        clearFire();
+        setTarget(null);
+        setLastHurtByMob(null);
+        this.countering.clear();
+        this.blockedHits.clear();
+        this.comboLeft = 0;
+        this.attackCooldown = 40;
+        setState(IDLE);
+        getNavigation().stop();
+        this.bossEvent.removeAllPlayers();
+        this.bossEvent.setVisible(false);
+        setGlowingTag(false);
+        this.entityData.set(DATA_FLASH, 30);
+        Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
+        FX.explode(level, FX.dust(0xFFD24A, 2.2F), c, 100, 0.6);
+        FX.burst(level, ParticleTypes.END_ROD, c, 40, 0.8, 0.08);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.BELL_RESONATE, SoundSource.NEUTRAL, 2.0F, 0.8F);
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.TOTEM_USE, SoundSource.NEUTRAL, 1.2F, 0.6F);
+        if (this.ownerId != null) {
+            com.jjkfruits.summons.SummonManager.mahoragaTamed(level.getServer(), this.ownerId);
         }
-        super.dismiss();
+        ServerPlayer owner = getOwner();
+        Component who = owner != null ? owner.getDisplayName() : Component.literal("?");
+        announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_tamed", who).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        if (owner == null || !owner.isAlive() || owner.level() != level) {
+            dismiss(); // its master is not here: it returns to their shadow and can be called back at any time
+        }
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (isTamed()) {
+            return super.canAttack(target);
+        }
         return target != this && !(target instanceof Mob m && m.isRemoved()) && target.canBeSeenAsEnemy();
+    }
+
+    // ---- save data (only the untamed one is saved) ----------------------------------------------------------------
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("MahoragaAdapted", String.join(",", this.adapted));
+        output.putInt("MahoragaWheel", getWheelTurns());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.adapted.clear();
+        for (String k : input.getStringOr("MahoragaAdapted", "").split(",")) {
+            if (!k.isEmpty()) {
+                this.adapted.add(k);
+            }
+        }
+        this.entityData.set(DATA_ADAPTED, this.adapted.size());
+        this.entityData.set(DATA_WHEEL, input.getIntOr("MahoragaWheel", 0));
+        setState(IDLE); // no second ritual intro after a reload
     }
 
     public static boolean isMahoragaDamage(DamageSource source) {

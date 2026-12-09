@@ -38,12 +38,15 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 /**
  * Server-side bookkeeping of live summons (owner -> summons) plus the implementation of the public
- * {@link Summons} API. Summons end when their owner logs out, dies or changes dimension.
+ * {@link Summons} API. Summons end when their owner logs out, dies or changes dimension, except the untamed
+ * ritual Mahoraga, which only ends when it is defeated (and then becomes the summoner's tamed shikigami).
  */
 public final class SummonManager {
     private static final int MAX_TRANSFIGURED = 8;
     /** owner -> live summons (server thread only). */
     private static final Map<UUID, List<SummonBase>> BY_OWNER = new HashMap<>();
+    /** Summoners whose Mahoraga was defeated while they were offline: tamed on their next login. */
+    private static final java.util.Set<UUID> PENDING_TAME = new java.util.HashSet<>();
 
     private SummonManager() {
     }
@@ -54,6 +57,11 @@ public final class SummonManager {
         gameBus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 dismissAll(p);
+            }
+        });
+        gameBus.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p && PENDING_TAME.remove(p.getUUID())) {
+                applyTamed(p);
             }
         });
         gameBus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> {
@@ -69,7 +77,9 @@ public final class SummonManager {
         gameBus.addListener(ServerStartingEvent.class, e -> BY_OWNER.clear());
         gameBus.addListener(ServerStoppingEvent.class, e -> {
             for (SummonBase s : new ArrayList<>(allSummons())) {
-                s.discard();
+                if (!isRitualMahoraga(s)) {
+                    s.discard(); // the untamed Mahoraga is saved with the world instead
+                }
             }
             BY_OWNER.clear();
         });
@@ -134,9 +144,31 @@ public final class SummonManager {
         return !of(owner.getUUID(), kind).isEmpty();
     }
 
+    /** The untamed ritual Mahoraga cannot be sent back: it only ends when defeated. */
+    private static boolean isRitualMahoraga(SummonBase s) {
+        return s instanceof Mahoraga m && !m.isTamed();
+    }
+
+    /** Mahoraga was defeated: its summoner has tamed it (no cooldown to call it from now on). */
+    public static void mahoragaTamed(net.minecraft.server.MinecraftServer server, UUID owner) {
+        ServerPlayer p = server.getPlayerList().getPlayer(owner);
+        if (p == null) {
+            PENDING_TAME.add(owner);
+            return;
+        }
+        applyTamed(p);
+    }
+
+    private static void applyTamed(ServerPlayer p) {
+        CursedData data = CursedData.get(p);
+        data.cooldowns.remove("mahoraga_ritual");
+        data.setVar(Mahoraga.TAMED_VAR, 1.0);
+        data.markDirty();
+    }
+
     public static void dismiss(ServerPlayer owner, SummonKind kind) {
         for (SummonBase s : new ArrayList<>(BY_OWNER.getOrDefault(owner.getUUID(), List.of()))) {
-            if (s.kind() == kind) {
+            if (s.kind() == kind && !isRitualMahoraga(s)) {
                 s.dismiss();
             }
         }
@@ -144,6 +176,9 @@ public final class SummonManager {
 
     public static void dismissAll(ServerPlayer owner) {
         for (SummonBase s : new ArrayList<>(BY_OWNER.getOrDefault(owner.getUUID(), List.of()))) {
+            if (isRitualMahoraga(s)) {
+                continue;
+            }
             s.dismiss();
         }
     }
@@ -197,9 +232,16 @@ public final class SummonManager {
                 add(level, e);
             }
             case MAHORAGA -> {
-                SummonBase e = place(owner, level, SummonEntities.MAHORAGA_ENTITY.get(), 6.0, 0.0);
+                boolean tamed = CursedData.get(owner).getVar(Mahoraga.TAMED_VAR, 0.0) == 1.0;
+                Mahoraga e = place(owner, level, SummonEntities.MAHORAGA_ENTITY.get(), tamed ? 3.0 : 6.0, tamed ? 1.5 : 0.0);
                 if (e == null) {
                     return false;
+                }
+                if (tamed) {
+                    e.makeTamedSummon();
+                    e.setYRot(owner.getYRot());
+                    add(level, e);
+                    break;
                 }
                 e.setYRot(owner.getYRot() + 180.0F);
                 add(level, e);
