@@ -35,13 +35,20 @@ public final class VolcanoTask implements JogoTasks.Task {
     private final ServerLevel level;
     private final ServerPlayer caster;
     private final BlockPos ground;
+    /** False over a void: the eruption only burns and launches, it changes no blocks. */
+    private final boolean grounded;
     private final Map<BlockPos, BlockState> saved = new LinkedHashMap<>();
     private int age;
 
     public VolcanoTask(ServerLevel level, ServerPlayer caster, BlockPos ground) {
+        this(level, caster, ground, true);
+    }
+
+    public VolcanoTask(ServerLevel level, ServerPlayer caster, BlockPos ground, boolean grounded) {
         this.level = level;
         this.caster = caster;
         this.ground = ground;
+        this.grounded = grounded;
     }
 
     @Override
@@ -79,7 +86,7 @@ public final class VolcanoTask implements JogoTasks.Task {
         // Ring of magma around the crater (only breakable ground, and never inside a domain).
         for (int dx = -RING; dx <= RING; dx++) {
             for (int dz = -RING; dz <= RING; dz++) {
-                if (dx * dx + dz * dz > RING * RING) {
+                if (!this.grounded || dx * dx + dz * dz > RING * RING) {
                     continue;
                 }
                 BlockPos p = this.ground.offset(dx, 0, dz);
@@ -93,7 +100,7 @@ public final class VolcanoTask implements JogoTasks.Task {
         // Lava column above the crater (replaces air only).
         for (int y = 1; y <= COLUMN_HEIGHT; y++) {
             BlockPos p = this.ground.above(y);
-            if (this.level.getBlockState(p).isAir() && !DomainManager.isProtected(this.level, p)) {
+            if (this.grounded && this.level.getBlockState(p).isAir() && !DomainManager.isProtected(this.level, p)) {
                 set(p, Blocks.LAVA.defaultBlockState());
             }
         }

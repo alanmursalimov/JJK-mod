@@ -13,12 +13,13 @@
   "technique.jjkfruits.copied_teleport": "Copied: Teleport",
   "domain.jjkfruits.authentic_mutual_love": "Authentic Mutual Love",
   "message.jjkfruits.yuta.copied": "Copied: %s",
-  "message.jjkfruits.yuta.look_at_target": "Look at a player or a mob to copy",
+  "message.jjkfruits.yuta.look_at_target": "Copy needs a player, Blaze, Creeper or Enderman within 8 blocks: look at one",
   "message.jjkfruits.yuta.nothing_to_copy": "Nothing to copy from that",
   "message.jjkfruits.yuta.copy_first": "Copy a technique first",
   "message.jjkfruits.yuta.mimicry_failed": "Mimicry failed: %s does not work here",
   "message.jjkfruits.yuta.needs_rika": "Pure Love needs Rika out",
   "message.jjkfruits.yuta.no_room": "No room to teleport there",
   "message.jjkfruits.yuta.healed_by": "Healed by %s",
-  "message.jjkfruits.yuta.summon_failed": "Shikigami could not be summoned"
+  "message.jjkfruits.yuta.summon_failed": "Shikigami could not be summoned",
+  "message.jjkfruits.yuta.healed_self": "Nobody in sight: you mend your own wounds"
 }

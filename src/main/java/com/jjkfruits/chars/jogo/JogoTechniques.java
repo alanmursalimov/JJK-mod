@@ -2,8 +2,6 @@ package com.jjkfruits.chars.jogo;
 
 import java.util.Random;
 
-import org.jspecify.annotations.Nullable;
-
 import com.jjkfruits.chars.jogo.tech.EmberInsectTask;
 import com.jjkfruits.chars.jogo.tech.FireBreathTask;
 import com.jjkfruits.chars.jogo.tech.MeteorTask;
@@ -14,7 +12,7 @@ import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.util.FX;
 
-import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -81,16 +79,12 @@ public final class JogoTechniques {
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
             ServerLevel level = (ServerLevel) player.level();
-            BlockHitResult hit = aimBlock(player, VOLCANO_RANGE);
-            if (hit == null) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.jogo.no_ground").withStyle(ChatFormatting.GRAY));
-                return false;
-            }
+            Spot spot = aimSpot(player, VOLCANO_RANGE);
             if (player.isShiftKeyDown()) {
-                JogoTasks.add(new MeteorTask(level, player, Vec3.atBottomCenterOf(hit.getBlockPos().above())));
+                JogoTasks.add(new MeteorTask(level, player, spot.grounded() ? Vec3.atBottomCenterOf(spot.pos().above()) : Vec3.atCenterOf(spot.pos())));
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.jogo.meteor").withColor(0xFF7A1A));
             } else {
-                JogoTasks.add(new VolcanoTask(level, player, hit.getBlockPos()));
+                JogoTasks.add(new VolcanoTask(level, player, spot.pos(), spot.grounded()));
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.jogo.volcano").withColor(0xFF7A1A));
             }
             return true;
@@ -141,11 +135,26 @@ public final class JogoTechniques {
     public static void init() {
     }
 
-    /** The block the player looks at within range, or null when there is none. */
-    static @Nullable BlockHitResult aimBlock(ServerPlayer player, double range) {
+    /** Where Volcano / Meteor lands: {@code pos} is the ground block; {@code grounded} is false only over a bottomless void. */
+    record Spot(BlockPos pos, boolean grounded) {
+    }
+
+    /**
+     * The block the player looks at within range. When nothing is hit the point at maximum range in the look direction
+     * is used and dropped onto the first block below it (up to 64 blocks down); with no ground at all the spot is that
+     * point in the air (a flying eruption: damage and fire, no blocks changed).
+     */
+    static Spot aimSpot(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));
         BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        return hit.getType() == HitResult.Type.MISS ? null : hit;
+        if (hit.getType() != HitResult.Type.MISS) {
+            return new Spot(hit.getBlockPos(), true);
+        }
+        BlockHitResult down = player.level().clip(new ClipContext(end, end.add(0, -64, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (down.getType() != HitResult.Type.MISS) {
+            return new Spot(down.getBlockPos(), true);
+        }
+        return new Spot(BlockPos.containing(end), false);
     }
 }
