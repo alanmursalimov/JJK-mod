@@ -36,6 +36,21 @@ final class TodoClap {
         FX.burst(level, net.minecraft.core.particles.ParticleTypes.END_ROD, hands, 8, 0.15, 0.05);
     }
 
+    /** Clap with nothing to swap with: a dull clap, grey puffs where the swap would have reached, and a message. */
+    static void dudClap(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 hands = player.getEyePosition().add(player.getLookAngle().scale(0.7)).add(0, -0.35, 0);
+        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
+        FX.burst(level, FX.dust(FX.WHITE, 1.0F), hands, 10, 0.15, 0.04);
+        Vec3 look = player.getLookAngle();
+        for (int i = 3; i <= 12; i += 3) {
+            FX.burst(level, net.minecraft.core.particles.ParticleTypes.SMOKE, hands.add(look.scale(i)), 3, 0.2, 0.01);
+        }
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jjkfruits.todo.no_target")
+            .withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
     /** Any entity along the look ray (mobs, players, item entities, projectiles, armor stands), stopping at walls. */
     static @Nullable Entity lookTarget(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();

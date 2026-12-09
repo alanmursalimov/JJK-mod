@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -29,6 +30,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -37,6 +39,7 @@ public final class TojiEvents {
     /** Attribute modifier ids (applied while he is Toji, removed otherwise). */
     static final net.minecraft.resources.Identifier GIFT_HEALTH = JJKFruits.id("toji_gift_health");
     static final net.minecraft.resources.Identifier GIFT_DAMAGE = JJKFruits.id("toji_gift_damage");
+    /** Old speed gift: no longer given, the modifier is only removed if an older build left it on the player. */
     static final net.minecraft.resources.Identifier GIFT_SPEED = JJKFruits.id("toji_gift_speed");
     static final net.minecraft.resources.Identifier GIFT_STEP = JJKFruits.id("toji_gift_step");
     static final net.minecraft.resources.Identifier GIFT_JUMP = JJKFruits.id("toji_gift_jump");
@@ -48,17 +51,18 @@ public final class TojiEvents {
         bus.addListener(ServerTickEvent.Post.class, e -> TojiTasks.tick());
         bus.addListener(ServerStoppingEvent.class, e -> TojiTasks.clear());
         bus.addListener(PlayerTickEvent.Post.class, TojiEvents::onPlayerTick);
+        bus.addListener(EntityTickEvent.Post.class, TojiEvents::onEntityTick);
         // Runs even when Gojo's Infinity already cancelled the hit: the spear must get through.
         bus.addListener(EventPriority.HIGHEST, true, LivingIncomingDamageEvent.class, TojiEvents::onIncomingDamage);
 
         CursedPowers.addRefreshHook((player, data) -> applyGifts(player, data.has(Sorcerer.TOJI)));
     }
 
-    /** Max health, attack damage, speed, step height, jump and immunity to Slowness and Weakness. */
+    /** Max health, attack damage, step height, jump and immunity to Slowness and Weakness. */
     private static void applyGifts(ServerPlayer player, boolean on) {
         modify(player, Attributes.MAX_HEALTH, GIFT_HEALTH, 10.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.ATTACK_DAMAGE, GIFT_DAMAGE, 6.0, AttributeModifier.Operation.ADD_VALUE, on);
-        modify(player, Attributes.MOVEMENT_SPEED, GIFT_SPEED, 0.35, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, on);
+        modify(player, Attributes.MOVEMENT_SPEED, GIFT_SPEED, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, false);
         modify(player, Attributes.STEP_HEIGHT, GIFT_STEP, 1.0, AttributeModifier.Operation.ADD_VALUE, on);
         modify(player, Attributes.JUMP_STRENGTH, GIFT_JUMP, 0.15, AttributeModifier.Operation.ADD_VALUE, on);
         if (on) {
@@ -79,9 +83,20 @@ public final class TojiEvents {
         }
     }
 
+    /** A dropped copy of a weapon that was replaced by a newer one disappears. */
+    private static void onEntityTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof ItemEntity item && item.tickCount % 20 == 7 && item.level() instanceof ServerLevel level
+            && TojiWeapons.kindOf(item.getItem()) != null && TojiWeapons.isStale(level.getServer(), item.getItem())) {
+            item.discard();
+        }
+    }
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
+        }
+        if (player.tickCount % 20 == 0) {
+            TojiWeapons.reconcile(player);
         }
         if (player.tickCount % 10 != 0 || !CursedData.get(player).has(Sorcerer.TOJI)) {
             return;

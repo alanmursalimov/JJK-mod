@@ -2,7 +2,9 @@ package com.jjkfruits.chars.nanami;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
@@ -17,24 +19,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Kento Nanami's techniques. Registration order = cycle order. */
 public final class NanamiTechniques {
-    /** Collapse reaches this far. */
-    static final double COLLAPSE_REACH = 6.0;
     /** Machete Slash reaches this far. */
-    static final double SLASH_REACH = 4.0;
+    static final double SLASH_REACH = NanamiAim.SLASH_REACH;
 
     private NanamiTechniques() {
     }
@@ -43,7 +43,10 @@ public final class NanamiTechniques {
         // Touching this class registers the techniques (see class statics below).
     }
 
-    /** Collapse: punch the surface you look at. A 5x5x2 slab of blocks falls apart into debris that hits what is in front. */
+    /**
+     * Collapse: punch the surface you look at. A 5x5x2 slab behind the punched face breaks apart into debris and a
+     * shockwave hits everything around the impact. With nothing in reach it still goes off at the end of its reach.
+     */
     public static final Technique COLLAPSE = Techniques.register(new Technique("nanami_collapse", Sorcerer.NANAMI) {
         @Override
         public float cost(ServerPlayer player, CursedData data) {
@@ -58,44 +61,60 @@ public final class NanamiTechniques {
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
             ServerLevel level = (ServerLevel) player.level();
-            Vec3 eye = player.getEyePosition();
             Vec3 look = player.getLookAngle();
-            BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(COLLAPSE_REACH)),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-            if (hit.getType() != HitResult.Type.BLOCK) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.nanami.collapse_no_target").withStyle(ChatFormatting.GRAY));
-                return false;
-            }
-            Direction face = hit.getDirection();
-            Direction inward = face.getOpposite();
-            List<Direction.Axis> plane = new ArrayList<>();
-            for (Direction.Axis axis : Direction.Axis.values()) {
-                if (axis != face.getAxis()) {
-                    plane.add(axis);
-                }
-            }
-            BlockPos origin = hit.getBlockPos();
+            NanamiAim.CollapseAim aim = NanamiAim.collapseAim(player);
+            Vec3 at = aim.impact();
+
             int broken = 0;
-            for (int depth = 0; depth < 2; depth++) {
-                BlockPos layer = origin.relative(inward, depth);
-                for (int u = -2; u <= 2; u++) {
-                    for (int v = -2; v <= 2; v++) {
-                        BlockPos pos = shift(shift(layer, plane.get(0), u), plane.get(1), v);
-                        if (collapse(level, pos, look)) {
-                            broken++;
-                        }
+            if (aim.block() != null) {
+                BlockHitResult hit = aim.block();
+                Direction inward = hit.getDirection().getOpposite();
+                // Debris flies on through the wall when there is room behind the slab, else back out of the face.
+                BlockPos behind = hit.getBlockPos().relative(inward, NanamiAim.SLAB_DEPTH);
+                boolean roomBehind = level.getBlockState(behind).getCollisionShape(level, behind).isEmpty();
+                Vec3 fly = roomBehind ? look : Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
+                for (BlockPos pos : NanamiAim.slab(hit)) {
+                    if (collapse(level, pos, fly)) {
+                        broken++;
                     }
                 }
             }
-            if (broken == 0) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.nanami.collapse_no_target").withStyle(ChatFormatting.GRAY));
-                return false;
+
+            // Aim line from the hands and the impact outline, so everyone sees where it struck.
+            Vec3 hands = player.getEyePosition().add(look.scale(0.8)).add(0, -0.3, 0);
+            FX.line(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 0.9F), hands, at, 0.4);
+            for (Vec3 p : NanamiAim.collapseOutline(aim, look, 0.3)) {
+                FX.point(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 1.0F), p);
             }
-            Vec3 at = hit.getLocation();
-            hitInFront(level, player, at, look);
+
+            // Shockwave: everything near the impact (and what is directly in the way) takes damage.
+            Set<LivingEntity> victims = new LinkedHashSet<>();
+            if (aim.entity() != null) {
+                victims.add(aim.entity());
+            }
+            AABB area = new AABB(at, at).inflate(NanamiAim.COLLAPSE_RADIUS + 1.0);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.isAlive() && !e.isSpectator())) {
+                if (e.getBoundingBox().getCenter().distanceTo(at) <= NanamiAim.COLLAPSE_RADIUS + e.getBbWidth() * 0.5) {
+                    victims.add(e);
+                }
+            }
+            for (LivingEntity e : victims) {
+                e.hurt(CursedPowers.damage(level, CursedPowers.CURSED_TECHNIQUE, player), 9.0F);
+                // knockback(x, z) pushes away from (x, z) as seen from the victim, so pass the impact point itself.
+                Vec3 toImpact = at.subtract(e.position());
+                if (toImpact.horizontalDistanceSqr() < 1.0E-4) {
+                    toImpact = look.scale(-1);
+                }
+                e.knockback(0.6, toImpact.x, toImpact.z);
+            }
+
             FX.burst(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 1.4F), at, 30, 1.2, 0.15);
             FX.burst(level, ParticleTypes.EXPLOSION, at, 2, 0.4, 0.0);
+            FX.burst(level, ParticleTypes.POOF, at, 12, 0.8, 0.08);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 1.5F);
+            if (aim.block() != null && broken == 0) {
+                player.sendOverlayMessage(Component.translatable("message.jjkfruits.nanami.collapse_protected").withStyle(ChatFormatting.GRAY));
+            }
             return true;
         }
     });
@@ -159,26 +178,23 @@ public final class NanamiTechniques {
         public boolean activate(ServerPlayer player, CursedData data) {
             ServerLevel level = (ServerLevel) player.level();
             Vec3 origin = player.position();
-            Vec3 flat = new Vec3(player.getLookAngle().x, 0, player.getLookAngle().z).normalize();
+            Vec3 flat = NanamiAim.flatLook(player);
             List<LivingEntity> targets = new ArrayList<>();
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SLASH_REACH + 1),
-                other -> other != player && other.isAlive())) {
-                Vec3 to = e.position().subtract(origin);
-                Vec3 horizontal = new Vec3(to.x, 0, to.z);
-                double dist = horizontal.length();
-                if (dist <= SLASH_REACH && dist > 0.01 && horizontal.normalize().dot(flat) >= 0.5) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SLASH_REACH + 1, 3, SLASH_REACH + 1),
+                other -> other != player && other.isAlive() && !other.isSpectator())) {
+                if (NanamiAim.inSlash(player, flat, e) && player.hasLineOfSight(e)) {
                     targets.add(e);
                 }
             }
-            if (targets.isEmpty()) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.nanami.slash_no_target").withStyle(ChatFormatting.GRAY));
-                return false;
-            }
             targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
-            Vec3 arc = origin.add(0, 1.0, 0).add(flat.scale(1.8));
+            // The cone is drawn when the blade swings, hit or miss: edges, arc and a sweeping slash.
+            Vec3 arc = origin.add(0, player.getBbHeight() * 0.62, 0).add(flat.scale(1.8));
             FX.burst(level, ParticleTypes.SWEEP_ATTACK, arc, 1, 0.0, 0.0);
-            FX.line(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 1.0F), arc.add(flat.z * -1.4, -0.6, flat.x * 1.4),
-                arc.add(flat.z * 1.4, 0.6, flat.x * -1.4), 0.2);
+            for (Vec3 p : NanamiAim.slashOutline(player, flat, 0.25)) {
+                FX.point(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 0.9F), p);
+            }
+            FX.line(level, FX.dust(0xFFFFFF, 1.1F), arc.add(flat.z * -1.6, -0.6, flat.x * 1.6),
+                arc.add(flat.z * 1.6, 0.6, flat.x * -1.6), 0.15);
             level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 0.8F);
             boolean first = true;
             for (LivingEntity target : targets) {
@@ -194,28 +210,28 @@ public final class NanamiTechniques {
         }
     });
 
-    /** Breaks one block of the Collapse slab. Returns true when it actually left a debris entity behind. */
-    private static boolean collapse(ServerLevel level, BlockPos pos, Vec3 look) {
+    /**
+     * Breaks one block of the Collapse slab. Solid blocks become debris (a falling block that vanishes where it lands,
+     * no item drops, so nothing is duplicated and no rubble is left behind); plants and other non-solid blocks just
+     * break. Fluids, block entities (chests...), unbreakable and protected blocks are left alone, and
+     * {@code mob_griefing} off protects everything. Returns true when something was broken.
+     */
+    private static boolean collapse(ServerLevel level, BlockPos pos, Vec3 fly) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || level.getBlockEntity(pos) != null || !CursedPowers.canTechniqueBreak(level, pos, state, false)) {
+        if (state.isAir() || level.getBlockEntity(pos) != null || !state.getFluidState().isEmpty() && state.getBlock() instanceof LiquidBlock
+            || !CursedPowers.canTechniqueBreak(level, pos, state, false)) {
             return false;
         }
-        FallingBlockEntity debris = FallingBlockEntity.fall(level, pos, state);
-        double speed = 0.5 + level.getRandom().nextDouble() * 0.5;
-        debris.setDeltaMovement(look.scale(speed).add(0, 0.25, 0));
-        return true;
-    }
-
-    /** Debris that flies out of the wall hits everything in the 6 blocks in front of the punch. */
-    private static void hitInFront(ServerLevel level, ServerPlayer player, Vec3 at, Vec3 look) {
-        AABB area = new AABB(at, at.add(look.scale(COLLAPSE_REACH - 1))).inflate(2.5);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.isAlive())) {
-            e.hurt(CursedPowers.damage(level, CursedPowers.CURSED_TECHNIQUE, player), 9.0F);
-            e.knockback(0.6, look.x, look.z);
+        if (state.getCollisionShape(level, pos).isEmpty()) {
+            level.destroyBlock(pos, false);
+            return true;
         }
-    }
-
-    private static BlockPos shift(BlockPos pos, Direction.Axis axis, int n) {
-        return pos.relative(Direction.get(n >= 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE, axis), Math.abs(n));
+        FallingBlockEntity debris = FallingBlockEntity.fall(level, pos, state);
+        debris.dropItem = false;
+        debris.disableDrop();
+        RandomSource r = level.getRandom();
+        double speed = 0.4 + r.nextDouble() * 0.5;
+        debris.setDeltaMovement(fly.scale(speed).add((r.nextDouble() - 0.5) * 0.3, 0.2 + r.nextDouble() * 0.15, (r.nextDouble() - 0.5) * 0.3));
+        return true;
     }
 }

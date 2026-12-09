@@ -47,7 +47,7 @@ public final class TojiContent {
         .rarity(Rarity.EPIC)
         .fireResistant()));
 
-    /** Weapon Worm storage: nine slots saved on the player, copied on death. */
+    /** Weapon Worm storage: 27 slots (a chest menu needs 3 rows) saved on the player, copied on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<WeaponWorm>> WORM = ATTACHMENTS.register("toji_weapon_worm",
         () -> AttachmentType.builder(WeaponWorm::new)
             .serialize(WeaponWorm.CODEC.fieldOf("items"))
@@ -65,9 +65,9 @@ public final class TojiContent {
         TojiEvents.register(NeoForge.EVENT_BUS);
     }
 
-    /** The Weapon Worm's nine slots. */
+    /** The Weapon Worm's 27 slots. Old saves with 9 slots load into the first row. */
     public static final class WeaponWorm extends SimpleContainer {
-        public static final int SIZE = 9;
+        public static final int SIZE = 27;
 
         public WeaponWorm() {
             super(SIZE);

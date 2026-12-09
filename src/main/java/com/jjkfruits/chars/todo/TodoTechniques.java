@@ -8,15 +8,12 @@ import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
-import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 
 /** Aoi Todo's techniques. Registration order = cycle order. */
 public final class TodoTechniques {
@@ -54,7 +51,7 @@ public final class TodoTechniques {
         public boolean activate(ServerPlayer player, CursedData data) {
             Entity target = TodoClap.lookTarget(player, REACH);
             if (target == null) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.no_target").withStyle(ChatFormatting.GRAY));
+                TodoClap.dudClap(player);
                 return false;
             }
             if (target.isPassenger() || target.isVehicle() || player.isPassenger() || player.isVehicle()) {
@@ -63,34 +60,6 @@ public final class TodoTechniques {
             }
             TodoClap.clap(player);
             TodoClap.swap(player, target);
-            return true;
-        }
-    });
-
-    /** Feint Clap: a clap that makes nearby mobs lose their target for 2 seconds. */
-    public static final Technique FEINT_CLAP = Techniques.register(new Technique("todo_feint_clap", Sorcerer.TODO) {
-        @Override
-        public float cost(ServerPlayer player, CursedData data) {
-            return 150.0F;
-        }
-
-        @Override
-        public int cooldown(ServerPlayer player, CursedData data) {
-            return 20 * 8;
-        }
-
-        @Override
-        public boolean activate(ServerPlayer player, CursedData data) {
-            TodoClap.clap(player);
-            TodoEvents.confuseMobsTargeting(player);
-            ServerLevel level = (ServerLevel) player.level();
-            for (ServerPlayer other : level.players()) {
-                if (other != player && other.distanceToSqr(player) <= 8.0 * 8.0) {
-                    other.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 40, 0, false, false, true));
-                }
-            }
-            FX.ring(level, FX.dust(FX.WHITE, 1.0F), player.position().add(0, 1, 0), 3.0, 30);
-            player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.clap_feint").withStyle(ChatFormatting.WHITE));
             return true;
         }
     });
@@ -119,7 +88,7 @@ public final class TodoTechniques {
             Entity target = TodoClap.lookTarget(player, REACH);
             if (mark == null) {
                 if (target == null) {
-                    player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.no_target").withStyle(ChatFormatting.GRAY));
+                    TodoClap.dudClap(player);
                     return false;
                 }
                 target.setGlowingTag(true);
@@ -128,7 +97,11 @@ public final class TodoTechniques {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.marked", target.getDisplayName()).withStyle(ChatFormatting.WHITE));
                 return true;
             }
-            if (target == null || target == mark.target()) {
+            if (target == null) {
+                TodoClap.dudClap(player);
+                return false;
+            }
+            if (target == mark.target()) {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.todo.swap_same").withStyle(ChatFormatting.GRAY));
                 return false;
             }
