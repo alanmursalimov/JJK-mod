@@ -2,31 +2,23 @@ package com.jjkfruits.summons.client;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.summons.entity.DivineDog;
-import com.jjkfruits.summons.entity.Nue;
 import com.jjkfruits.summons.entity.Toad;
 import com.jjkfruits.summons.entity.TransfiguredHuman;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 
 import net.minecraft.client.model.animal.frog.FrogModel;
 import net.minecraft.client.model.animal.wolf.AdultWolfModel;
 import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.monster.phantom.PhantomModel;
 import net.minecraft.client.model.monster.zombie.ZombieModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.state.FrogRenderState;
-import net.minecraft.client.renderer.entity.state.PhantomRenderState;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
-/** Summons that reuse a vanilla model with a re-textured skin: dogs (wolf), Nue (phantom), Toad (frog), transfigured human (zombie). */
+/** Summons that reuse a vanilla model with a re-textured skin: dogs (wolf), Toad (frog), transfigured human (zombie). */
 public final class SimpleSummonRenderers {
     private SimpleSummonRenderers() {
     }
@@ -63,50 +55,6 @@ public final class SimpleSummonRenderers {
         @Override
         public Identifier getTextureLocation(WolfRenderState state) {
             return state.texture;
-        }
-    }
-
-    public static class NueR extends MobRenderer<Nue, PhantomRenderState, PhantomModel> {
-        private static final Identifier TEXTURE = tex("summons_nue");
-        private static final RenderType GLOW = RenderTypes.eyes(tex("summons_nue_glow"));
-
-        public NueR(EntityRendererProvider.Context context) {
-            super(context, new PhantomModel(context.bakeLayer(ModelLayers.PHANTOM)), 0.9F);
-            this.addLayer(new EyesLayer<PhantomRenderState, PhantomModel>(this) {
-                @Override
-                public RenderType renderType() {
-                    return GLOW;
-                }
-            });
-        }
-
-        @Override
-        public PhantomRenderState createRenderState() {
-            return new PhantomRenderState();
-        }
-
-        @Override
-        public void extractRenderState(Nue entity, PhantomRenderState state, float partialTicks) {
-            super.extractRenderState(entity, state, partialTicks);
-            state.flapTime = entity.getId() * 3 + state.ageInTicks;
-            state.size = 0;
-        }
-
-        @Override
-        protected void scale(PhantomRenderState state, PoseStack poseStack) {
-            poseStack.scale(1.0F, 1.0F, 1.0F);
-            poseStack.translate(0.0F, 1.3125F, 0.1875F);
-        }
-
-        @Override
-        protected void setupRotations(PhantomRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
-            super.setupRotations(state, poseStack, bodyRot, entityScale);
-            poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot));
-        }
-
-        @Override
-        public Identifier getTextureLocation(PhantomRenderState state) {
-            return TEXTURE;
         }
     }
 

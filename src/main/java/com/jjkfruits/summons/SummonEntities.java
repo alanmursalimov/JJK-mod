@@ -33,7 +33,7 @@ public final class SummonEntities {
         MobCategory.MISC, b -> b.sized(0.6F, 0.85F).eyeHeight(0.68F).noLootTable().clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Nue>> NUE = ENTITIES.registerEntityType("nue", Nue::new,
-        MobCategory.MISC, b -> b.sized(0.9F, 0.5F).eyeHeight(0.35F).noLootTable().clientTrackingRange(12));
+        MobCategory.MISC, b -> b.sized(1.1F, 0.75F).eyeHeight(0.6F).noLootTable().clientTrackingRange(12));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Toad>> TOAD = ENTITIES.registerEntityType("toad", Toad::new,
         MobCategory.MISC, b -> b.sized(0.5F, 0.5F).eyeHeight(0.35F).noLootTable().clientTrackingRange(10));

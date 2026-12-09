@@ -25,10 +25,11 @@ public final class SummonsClient {
             e.registerLayerDefinition(RikaModel.LAYER, RikaModel::createBodyLayer);
             e.registerLayerDefinition(ElephantModel.LAYER, ElephantModel::createBodyLayer);
             e.registerLayerDefinition(DeerModel.LAYER, DeerModel::createBodyLayer);
+            e.registerLayerDefinition(NueModel.LAYER, NueModel::createBodyLayer);
         });
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(SummonEntities.DIVINE_DOG.get(), SimpleSummonRenderers.Dog::new);
-            e.registerEntityRenderer(SummonEntities.NUE.get(), SimpleSummonRenderers.NueR::new);
+            e.registerEntityRenderer(SummonEntities.NUE.get(), NueRenderer::new);
             e.registerEntityRenderer(SummonEntities.TOAD.get(), SimpleSummonRenderers.ToadR::new);
             e.registerEntityRenderer(SummonEntities.TRANSFIGURED_HUMAN.get(), SimpleSummonRenderers.Human::new);
             e.registerEntityRenderer(SummonEntities.MAHORAGA_ENTITY.get(), MahoragaRenderer::new);
