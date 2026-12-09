@@ -165,9 +165,14 @@ public final class YutaTechniques {
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
             Aim aim = Aim.of(player, COPY_RANGE);
-            LivingEntity target = aim.entity;
+            LivingEntity target = aim.entity != null ? aim.entity : assistTarget(player);
             if (target == null || target == player) {
+                // Copy really needs someone to copy from: say so and show where the look went.
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.yuta.look_at_target").withStyle(ChatFormatting.GRAY));
+                if (player.level() instanceof ServerLevel level) {
+                    FX.burst(level, FX.dust(0xB0A0FF, 0.9F), aim.pos, 10, 0.3, 0.05);
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6F, 0.6F);
+                }
                 return false;
             }
             Technique copied;
@@ -317,6 +322,10 @@ public final class YutaTechniques {
         public boolean activate(ServerPlayer player, CursedData data) {
             Aim aim = Aim.of(player, OUTPUT_RANGE);
             LivingEntity target = aim.entity != null ? aim.entity : player;
+            if (target == player) {
+                // Nobody in the crosshair: Yuta mends himself.
+                player.sendOverlayMessage(Component.translatable("message.jjkfruits.yuta.healed_self").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
             target.setHealth(target.getMaxHealth());
             for (MobEffectInstance inst : new ArrayList<>(target.getActiveEffects())) {
                 if (inst.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
@@ -327,6 +336,8 @@ public final class YutaTechniques {
                 Vec3 c = target.position().add(0, target.getBbHeight() / 2, 0);
                 FX.explode(level, FX.dust(0xFFC0E0, 1.6F), c, 60, 0.5);
                 FX.burst(level, ParticleTypes.HEART, c, 10, 0.5, 0.05);
+                FX.ring(level, FX.dust(0xFFC0E0, 1.2F), target.position().add(0, 0.1, 0), 1.0, 20);
+                FX.burst(level, ParticleTypes.END_ROD, c, 12, 0.5, 0.08);
                 level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.4F);
             }
             if (target instanceof ServerPlayer p && p != player) {
@@ -388,6 +399,30 @@ public final class YutaTechniques {
             }
         }
         return pool;
+    }
+
+    /**
+     * Generous aim for Copy: when the crosshair is not exactly on someone, the nearest player (or Blaze, Creeper,
+     * Enderman) within {@link #COPY_RANGE} blocks and about 30 degrees of the view direction is taken.
+     */
+    private static @Nullable LivingEntity assistTarget(ServerPlayer player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        LivingEntity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye).inflate(COPY_RANGE),
+                e -> e != player && e.isAlive() && !e.isSpectator() && (e instanceof ServerPlayer || mobCopy(e) != null))) {
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            double d = to.length();
+            if (d < 1.0E-3 || d > COPY_RANGE || to.scale(1.0 / d).dot(look) < 0.87) {
+                continue;
+            }
+            if (d < bestD) {
+                bestD = d;
+                best = e;
+            }
+        }
+        return best;
     }
 
     private static @Nullable Technique mobCopy(LivingEntity target) {

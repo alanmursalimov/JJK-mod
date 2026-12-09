@@ -16,6 +16,7 @@ import com.jjkfruits.gojo.Aim;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,7 +75,11 @@ public final class HakariTechniques {
         }
     });
 
-    /** Two steel shutters slam onto the target you look at: 14 damage and Slowness for 3 s. */
+    /**
+     * Two steel shutters slam shut on the spot you look at (range 16): the entity there, or the looked-at block / the
+     * point at maximum range when nothing is in the crosshair. Everything caught between them takes 14 damage and
+     * Slowness for 3 s. With nobody there it still slams (and sounds) so you see where it landed.
+     */
     public static final Technique SHUTTER_DOORS = Techniques.register(new Technique("shutter_doors", Sorcerer.HAKARI) {
         @Override
         public float cost(ServerPlayer p, CursedData d) {
@@ -88,33 +93,87 @@ public final class HakariTechniques {
 
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
-            LivingEntity target = Aim.of(player, 12).entity;
-            if (target == null) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.hakari_no_target").withStyle(net.minecraft.ChatFormatting.GRAY));
-                return false;
+            Aim aim = Aim.of(player, SHUTTER_RANGE);
+            Vec3 c;
+            if (aim.entity != null) {
+                c = aim.entity.position().add(0, aim.entity.getBbHeight() * 0.5, 0);
+            } else if (aim.hitSomething) {
+                c = aim.pulledBack(player, 0.7).add(0, 0.6, 0);
+            } else {
+                c = aim.pos;
             }
-            ServerLevel level = (ServerLevel) player.level();
-            Vec3 c = target.position().add(0, target.getBbHeight() * 0.5, 0);
             Vec3 look = player.getLookAngle();
-            Vec3 side = new Vec3(-look.z, 0, look.x).normalize();
-            // two metal walls, one on each side of the target, closing in
-            for (double s : new double[] {-1.8, 1.8}) {
-                for (double y = -1.0; y <= 1.0; y += 0.25) {
-                    for (double a = -0.8; a <= 0.8; a += 0.4) {
-                        Vec3 p = c.add(side.scale(s * (1.0 - Math.abs(a) * 0.05))).add(0, y, 0).add(look.scale(a));
-                        FX.point(level, FX.dust(0xB8BEC6, 1.2F), p);
-                    }
-                }
+            Vec3 flat = new Vec3(look.x, 0, look.z);
+            if (flat.lengthSqr() < 1.0E-4) {
+                flat = new Vec3(1, 0, 0);
             }
-            FX.burst(level, net.minecraft.core.particles.ParticleTypes.CLOUD, c, 25, 0.8, 0.1);
-            FX.explode(level, FX.dust(GOLD, 1.2F), c, 40, 0.7);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 2.0F, 0.8F);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 1.6F);
-            target.hurtServer(level, CursedPowers.damage(level, CursedPowers.CURSED_TECHNIQUE, player), 14.0F);
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2, false, false, true));
+            flat = flat.normalize();
+            Vec3 side = new Vec3(-flat.z, 0, flat.x);
+            ServerLevel level = (ServerLevel) player.level();
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1.5F, 0.7F);
+            SHUTTERS.add(new Shutter(level, player, c, side, flat));
             return true;
         }
     });
+
+    // ---- shutters --------------------------------------------------------------------------------------------
+
+    private static final double SHUTTER_RANGE = 16.0;
+    private static final List<Shutter> SHUTTERS = new ArrayList<>();
+
+    /** Two steel walls that close in over four ticks, then slam shut and hurt whatever stands between them. */
+    private static final class Shutter {
+        static final int CLOSE_TICKS = 4;
+        final ServerLevel level;
+        final ServerPlayer owner;
+        final Vec3 center;
+        final Vec3 side;
+        final Vec3 forward;
+        int age;
+
+        Shutter(ServerLevel level, ServerPlayer owner, Vec3 center, Vec3 side, Vec3 forward) {
+            this.level = level;
+            this.owner = owner;
+            this.center = center;
+            this.side = side;
+            this.forward = forward;
+        }
+
+        void drawWalls(double offset) {
+            for (double s : new double[] {-1.0, 1.0}) {
+                for (double y = -1.4; y <= 1.4; y += 0.35) {
+                    for (double a = -1.2; a <= 1.2; a += 0.4) {
+                        Vec3 p = this.center.add(this.side.scale(s * offset)).add(0, y, 0).add(this.forward.scale(a));
+                        FX.point(this.level, FX.dust(y > 0.9 || y < -1.1 ? 0x8A9098 : 0xB8BEC6, 1.2F), p);
+                    }
+                }
+            }
+        }
+
+        /** @return false when done */
+        boolean tick() {
+            this.age++;
+            if (this.age < CLOSE_TICKS) {
+                drawWalls(3.4 - 0.6 * this.age);
+                return true;
+            }
+            drawWalls(1.1);
+            Vec3 c = this.center;
+            for (LivingEntity e : this.level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(2.2, 1.8, 2.2),
+                    e -> e.isAlive() && e != this.owner && !e.isSpectator())) {
+                e.hurtServer(this.level, CursedPowers.damage(this.level, CursedPowers.CURSED_TECHNIQUE, this.owner), 14.0F);
+                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2, false, false, true));
+                FX.burst(this.level, FX.dust(GOLD, 1.0F), e.position().add(0, e.getBbHeight() * 0.5, 0), 14, 0.4, 0.2);
+            }
+            FX.burst(this.level, ParticleTypes.CLOUD, c, 25, 0.9, 0.1);
+            FX.burst(this.level, ParticleTypes.CRIT, c, 20, 0.7, 0.4);
+            FX.explode(this.level, FX.dust(GOLD, 1.2F), c, 40, 0.7);
+            FX.shakeAround(this.level, c, 16, 0.5F, 6);
+            this.level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 2.0F, 0.8F);
+            this.level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 1.4F);
+            return false;
+        }
+    }
 
     // ---- projectiles -------------------------------------------------------------------------------------
 
@@ -176,6 +235,13 @@ public final class HakariTechniques {
             b.shotsLeft--;
             b.wait = 2;
             if (b.shotsLeft <= 0) {
+                it.remove();
+            }
+        }
+
+        for (Iterator<Shutter> it = SHUTTERS.iterator(); it.hasNext(); ) {
+            Shutter sh = it.next();
+            if (!sh.owner.isAlive() || sh.owner.level() != sh.level || !sh.tick()) {
                 it.remove();
             }
         }

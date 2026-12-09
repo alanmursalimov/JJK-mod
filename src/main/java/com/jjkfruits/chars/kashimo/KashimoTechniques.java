@@ -4,6 +4,7 @@ import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
+import com.jjkfruits.gojo.Aim;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
@@ -32,7 +33,10 @@ public final class KashimoTechniques {
     private static final int CHAIN_HOPS = 4;
     private static final double RANGE = 30.0;
 
-    /** Lightning Strike: a bolt on the entity you look at. Kashimo is never hurt by his own lightning. */
+    /**
+     * Lightning Strike: a bolt on the entity you look at; with no target it strikes the looked-at block (or the ground
+     * under the point at 30 blocks) and hits everything within 3 blocks. Kashimo is never hurt by his own lightning.
+     */
     public static final Technique STRIKE = Techniques.register(new Technique("lightning_strike", Sorcerer.KASHIMO) {
         @Override
         public float cost(ServerPlayer p, CursedData d) {
@@ -46,17 +50,22 @@ public final class KashimoTechniques {
 
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
+            ServerLevel level = (ServerLevel) player.level();
             LivingEntity target = KashimoLightning.aimEntity(player, RANGE);
-            if (target == null) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.kashimo.no_target").withStyle(ChatFormatting.GRAY));
-                return false;
+            if (target != null) {
+                KashimoLightning.strike(level, player, target, STRIKE_DAMAGE);
+            } else {
+                // No target: the bolt hits the looked-at block (or the ground under the point at maximum range).
+                KashimoLightning.strikeAt(level, player, KashimoLightning.aimPoint(player, RANGE), STRIKE_DAMAGE);
             }
-            KashimoLightning.strike((ServerLevel) player.level(), player, target, STRIKE_DAMAGE);
             return true;
         }
     });
 
-    /** Chain Lightning: an electric arc from the hand to the target that jumps to up to four more enemies. */
+    /**
+     * Chain Lightning: an electric arc from the hand to the target that jumps to up to four more enemies. With no
+     * target the arc runs into the looked-at block or the air at maximum range (and catches anything near that point).
+     */
     public static final Technique CHAIN = Techniques.register(new Technique("chain_lightning", Sorcerer.KASHIMO) {
         @Override
         public float cost(ServerPlayer p, CursedData d) {
@@ -70,13 +79,20 @@ public final class KashimoTechniques {
 
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
+            ServerLevel level = (ServerLevel) player.level();
+            Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0, -0.35, 0);
             LivingEntity target = KashimoLightning.aimEntity(player, RANGE);
             if (target == null) {
-                player.sendOverlayMessage(Component.translatable("message.jjkfruits.kashimo.no_target").withStyle(ChatFormatting.GRAY));
-                return false;
+                // No target: the arc runs to the looked-at block / the point at maximum range. Anything within
+                // 5 blocks of that point is caught by it and the chain continues from there.
+                Vec3 at = Aim.of(player, RANGE).pos;
+                target = KashimoLightning.nextHop(level, player, at, 5.0, java.util.Set.of());
+                if (target == null) {
+                    KashimoLightning.arcToPoint(level, hand, at, KashimoLightning.hitsBlock(player, RANGE));
+                    return true;
+                }
             }
-            Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0, -0.35, 0);
-            KashimoLightning.chain((ServerLevel) player.level(), player, target, hand, CHAIN_DAMAGE, CHAIN_HOPS);
+            KashimoLightning.chain(level, player, target, hand, CHAIN_DAMAGE, CHAIN_HOPS);
             return true;
         }
     });

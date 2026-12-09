@@ -12,6 +12,7 @@ import com.jjkfruits.core.Techniques;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -192,6 +193,12 @@ public final class ChosoTechniques {
         }
         FX.line(level, FX.dust(color, convergence ? 1.2F : 0.8F), eye.add(player.getLookAngle().scale(0.6)), stop, 0.25);
         FX.burst(level, FX.dust(color, 0.9F), eye, 6, 0.2, 0.05);
+        // The end of the beam: blood splashes on the block it hit, or fades into a mist at maximum range.
+        FX.explode(level, FX.dust(color, 1.3F), stop, convergence ? 30 : 18, 0.45);
+        FX.burst(level, ParticleTypes.CRIMSON_SPORE, stop, 10, 0.4, 0.05);
+        if (block.getType() != HitResult.Type.MISS) {
+            level.playSound(null, stop.x, stop.y, stop.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, convergence ? 0.7F : 0.4F, 1.6F);
+        }
         level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
             convergence ? 1.4F : 0.9F, convergence ? 0.6F : 1.6F);
     }
