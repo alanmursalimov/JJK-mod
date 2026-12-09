@@ -59,7 +59,9 @@ public final class MegumiTechniques {
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
             if (tamed(data)) {
-                if (ShikigamiTechnique.isOn(data, SummonKind.MAHORAGA)) {
+                // Check the world, not only the toggle: right after the ritual is won the tamed Mahoraga is already
+                // out although the toggle was never switched on.
+                if (Summons.isActive(player, SummonKind.MAHORAGA)) {
                     Summons.dismiss(player, SummonKind.MAHORAGA);
                     ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, false);
                     MegumiEvents.handSigns(player);

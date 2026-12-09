@@ -163,6 +163,10 @@ public final class SummonManager {
         CursedData data = CursedData.get(p);
         data.cooldowns.remove("mahoraga_ritual");
         data.setVar(Mahoraga.TAMED_VAR, 1.0);
+        if (isActive(p, SummonKind.MAHORAGA)) {
+            // the defeated Mahoraga stays at its master's side: show its toggle as on so the next use sends it back
+            com.jjkfruits.chars.megumi.ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, true);
+        }
         data.markDirty();
     }
 
