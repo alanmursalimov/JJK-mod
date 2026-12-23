@@ -97,7 +97,7 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
-// macOS file syncing leaves numbered copies ("JJKFruits 2.class") in build/: a second @Mod class would break loading.
+// iCloud (the project is on the Desktop) leaves numbered copies ("JJKFruits 2.class") in build/: a second @Mod class would break loading.
 tasks.withType(Jar).configureEach {
-    exclude '**/* [0-9]*'
+    exclude { it.name ==~ /.* \d+(\..*)?/ }
 }

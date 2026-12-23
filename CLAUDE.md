@@ -8,6 +8,8 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 - Build: `JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 ./gradlew build --no-daemon -q` -> `build/libs/jjkfruits-<mod_version>.jar`.
 - Deliver: bump the patch number of `mod_version` in gradle.properties (1.0.1 -> 1.0.2 ...), build, upload the jar to the
   user's Google Drive as a new file and trash the previous upload(s). No need to ask before uploading or deleting jars there.
+- The project folder is synced by iCloud, which leaves numbered copies ("X 2.class") in build/. build.gradle keeps them out of
+  the jar; check `unzip -l` for " 2." after changing the build.
 - Keep this repo private-friendly: the mod is a surprise for a friend.
 
 ## Layout (`src/main/java/com/jjkfruits/`)
