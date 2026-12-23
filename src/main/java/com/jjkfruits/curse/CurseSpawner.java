@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.CursedData;
+import com.jjkfruits.world.Site;
 import com.jjkfruits.world.SiteKeeper;
 
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -35,6 +37,7 @@ public final class CurseSpawner {
     private static final int FIRST_MAX_DIST = 30;
     private static final int TRIES = 12;
     private static final int GRADE_THREE_ONE_IN = 5;
+    private static final int GRADE_TWO_ONE_IN = 14;
 
     private CurseSpawner() {
     }
@@ -53,7 +56,7 @@ public final class CurseSpawner {
         List<CurseBase> here = new ArrayList<>();
         int total = 0;
         for (ServerLevel l : server.getAllLevels()) {
-            List<? extends CurseBase> found = l.getEntities(EntityTypeTest.forClass(CurseBase.class), CurseBase::isAlive);
+            List<? extends CurseBase> found = l.getEntities(EntityTypeTest.forClass(CurseBase.class), c -> c.isAlive() && !c.isBound());
             total += found.size();
             here.addAll(found);
         }
@@ -78,16 +81,37 @@ public final class CurseSpawner {
         }
     }
 
-    private static EntityType<? extends CurseBase> pick(RandomSource random) {
-        if (random.nextInt(GRADE_THREE_ONE_IN) == 0) {
-            return CurseContent.LAMPWICK.get();
+    /** Mostly grade 4; grade 2 only comes for someone who owns a power. Grade 1 is left to the missions. */
+    private static EntityType<? extends CurseBase> pick(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (random.nextInt(GRADE_TWO_ONE_IN) == 0 && !CursedData.get(player).owned().isEmpty()) {
+            boolean city = Site.at(level, player.blockPosition()) == Site.SHIBUYA; // twice the crowds there
+            return random.nextInt(3) < (city ? 2 : 1) ? CurseContent.CROWDCRUSH.get() : CurseContent.DOORMAN.get();
         }
-        return random.nextBoolean() ? CurseContent.MUMBLER.get() : CurseContent.STAIRLING.get();
+        if (random.nextInt(GRADE_THREE_ONE_IN) == 0) {
+            return random.nextBoolean() && wet(level, player) ? CurseContent.DROWNLING.get() : CurseContent.random(CurseGrade.THREE, random);
+        }
+        return CurseContent.random(CurseGrade.FOUR, random);
+    }
+
+    /** Raining on them, or water close by. */
+    private static boolean wet(ServerLevel level, ServerPlayer player) {
+        if (player.isInWater() || level.isRainingAt(player.blockPosition().above())) {
+            return true;
+        }
+        for (int i = 0; i < 16; i++) {
+            float angle = i * Mth.TWO_PI / 8;
+            int dist = i < 8 ? 8 : 18;
+            BlockPos at = player.blockPosition().offset(Mth.floor(Mth.cos(angle) * dist), 0, Mth.floor(Mth.sin(angle) * dist));
+            if (level.hasChunkAt(at) && level.getFluidState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, at).below()).is(FluidTags.WATER)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static @Nullable CurseBase spawnNear(ServerLevel level, ServerPlayer player, int maxDist) {
         RandomSource random = level.getRandom();
-        EntityType<? extends CurseBase> type = pick(random);
+        EntityType<? extends CurseBase> type = pick(level, player, random);
         for (int i = 0; i < TRIES; i++) {
             float angle = random.nextFloat() * Mth.TWO_PI;
             double dist = Mth.lerp(random.nextDouble(), MIN_DIST + 1, maxDist - 1);

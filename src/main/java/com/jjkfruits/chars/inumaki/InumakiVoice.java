@@ -57,7 +57,8 @@ final class InumakiVoice {
 
     /** Players and bosses: higher strain cost, and half the effect strength. */
     static boolean isPlayerOrBoss(LivingEntity e) {
-        return e instanceof Player || e instanceof EnderDragon || e instanceof WitherBoss || e instanceof Warden || e instanceof SukunaShadow;
+        return e instanceof Player || e instanceof EnderDragon || e instanceof WitherBoss || e instanceof Warden || e instanceof SukunaShadow
+            || e instanceof com.jjkfruits.curse.CurseBase curse && curse.grade() == com.jjkfruits.curse.CurseGrade.SPECIAL;
     }
 
     /** Every entity of the type in the voice's reach (cone ahead, or all around), except the speaker. */

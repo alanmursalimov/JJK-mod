@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/awakening",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.academy.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.academy.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

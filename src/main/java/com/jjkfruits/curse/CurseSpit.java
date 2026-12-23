@@ -38,6 +38,10 @@ public class CurseSpit extends Projectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
+        // Server: whatever the spitter may hit, so that a bound one can spit at other curses. The client only draws it.
+        if (this.getOwner() instanceof CurseBase c && !this.level().isClientSide()) {
+            return super.canHitEntity(entity) && entity instanceof LivingEntity target && c.isPrey(target);
+        }
         return super.canHitEntity(entity) && !(entity instanceof CurseBase);
     }
 

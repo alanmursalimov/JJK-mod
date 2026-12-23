@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/kings_relics",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.finale_crown.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.finale_crown.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

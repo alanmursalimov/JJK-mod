@@ -1,12 +1,18 @@
 package com.jjkfruits.curse;
 
+import org.jspecify.annotations.Nullable;
+
 import com.jjkfruits.core.CursedData;
+import com.jjkfruits.quest.QuestData;
+import com.jjkfruits.quest.Quests;
 import com.jjkfruits.start.StoryContent;
+import com.jjkfruits.summons.entity.SummonBase;
 
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,6 +38,11 @@ public abstract class CurseBase extends Monster {
     private static final double SIGHT = 16.0;
     private static final EntityDataAccessor<Byte> DATA_ACTION = SynchedEntityData.defineId(CurseBase.class, EntityDataSerializers.BYTE);
 
+    /** Obeys a player (Ink Archivist). */
+    private static final EntityDataAccessor<Boolean> DATA_BOUND = SynchedEntityData.defineId(CurseBase.class, EntityDataSerializers.BOOLEAN);
+
+    private @Nullable Bond bond;
+    private boolean staged;
     private int actionStart;
     private int dodgeCooldown;
 
@@ -45,6 +56,7 @@ public abstract class CurseBase extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(DATA_ACTION, IDLE);
+        entityData.define(DATA_BOUND, false);
     }
 
     @Override
@@ -68,10 +80,77 @@ public abstract class CurseBase extends Monster {
         return this.tickCount - this.actionStart + partialTick;
     }
 
+    // --- Whose side it is on -----------------------------------------------------------------------------------------
+
+    /** Makes it fight for this player until it is dismissed. Never saved. Call before adding it to the level. */
+    public final void bindTo(ServerPlayer master) {
+        this.bond = new Bond(this, master);
+        this.entityData.set(DATA_BOUND, true);
+        this.xpReward = 0;
+    }
+
+    /** True on both sides while it obeys a player. */
+    public final boolean isBound() {
+        return this.entityData.get(DATA_BOUND);
+    }
+
+    public final @Nullable ServerPlayer master() {
+        return this.bond == null ? null : this.bond.master();
+    }
+
+    /** Belongs to a story mission: never saved, never despawns by itself, drops nothing. */
+    public final void setStaged() {
+        this.staged = true;
+        this.xpReward = 0;
+    }
+
+    public final boolean isStaged() {
+        return this.staged;
+    }
+
+    /** Whom its blows may hit. Every area attack must ask this instead of looking for players. */
+    public final boolean isPrey(LivingEntity e) {
+        if (e == this || !e.isAlive() || e.isSpectator() || e instanceof Player p && p.isCreative()) {
+            return false;
+        }
+        if (e == this.getTarget()) {
+            return true;
+        }
+        return this.bond != null ? this.bond.isPrey(e) : e instanceof Player || e instanceof CurseBase c && c.isBound() || e instanceof SummonBase;
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        boolean allowed = this.bond != null ? this.bond.mayAttack(target) : !(target instanceof CurseBase c) || c.isBound();
+        return allowed && super.canAttack(target);
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return this.bond == null && !this.staged && super.shouldBeSaved();
+    }
+
+    @Override
+    public boolean isPreventingPlayerRest(ServerLevel level, Player player) {
+        return !this.isBound() && super.isPreventingPlayerRest(level, player);
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (this.bond == null && !this.staged) {
+            super.checkDespawn();
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return this.bond == null && !this.staged && super.shouldDropLoot(level);
+    }
+
     /** Hunts sorcerers through walls; ordinary people only when it sees them close by. */
     protected void addTargetGoals() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, CurseBase.class));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, (target, level) -> this.hunts(target)) {
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, (target, level) -> this.bond == null && this.hunts(target)) {
             {
                 this.targetConditions.ignoreLineOfSight();
             }
@@ -79,7 +158,7 @@ public abstract class CurseBase extends Monster {
     }
 
     private boolean hunts(LivingEntity target) {
-        return target instanceof Player p
+        return target instanceof Player p && !QuestData.get(p).done.contains(Quests.CROWN) // curses do not hunt their king
             && (CursedData.get(p).isSorcerer() || this.distanceToSqr(p) < SIGHT * SIGHT && this.getSensing().hasLineOfSight(p));
     }
 
@@ -87,6 +166,9 @@ public abstract class CurseBase extends Monster {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
+            if (this.bond != null && !this.bond.tick()) {
+                return;
+            }
             if (this.dodgeCooldown > 0) {
                 this.dodgeCooldown--;
             }
@@ -146,7 +228,7 @@ public abstract class CurseBase extends Monster {
 
     /** One hit with the attack damage attribute plus a bonus; pushes the target away. */
     public final boolean strike(LivingEntity target, float bonus, double push) {
-        if (!(this.level() instanceof ServerLevel level) || !target.isAlive()) {
+        if (!(this.level() instanceof ServerLevel level) || !target.isAlive() || !this.canAttack(target)) {
             return false;
         }
         boolean hit = target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) + bonus);

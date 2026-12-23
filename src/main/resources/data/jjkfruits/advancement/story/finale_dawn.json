@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/kings_relics",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.finale_dawn.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.finale_dawn.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

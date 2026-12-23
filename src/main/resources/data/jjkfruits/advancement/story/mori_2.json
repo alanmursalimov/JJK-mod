@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/mori_1",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:glow_ink_sac"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.mori_2.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.mori_2.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

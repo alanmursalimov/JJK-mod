@@ -11,7 +11,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,10 +22,8 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -113,25 +110,6 @@ public class Lampwick extends CurseBase {
         this.playSound(SoundEvents.CHAIN_STEP, 0.4F, 0.6F);
     }
 
-    /** A free spot a few steps behind the target's back, or null. */
-    private @Nullable Vec3 spotBehind(LivingEntity target) {
-        Vec3 back = Vec3.directionFromRotation(0, target.getYHeadRot()).reverse();
-        for (double dist : new double[] {3.5, 2.8, 4.5}) {
-            for (float turn : new float[] {0.0F, 0.45F, -0.45F, 0.9F, -0.9F}) {
-                Vec3 at = target.position().add(back.yRot(turn).scale(dist));
-                for (int dy : new int[] {0, 1, -1, -2}) {
-                    Vec3 spot = new Vec3(at.x, Mth.floor(target.getY() + 0.01) + dy, at.z);
-                    AABB box = this.getDimensions(this.getPose()).makeBoundingBox(spot);
-                    if (this.level().noCollision(this, box) && !this.level().containsAnyLiquid(box)
-                        && !this.level().noCollision(this, box.move(0, -0.6, 0).setMaxY(spot.y))) {
-                        return spot;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
     /** Long-armed rake with the three keys it grew for fingers. */
     private static final class SwipeGoal extends CurseMoveGoal<Lampwick> {
         SwipeGoal(Lampwick curse) {
@@ -153,7 +131,7 @@ public class Lampwick extends CurseBase {
             this.curse.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
             Vec3 forward = Vec3.directionFromRotation(0, this.curse.getYRot());
             for (LivingEntity e : this.curse.level().getEntitiesOfClass(LivingEntity.class, this.curse.getBoundingBox().inflate(REACH, 0.5, REACH),
-                    e -> e == target || e instanceof Player p && !p.isCreative() && !p.isSpectator())) {
+                    this.curse::isPrey)) {
                 Vec3 to = e.position().subtract(this.curse.position()).horizontal();
                 if (to.length() < REACH && to.normalize().dot(forward) > 0.35 && this.curse.hasLineOfSight(e)) {
                     this.curse.strike(e, 0.0F, 0.6);
@@ -204,7 +182,7 @@ public class Lampwick extends CurseBase {
         /** End of the dark: change places. */
         @Override
         protected void strike(LivingEntity target) {
-            Vec3 spot = this.curse.spotBehind(target);
+            Vec3 spot = Moves.spotBehind(this.curse, target);
             if (spot == null || !(this.curse.level() instanceof ServerLevel level)) {
                 this.broken = true;
                 return;
@@ -243,8 +221,8 @@ public class Lampwick extends CurseBase {
             this.curse.playSound(SoundEvents.FIRECHARGE_USE, 1.2F, 0.5F);
             this.curse.playSound(SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.7F);
             FX.explode(level, ParticleTypes.END_ROD, lamp, 40, 0.35);
-            for (Player p : level.getEntitiesOfClass(Player.class, this.curse.getBoundingBox().inflate(GLARE),
-                    p -> !p.isCreative() && !p.isSpectator() && this.curse.distanceTo(p) <= GLARE && this.curse.hasLineOfSight(p))) {
+            for (LivingEntity p : level.getEntitiesOfClass(LivingEntity.class, this.curse.getBoundingBox().inflate(GLARE),
+                    p -> this.curse.isPrey(p) && this.curse.distanceTo(p) <= GLARE && this.curse.hasLineOfSight(p))) {
                 this.curse.strike(p, -1.0F, 0.8);
                 if (this.curse.isWatchedBy(p, 0.3)) {
                     p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0), this.curse);

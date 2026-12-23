@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/seamstress",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.kings_relics.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.kings_relics.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

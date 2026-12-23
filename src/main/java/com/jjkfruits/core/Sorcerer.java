@@ -21,6 +21,8 @@ public enum Sorcerer {
     INUMAKI(0xB0A0FF, ChatFormatting.LIGHT_PURPLE),
     TOJI(0x8C8C8C, ChatFormatting.GRAY),
     MAHITO(0x6E8FA8, ChatFormatting.DARK_AQUA),
+    /** The Ink Archivist, an original character. */
+    MORI(0x4A5BD0, ChatFormatting.BLUE),
     SHARED(0xF2F2F2, ChatFormatting.WHITE);
 
     public final int color;

@@ -151,6 +151,7 @@ public class RelicItem extends Item {
         data.cooldowns.remove(RETRY);
         data.markDirty();
         QuestEngine.progressSolo(p, "relic", 1);
+        QuestEngine.progressSolo(p, "relic_fate", 1);
         p.sendSystemMessage(Component.translatable("message.jjkfruits.relic_eaten", finger, FingerStrength.FINGERS).withStyle(ChatFormatting.DARK_RED));
         if (finger == DISMANTLE_AT || finger == CLEAVE_AT) {
             p.sendSystemMessage(Component.translatable("message.jjkfruits.relic_lends", Techniques.get(finger == DISMANTLE_AT ? "dismantle" : "cleave").name()).withStyle(ChatFormatting.RED));

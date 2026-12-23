@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/awakening",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ink_sac"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.mori_1.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.mori_1.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

@@ -73,7 +73,8 @@ public final class CursedEvents {
             return;
         }
         if (player.isAlive() && !data.onCooldown(CursedPowers.EXHAUSTED, player.level().getGameTime())) {
-            data.addEnergy(REGEN_PER_TICK);
+            // Whoever chose the dawn is carried by it.
+            data.addEnergy(com.jjkfruits.quest.QuestData.get(player).done.contains("finale_dawn") ? REGEN_PER_TICK * 1.4F : REGEN_PER_TICK);
         }
         // Sync at most every 4 ticks (energy changes every tick).
         if (player.tickCount % 4 == 0 && data.consumeDirty()) {

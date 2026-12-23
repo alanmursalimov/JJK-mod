@@ -21,15 +21,18 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
   `client/fx/` (domain shaders).
 - `world/`: the story dimension `kagaribi`. Site = one place (academy, Shibuya) drawn by a Blueprint into a Canvas (no block
   entities); SiteGenerator writes it into chunks; SiteKeeper protects, notices every change (LevelChunkMixin) and rebuilds
-  from the blueprint; SiteTravel = guide book journeys. Changing a blueprint only affects chunks not generated yet.
+  from the blueprint; SiteTravel = guide book journeys. Changing a blueprint reaches chunks not generated yet; `/jjk rebuild now` updates the rest.
+- `story/`: Dialogue (server-side conversations), Talks (all lines and choices), Missions (exam, Shibuya stages, boss fights,
+  endings), StoryPerson (people at the academy), Speech (subtitles). `boss/`: TalkingBoss, Suzugama, Nui. Texts: lang/chapters.json.
+  A curse can obey a player (CurseBase.bindTo, Bond); area attacks of curses ask `isPrey`, never look for players.
 - `gojo/`: GojoTechniques (Blue toggle, Red/Max Red, Purple/200% Purple, Infinity, Blink, Float, Unlimited Void),
   GojoEvents (Infinity drain, Float timer, Six Eyes), `tech/` tasks.
 - `sukuna/`: techniques, four arms, one mindscape trial per finger (FingerStrength = the 20 difficulties) + the same boss as a rampage outside, Malevolent Shrine (open domain, radius 200).
 - `chars/<name>/`: the newer characters (Todo, Nanami, Megumi, Yuta, Hakari, Higuruma, Jogo, Kashimo, Choso, Inumaki,
-  Toji, Mahito), each self-contained.
+  Toji, Mahito, Mori the Ink Archivist), each self-contained.
 - `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
 - Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains), HandSign (1.5 s sign before every domain technique).
-- `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity).
+- `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity, K guide book, J weapon worm, N marked swap).
 - Mixins: `jjkfruits.mixins.json` and `jjkfruits_sukuna.mixins.json`.
 - Vanilla sources for reference can be generated from the NeoForge build cache; check signatures there before guessing.

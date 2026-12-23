@@ -1,6 +1,7 @@
 package com.jjkfruits.registry;
 
 import com.jjkfruits.JJKFruits;
+import com.jjkfruits.chars.mori.Scrolls;
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.quest.QuestData;
 import com.jjkfruits.sukuna.trial.TrialData;
@@ -31,6 +32,16 @@ public final class ModAttachments {
             .serialize(QuestData.CODEC.fieldOf("data"))
             .copyOnDeath()
             .sync((holder, to) -> holder == to, QuestData.STREAM_CODEC)
+            .build()
+    );
+
+    /** The Ink Archivist's sealed curses: only the player themself needs them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Scrolls>> SCROLLS = ATTACHMENT_TYPES.register(
+        "scrolls",
+        () -> AttachmentType.builder(() -> new Scrolls())
+            .serialize(Scrolls.CODEC.fieldOf("data"))
+            .copyOnDeath()
+            .sync((holder, to) -> holder == to, Scrolls.STREAM_CODEC)
             .build()
     );
 

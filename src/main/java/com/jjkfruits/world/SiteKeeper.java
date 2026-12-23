@@ -197,7 +197,7 @@ public final class SiteKeeper {
 
     /** No domain is open there and nobody is fighting. */
     private static boolean quiet(ServerLevel level, Site site) {
-        if (DomainManager.active().stream().anyMatch(d -> d.level == level && site.contains(d.centerVec.x, d.centerVec.z))) {
+        if (com.jjkfruits.story.Missions.isRunning(site) || DomainManager.active().stream().anyMatch(d -> d.level == level && site.contains(d.centerVec.x, d.centerVec.z))) {
             return false;
         }
         return level.players().stream().noneMatch(p -> site.contains(p.getX(), p.getZ()) && CursedEvents.fought(p, QUIET_TICKS));

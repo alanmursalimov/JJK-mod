@@ -257,6 +257,10 @@ public final class IdleDeathGamble extends Domain {
                 addModifier(e.getAttribute(Attributes.MOVEMENT_SPEED), FREEZE_SPEED);
                 addModifier(e.getAttribute(Attributes.JUMP_STRENGTH), FREEZE_JUMP);
             }
+            if (e instanceof com.jjkfruits.boss.TalkingBoss boss && boss.brokeFree()) {
+                boss.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FREEZE_SPEED);
+                continue; // a special grade does not wait for the reels
+            }
             double dx = e.getX() - lock.x;
             double dz = e.getZ() - lock.z;
             if (dx * dx + dz * dz > 0.01) {

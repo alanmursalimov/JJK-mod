@@ -59,7 +59,8 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    private static final List<String> CURSES = List.of("mumbler", "stairling", "lampwick");
+    private static final List<String> CURSES = List.of("mumbler", "stairling", "toothsack", "moldling", "lampwick", "drownling", "clockwretch",
+        "doorman", "crowdcrush", "graveveil", "suzugama", "nui");
     private static final long FLIP_MILLIS = 260;
     private static final long TOAST_MILLIS = 4500;
     /** Only messages this soon after a button press are shown on the book. */

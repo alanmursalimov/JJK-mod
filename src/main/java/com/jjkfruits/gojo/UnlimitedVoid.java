@@ -155,6 +155,10 @@ public final class UnlimitedVoid extends Domain {
             if (!this.lockedAt.containsKey(e.getUUID())) {
                 freeze(e);
             }
+            if (e instanceof com.jjkfruits.boss.TalkingBoss boss && boss.brokeFree()) {
+                boss.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FREEZE_SPEED);
+                return; // a special grade fights its way out of the stillness
+            }
             // hold them still
             Vec3 lock = this.lockedAt.get(e.getUUID());
             if (lock != null && e.position().distanceToSqr(lock) > 0.04) {

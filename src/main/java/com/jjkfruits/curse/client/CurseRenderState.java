@@ -7,6 +7,8 @@ public class CurseRenderState extends LivingEntityRenderState {
     public int action;
     /** Ticks since the action began. */
     public float actionTicks;
+    /** Health left, 0 to 1: some change as they are hurt. */
+    public float health = 1.0F;
     /** Stairling: 0 on the ground, 1 flat against a wall. */
     public float climb;
     /** A different number for each body, so that a group does not move in step. */

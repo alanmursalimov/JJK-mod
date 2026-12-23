@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/nightfall",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.seamstress.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.seamstress.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

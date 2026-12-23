@@ -4,6 +4,8 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.jjkfruits.curse.Bond;
+import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.summons.SummonKind;
 import com.jjkfruits.util.FX;
 
@@ -118,6 +120,9 @@ public abstract class SummonBase extends PathfinderMob {
         if (!hostileToOwner() && (isOwnedBy(target) || isFriendlySummon(target))) {
             return false;
         }
+        if (!hostileToOwner() && target instanceof CurseBase c && c.isBound() && getOwner() instanceof ServerPlayer o && !Bond.mayHarm(o, c)) {
+            return false;
+        }
         return super.canAttack(target);
     }
 
@@ -211,7 +216,7 @@ public abstract class SummonBase extends PathfinderMob {
     protected @Nullable LivingEntity nearestThreat(ServerLevel level, ServerPlayer owner, double radius) {
         LivingEntity best = null;
         double bestD = Double.MAX_VALUE;
-        for (Mob m : level.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(radius), e -> e instanceof Enemy && !(e instanceof SummonBase))) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(radius), e -> e instanceof Enemy && !(e instanceof SummonBase) && !(e instanceof CurseBase c && c.isBound()))) {
             if (!isValidFoe(m)) {
                 continue;
             }

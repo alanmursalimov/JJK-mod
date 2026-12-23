@@ -18,6 +18,11 @@ final class Anim {
         return ramp(t, a, b) * (1.0F - ramp(t, c, d));
     }
 
+    /** A swing that dies away after time a: follow-through. */
+    static float wobble(float t, float a, float speed, float damping) {
+        return t <= a ? 0.0F : Mth.sin((t - a) * speed) * (float) Math.exp(-(t - a) * damping);
+    }
+
     /** Lean to one side and back during a dodge. */
     static float dodge(CurseRenderState s) {
         float t = s.in(com.jjkfruits.curse.CurseBase.DODGE);

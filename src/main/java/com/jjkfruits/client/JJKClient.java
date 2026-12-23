@@ -98,6 +98,9 @@ public final class JJKClient {
         MahitoClient.init(modBus);
         SummonsClient.init(modBus);
         com.jjkfruits.curse.client.CurseClient.init(modBus);
+        com.jjkfruits.boss.client.BossClient.init(modBus);
+        com.jjkfruits.chars.mori.client.MoriClient.init(modBus);
+        com.jjkfruits.story.client.PeopleClient.init(modBus);
         com.jjkfruits.client.story.StoryClient.init(modBus);
         com.jjkfruits.guardian.client.GuardianClient.init(modBus);
     }

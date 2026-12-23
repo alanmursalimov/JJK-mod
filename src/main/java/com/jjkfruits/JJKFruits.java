@@ -61,6 +61,10 @@ public class JJKFruits {
         MahitoContent.init(modBus);
         SummonsContent.init(modBus);
         com.jjkfruits.curse.CurseContent.init(modBus);
+        com.jjkfruits.boss.BossContent.init(modBus);
+        com.jjkfruits.chars.mori.MoriContent.init(modBus);
+        com.jjkfruits.story.PeopleContent.init(modBus);
+        com.jjkfruits.story.Missions.register(NeoForge.EVENT_BUS);
         com.jjkfruits.guardian.GuardianContent.init(modBus);
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);

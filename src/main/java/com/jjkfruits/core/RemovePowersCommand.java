@@ -56,6 +56,9 @@ public final class RemovePowersCommand {
             com.jjkfruits.sukuna.trial.SukunaTrial.cancel(player);
             com.jjkfruits.relic.RelicItem.forget(CursedData.get(player));
         }
+        if (s == Sorcerer.MORI || s == Sorcerer.YUTA && !CursedData.get(player).has(Sorcerer.MORI)) { // Yuta can copy the ink
+            com.jjkfruits.chars.mori.Scrolls.clear(player);
+        }
         CursedPowers.revoke(player, s);
         com.jjkfruits.quest.QuestEngine.forget(player, s);
         FruitRegistry reg = FruitRegistry.get(player.level().getServer());

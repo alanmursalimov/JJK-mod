@@ -149,6 +149,7 @@ public final class MahitoEvents {
             && !(victim instanceof EnderDragon)
             && !(victim instanceof WitherBoss)
             && !(victim instanceof com.jjkfruits.sukuna.boss.SukunaShadow)
+            && !(victim instanceof com.jjkfruits.curse.CurseBase curse && curse.grade() == com.jjkfruits.curse.CurseGrade.SPECIAL)
             && victim.getMaxHealth() <= TRANSFIGURE_MAX_HEALTH;
     }
 

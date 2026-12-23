@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/academy",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.first_power.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.first_power.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

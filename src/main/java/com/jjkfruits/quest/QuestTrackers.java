@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedInfusion;
 import com.jjkfruits.core.SharedTechniques;
@@ -16,6 +18,7 @@ import com.jjkfruits.curse.CurseGrade;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -98,9 +101,23 @@ public final class QuestTrackers {
         }
     }
 
+    /** Killed, or sealed by an Ink Archivist. */
+    public static void exorcised(ServerPlayer p, CurseBase curse) {
+        QuestEngine.progress(p, "kill_curse", 1);
+        if (curse.grade().atLeast(CurseGrade.THREE)) {
+            QuestEngine.progress(p, "kill_curse_g3", 1);
+        }
+    }
+
+    /** A kill by a bound curse is its master's. */
+    private static @Nullable Entity killer(LivingDeathEvent event) {
+        Entity by = event.getSource().getEntity();
+        return by instanceof CurseBase c && c.isBound() ? c.master() : by;
+    }
+
     private static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
-        if (!(dead instanceof Enemy) || !(event.getSource().getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)) {
+        if (!(dead instanceof Enemy) || !(killer(event) instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)) {
             return;
         }
         Memory m = memory(p);
@@ -110,10 +127,7 @@ public final class QuestTrackers {
             QuestEngine.progress(p, "kill_illager", 1);
         }
         if (dead instanceof CurseBase curse) {
-            QuestEngine.progress(p, "kill_curse", 1);
-            if (curse.grade().atLeast(CurseGrade.THREE)) {
-                QuestEngine.progress(p, "kill_curse_g3", 1);
-            }
+            exorcised(p, curse);
         }
         if (now - m.lastHurt >= FLAWLESS_TICKS) {
             QuestEngine.progress(p, "kill_flawless", 1);
@@ -162,6 +176,9 @@ public final class QuestTrackers {
 
     private static void tick(ServerPlayer p) {
         if (p.tickCount % 20 == 0 && p.isAlive() && !p.isSpectator() && p.level() instanceof ServerLevel level && !QuestData.get(p).active.isEmpty()) {
+            if (!CursedData.get(p).owned().isEmpty()) {
+                QuestEngine.progressSolo(p, "power", 1);
+            }
             if (p.isShiftKeyDown() && p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4) {
                 QuestEngine.progressSolo(p, "meditate", 1);
             }

@@ -48,7 +48,8 @@ public final class Techniques {
         "piercing_blood", "blood_edge",
         "playful_cloud", "weapon_worm", "heavenly_dash",
         "dont_move", "blast_away", "stop",
-        "idle_transfiguration");
+        "idle_transfiguration",
+        "ink_seal", "ink_release", "ink_archive");
 
     private Techniques() {
     }

@@ -47,6 +47,7 @@ public class CurseRenderer<T extends CurseBase> extends MobRenderer<T, CurseRend
         state.action = entity.action();
         state.actionTicks = entity.actionTicks(partialTicks);
         state.seed = entity.getId() % 64 * 1.7F;
+        state.health = entity.getHealth() / entity.getMaxHealth();
         state.climb = entity instanceof Stairling s ? s.climbAmount(partialTicks) : 0.0F;
     }
 

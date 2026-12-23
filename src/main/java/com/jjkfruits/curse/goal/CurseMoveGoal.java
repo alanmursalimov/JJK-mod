@@ -4,6 +4,7 @@ import java.util.EnumSet;
 
 import com.jjkfruits.curse.CurseBase;
 
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 
@@ -26,6 +27,11 @@ public abstract class CurseMoveGoal<T extends CurseBase> extends Goal {
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
+    /** Ticks before it may use this again. */
+    protected int cooldown() {
+        return this.cooldown;
+    }
+
     protected abstract boolean inRange(LivingEntity target);
 
     /** The wind-up starts: sound and other warnings. */
@@ -40,7 +46,7 @@ public abstract class CurseMoveGoal<T extends CurseBase> extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = this.curse.getTarget();
-        return target != null && target.isAlive() && this.curse.action() == CurseBase.IDLE && this.curse.onGround()
+        return target != null && target.isAlive() && this.curse.action() == CurseBase.IDLE && (this.curse.onGround() || this.curse.isInWater())
             && this.curse.level().getGameTime() >= this.readyAt && this.inRange(target) && this.curse.getSensing().hasLineOfSight(target);
     }
 
@@ -74,6 +80,9 @@ public abstract class CurseMoveGoal<T extends CurseBase> extends Goal {
         if (target == null) {
             return;
         }
+        if (this.curse.isInWater() && this.curse.getFluidHeight(FluidTags.WATER) > this.curse.getFluidJumpThreshold()) {
+            this.curse.getJumpControl().jump(); // keep afloat: swimming rests while an attack runs
+        }
         this.t++;
         if (this.t < this.windup) {
             // It follows you during the wind-up but turns slowly near the end: that is the moment to step aside.
@@ -89,6 +98,6 @@ public abstract class CurseMoveGoal<T extends CurseBase> extends Goal {
     @Override
     public void stop() {
         this.curse.setAction(CurseBase.IDLE);
-        this.readyAt = this.curse.level().getGameTime() + this.cooldown;
+        this.readyAt = this.curse.level().getGameTime() + this.cooldown();
     }
 }

@@ -16,6 +16,8 @@ public final class ModNetwork {
         r.playToClient(OpenStartPayload.TYPE, OpenStartPayload.CODEC);
         r.playToClient(OpenGuidePayload.TYPE, OpenGuidePayload.CODEC);
         // Client handlers for the start screen and guide book are in client.story.StoryClient; this one's handler is registered in JJKClient (RegisterClientPayloadHandlersEvent).
+        r.playToClient(com.jjkfruits.story.DialoguePayload.TYPE, com.jjkfruits.story.DialoguePayload.CODEC); // handlers: story.client.PeopleClient
+        r.playToClient(com.jjkfruits.story.SpeechPayload.TYPE, com.jjkfruits.story.SpeechPayload.CODEC);
         r.playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
     }
 }
