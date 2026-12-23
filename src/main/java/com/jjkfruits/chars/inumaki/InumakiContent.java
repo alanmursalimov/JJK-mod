@@ -2,8 +2,6 @@ package com.jjkfruits.chars.inumaki;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
-import com.jjkfruits.core.FruitBirth;
-import com.jjkfruits.core.FruitFanfare;
 import com.jjkfruits.core.Sorcerer;
 
 import net.minecraft.core.component.DataComponents;
@@ -34,7 +32,7 @@ public final class InumakiContent {
     public static final ResourceKey<DamageType> COUGH = ResourceKey.create(Registries.DAMAGE_TYPE, JJKFruits.id("inumaki_cough"));
 
     public static final DeferredItem<CursedFruitItem> INUMAKI_FRUIT = ITEMS.registerItem("inumaki_fruit",
-        p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.INUMAKI, (pl, st) -> FruitFanfare.eat(pl, Sorcerer.INUMAKI)));
+        p -> new CursedFruitItem(p, Sorcerer.INUMAKI));
 
     /** Throat Medicine: a water bottle and a small flower. Drinking it clears all throat strain (see InumakiEvents). */
     public static final DeferredItem<Item> THROAT_MEDICINE = ITEMS.registerSimpleItem("throat_medicine", p -> p
@@ -58,7 +56,6 @@ public final class InumakiContent {
                 e.accept(THROAT_MEDICINE.get());
             }
         });
-        FruitBirth.register(Sorcerer.INUMAKI, Items.HONEY_BOTTLE);
         InumakiTechniques.init();
         InumakiTasks.register(NeoForge.EVENT_BUS);
         InumakiEvents.register(NeoForge.EVENT_BUS);

@@ -10,7 +10,9 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.JJKFruits;
+import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.FruitRegistry;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.sukuna.SukunaFX;
 import com.jjkfruits.sukuna.SukunaRegistry;
@@ -36,8 +38,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -112,7 +112,7 @@ public final class SukunaTrial {
         bus.addListener(BreakBlockEvent.class, SukunaTrial::onBreak);
         bus.addListener(BlockEvent.EntityPlaceEvent.class, SukunaTrial::onPlace);
         bus.addListener(ServerStoppingEvent.class, e -> {
-            // Saved TrialData brings everyone back (and returns the fruit) on their next login.
+            // Saved TrialData brings everyone back on their next login.
             ACTIVE.clear();
             MOVING.clear();
         });
@@ -133,29 +133,33 @@ public final class SukunaTrial {
 
     // ---- start ----------------------------------------------------------------------------------------------
 
-    /** Called when the fruit has been eaten (server side, player does not have the power yet). */
-    public static void begin(ServerPlayer player, ItemStack eaten) {
+    /** Every finger relic is eaten: the king comes for the body. Also used to try again after a loss. Server side. */
+    public static void begin(ServerPlayer player) {
+        FruitRegistry.get(player.level().getServer()).reserve(Sorcerer.SUKUNA, player.getUUID());
         // Start next tick: not in the middle of the item-use code.
         SukunaTasks.later(1, () -> {
             if (player.isAlive() && !player.isRemoved() && !player.hasDisconnected()) {
                 start(player);
-            } else if (!player.hasDisconnected()) {
-                giveFruit(player);
+            } else {
+                release(player.level().getServer(), player.getUUID());
             }
         });
+    }
+
+    /** The trial ended without a winner: the power is open again (the player keeps the relics they ate). */
+    private static void release(MinecraftServer server, UUID player) {
+        FruitRegistry.get(server).release(Sorcerer.SUKUNA, player);
     }
 
     private static void start(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         if (ACTIVE.containsKey(player.getUUID()) || player.level().dimension() == MINDSCAPE) {
-            giveFruit(player);
             return;
         }
         ServerLevel mind = server.getLevel(MINDSCAPE);
         if (mind == null) {
-            JJKFruits.LOGGER.warn("Mindscape dimension missing; granting Sukuna's power without the trial");
-            CursedPowers.grant(player, Sorcerer.SUKUNA);
-            player.setHealth(player.getMaxHealth());
+            JJKFruits.LOGGER.error("Mindscape dimension missing: the relic trial can't start");
+            release(server, player.getUUID());
             return;
         }
         player.stopRiding();
@@ -334,7 +338,12 @@ public final class SukunaTrial {
     private static void win(ServerPlayer player, Trial trial) {
         trial.ending = true;
         ServerLevel back = returnPlayer(player, trial);
+        CursedData.get(player).tiers.put(Sorcerer.SUKUNA, 2); // the domain is a later quest
         CursedPowers.grant(player, Sorcerer.SUKUNA);
+        com.jjkfruits.quest.Quest quest = com.jjkfruits.quest.Quests.get("sukuna_1");
+        if (!com.jjkfruits.quest.QuestData.get(player).done.contains(quest.id())) {
+            com.jjkfruits.quest.QuestEngine.finish(player, quest); // also when it was never started: the domain quest needs it
+        }
         player.setHealth(player.getMaxHealth());
         Vec3 c = player.position().add(0, 1.2, 0);
         FX.explode(back, FX.dust(SukunaFX.CURSED_RED, 3.0F), c, 200, 1.0);
@@ -351,24 +360,21 @@ public final class SukunaTrial {
             Component.translatable("message.jjkfruits.sukuna_awakened", player.getDisplayName()).withStyle(ChatFormatting.DARK_RED), false);
     }
 
-    /** The trial is lost: nobody dies, the fruit drops at the return point. */
+    /** The trial is lost: nobody dies, the relics stay eaten and the player can try again. */
     private static void fail(ServerPlayer player, Trial trial) {
         if (trial.ending) {
             return;
         }
         trial.ending = true;
         ServerLevel back = returnPlayer(player, trial);
-        ItemEntity item = new ItemEntity(back, player.getX(), player.getY() + 0.5, player.getZ(),
-            com.jjkfruits.core.CursedFruitItem.returnFruit(back.getServer(), SukunaRegistry.SUKUNA_FRUIT.get()));
-        item.setPickUpDelay(30);
-        back.addFreshEntity(item);
+        release(back.getServer(), player.getUUID());
         FX.burst(back, FX.dust(SukunaFX.DARK_RED, 1.2F), player.position().add(0, 1, 0), 40, 0.6, 0.0);
         SukunaFX.sound(back, player.position(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.0F, 0.6F);
         title(player, Component.translatable("title.jjkfruits.rejected").withStyle(ChatFormatting.DARK_RED),
             Component.translatable("subtitle.jjkfruits.rejected").withStyle(ChatFormatting.GRAY), 10, 50, 20);
     }
 
-    /** Ended without a result (left the dimension, etc.): give the fruit back. */
+    /** Ended without a result (left the dimension, etc.): free the power. */
     private static void abort(ServerPlayer player, Trial trial, boolean teleport) {
         trial.ending = true;
         if (teleport) {
@@ -377,7 +383,7 @@ public final class SukunaTrial {
             finish(player, trial);
             player.setData(SukunaRegistry.TRIAL.get(), TrialData.NONE);
         }
-        giveFruit(player);
+        release(player.level().getServer(), player.getUUID());
     }
 
     /** Remove the trial and its boss, restore the player's health, send them back. Returns the level they are in. */
@@ -420,13 +426,6 @@ public final class SukunaTrial {
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
         return level;
-    }
-
-    private static void giveFruit(ServerPlayer player) {
-        ItemStack fruit = com.jjkfruits.core.CursedFruitItem.returnFruit(player.level().getServer(), SukunaRegistry.SUKUNA_FRUIT.get());
-        if (!player.getInventory().add(fruit)) {
-            player.drop(fruit, false, false);
-        }
     }
 
     private static void title(ServerPlayer p, Component title, Component sub, int in, int stay, int out) {
@@ -480,6 +479,7 @@ public final class SukunaTrial {
         if (event.getEntity() instanceof ServerPlayer player) {
             Trial trial = ACTIVE.remove(player.getUUID());
             if (trial != null) {
+                release(player.level().getServer(), player.getUUID());
                 ServerLevel mind = player.level().getServer().getLevel(MINDSCAPE);
                 if (mind != null && trial.bossId != null && mind.getEntity(trial.bossId) instanceof SukunaShadow boss) {
                     boss.discard();
@@ -488,7 +488,7 @@ public final class SukunaTrial {
         }
     }
 
-    /** A trial interrupted by logout or server stop: return the player and give the fruit back. */
+    /** A trial interrupted by logout or server stop: return the player and free the power. */
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -498,7 +498,7 @@ public final class SukunaTrial {
             player.setData(SukunaRegistry.TRIAL.get(), TrialData.NONE);
             player.setHealth(player.getMaxHealth());
             sendBack(player, data);
-            giveFruit(player);
+            release(player.level().getServer(), player.getUUID());
             player.sendSystemMessage(Component.translatable("message.jjkfruits.trial_interrupted").withStyle(ChatFormatting.GRAY));
         } else if (!data.active() && player.level().dimension() == MINDSCAPE && !ACTIVE.containsKey(player.getUUID())) {
             sendBack(player, TrialData.NONE);

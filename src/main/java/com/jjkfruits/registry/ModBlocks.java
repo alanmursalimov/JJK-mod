@@ -16,7 +16,7 @@ public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(JJKFruits.MOD_ID);
 
     /** Unlimited Void barrier: black with faint stars. */
-    public static final DeferredBlock<DomainBlock> VOID_BARRIER = BLOCKS.registerBlock("void_barrier", DomainBlock::new, () -> domainProps(MapColor.COLOR_BLACK, 3));
+    public static final DeferredBlock<DomainBlock> VOID_BARRIER = BLOCKS.registerBlock("void_barrier", com.jjkfruits.domain.VoidShellBlock::new, () -> domainProps(MapColor.COLOR_BLACK, 3));
     /** Unlimited Void floor: dark, glowing faintly. */
     public static final DeferredBlock<DomainBlock> VOID_FLOOR = BLOCKS.registerBlock("void_floor", DomainBlock::new, () -> domainProps(MapColor.COLOR_BLACK, 7));
     /** Malevolent Shrine barrier: very dark red-black. */

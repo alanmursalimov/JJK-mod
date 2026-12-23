@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/megumi_1",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.megumi_2.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.megumi_2.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

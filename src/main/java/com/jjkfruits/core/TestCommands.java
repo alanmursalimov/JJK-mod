@@ -19,13 +19,11 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * TESTING ONLY (operators): /jjk give|remove|fruit|energy|cooldowns|list. Remove this class and its one register
- * call in JJKFruits before the mod goes on the real server.
+ * TESTING ONLY (operators): /jjk give|remove|energy|cooldowns|list, plus /jjk quest (see quest.QuestCommands).
  */
 public final class TestCommands {
     private TestCommands() {
@@ -45,8 +43,6 @@ public final class TestCommands {
                         .executes(ctx -> remove(ctx, self(ctx)))
                         .then(Commands.argument("targets", EntityArgument.players())
                             .executes(ctx -> remove(ctx, EntityArgument.getPlayers(ctx, "targets"))))))
-                .then(Commands.literal("fruit")
-                    .then(fruitArg(false).executes(TestCommands::fruit)))
                 .then(Commands.literal("energy")
                     .executes(ctx -> energy(ctx, -1))
                     .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
@@ -91,7 +87,7 @@ public final class TestCommands {
     }
 
     private static Component fruitName(Sorcerer s) {
-        return Component.translatable("item.jjkfruits." + s.key() + "_fruit").withColor(s.color);
+        return CursedPowers.powerName(s);
     }
 
     private static int give(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) {
@@ -103,10 +99,11 @@ public final class TestCommands {
         for (ServerPlayer p : players) {
             for (Sorcerer s : list) {
                 if (!CursedData.get(p).has(s)) {
-                    CursedPowers.grant(p, s); // skips Sukuna's trial; takes the power over if someone else owned it
+                    CursedPowers.grant(p, s); // fully mastered, no checks; takes the power over if someone else held it
                     n++;
                 }
             }
+            com.jjkfruits.start.StoryActions.beginStory(p);
             p.sendSystemMessage(Component.translatable("message.jjkfruits.controls").withStyle(ChatFormatting.GRAY));
         }
         int count = n;
@@ -131,31 +128,6 @@ public final class TestCommands {
         int count = n;
         ctx.getSource().sendSuccess(() -> Component.translatable("command.jjkfruits.test.removed", count, players.size()), true);
         return n;
-    }
-
-    private static int fruit(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        List<Sorcerer> list = fruits(ctx);
-        if (list == null) {
-            return 0;
-        }
-        Sorcerer s = list.get(0);
-        FruitRegistry reg = FruitRegistry.get(player.level().getServer());
-        if (reg.claimed(s)) {
-            ctx.getSource().sendFailure(Component.translatable("command.jjkfruits.test.claimed", fruitName(s)));
-            return 0;
-        }
-        CursedFruitItem item = CursedFruitItem.of(s);
-        if (item == null) {
-            return 0;
-        }
-        // A fresh valid copy: any older copy becomes invalid and crumbles.
-        ItemStack stack = CursedFruitItem.returnFruit(player.level().getServer(), item);
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.jjkfruits.test.fruit", fruitName(s)), true);
-        return 1;
     }
 
     private static int energy(CommandContext<CommandSourceStack> ctx, float amount) throws CommandSyntaxException {
@@ -189,7 +161,7 @@ public final class TestCommands {
             UUID owner = reg.owner(s);
             Component who;
             if (owner == null) {
-                who = Component.translatable(reg.serial(s) != 0 ? "command.jjkfruits.test.list_fruit" : "command.jjkfruits.test.list_free")
+                who = Component.translatable("command.jjkfruits.test.list_free")
                     .withStyle(ChatFormatting.DARK_GRAY);
             } else {
                 ServerPlayer p = ctx.getSource().getServer().getPlayerList().getPlayer(owner);

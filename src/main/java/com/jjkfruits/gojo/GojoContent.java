@@ -40,7 +40,7 @@ public final class GojoContent {
     public static final ResourceKey<EquipmentAsset> BLINDFOLD_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, JJKFruits.id("blindfold"));
 
     public static final DeferredItem<CursedFruitItem> GOJO_FRUIT = ITEMS.registerItem("gojo_fruit",
-        p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.GOJO, GojoContent::onEaten));
+        p -> new CursedFruitItem(p, Sorcerer.GOJO));
 
     /** Gojo's blindfold. Worn on the head; for a Gojo player it focuses the Six Eyes. Craft: 3 wool in a row. */
     public static final DeferredItem<Item> BLINDFOLD = ITEMS.registerSimpleItem("blindfold", p -> p
@@ -64,21 +64,5 @@ public final class GojoContent {
             }
         });
         GojoEvents.register(NeoForge.EVENT_BUS);
-    }
-
-    private static void onEaten(ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
-        CursedPowers.grant(player, Sorcerer.GOJO);
-        ServerLevel level = (ServerLevel) player.level();
-        Vec3 c = player.position().add(0, 1, 0);
-        FX.explode(level, FX.dust(FX.GOJO_BLUE, 2.5F), c, 120, 0.9);
-        FX.sphere(level, FX.dust(FX.LIGHT_BLUE, 1.5F), c, 2.5, 120, false);
-        FX.burst(level, ParticleTypes.END_ROD, c, 60, 0.6, 0.15);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 1.2F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8F, 1.5F);
-        FX.flash(player, 0x3FA9FF, 0.7F, 30);
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.jjkfruits.gojo").withColor(0x3FA9FF)));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("subtitle.jjkfruits.gojo").withColor(0x9ED8FF)));
-        player.sendSystemMessage(Component.translatable("message.jjkfruits.controls").withStyle(ChatFormatting.GRAY));
     }
 }

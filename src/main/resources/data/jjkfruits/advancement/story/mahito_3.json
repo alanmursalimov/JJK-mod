@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/mahito_2",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:clay_ball"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.mahito_3.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.mahito_3.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

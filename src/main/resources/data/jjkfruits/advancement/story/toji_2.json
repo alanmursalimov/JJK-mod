@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/toji_1",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_chain"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.toji_2.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.toji_2.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

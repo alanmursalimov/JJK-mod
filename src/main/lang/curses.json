@@ -1,0 +1,12 @@
+{
+  "entity.jjkfruits.mumbler": "Mumbler",
+  "entity.jjkfruits.stairling": "Stairling",
+  "entity.jjkfruits.lampwick": "Lampwick",
+  "entity.jjkfruits.curse_spit": "Clot of Gossip",
+  "message.jjkfruits.mumbler_whisper_0": "...is that %1$s? Don't look. Don't look now...",
+  "message.jjkfruits.mumbler_whisper_1": "...I would never say it to %1$s's face...",
+  "message.jjkfruits.mumbler_whisper_2": "...everyone knows, except %1$s...",
+  "message.jjkfruits.mumbler_whisper_3": "...shh, %1$s is listening...",
+  "message.jjkfruits.mumbler_whisper_4": "...and then %1$s just stood there. Alone...",
+  "message.jjkfruits.mumbler_whisper_5": "...we were only joking, %1$s. Mostly..."
+}

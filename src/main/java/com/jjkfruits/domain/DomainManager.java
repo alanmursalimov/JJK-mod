@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.network.DomainStatePayload;
 import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
@@ -19,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -31,6 +33,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Keeps track of open domains and enforces their rules. Server side only. */
 public final class DomainManager {
@@ -55,6 +58,10 @@ public final class DomainManager {
         bus.addListener(DomainManager::onPlace);
         bus.addListener(DomainManager::onExplosion);
         bus.addListener(DomainManager::onLogin);
+        bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resendStates(e.getEntity()));
+        bus.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> resendStates(e.getEntity()));
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> ACTIVE.forEach(d -> d.informed.remove(e.getEntity().getUUID())));
+        DomainSnapshots.registerGameEvents(bus);
     }
 
     /**
@@ -358,7 +365,7 @@ public final class DomainManager {
                 return true;
             }
         }
-        return false;
+        return DomainSnapshots.isLeftover(level, pos);
     }
 
     /** Teleport target allowed? Trapped entities must stay in; nobody else may enter. */
@@ -370,6 +377,50 @@ public final class DomainManager {
         return domainAt(e.level(), target) == null;
     }
 
+    // ---- client visuals -------------------------------------------------------------------------------------
+
+    /** Players this close to a domain's centre get its state. */
+    private static final double STATE_RANGE = 256.0;
+
+    /** Tell the clients about a new phase: everyone near, and everyone who already knows the domain. */
+    static void broadcastState(Domain d) {
+        DomainStatePayload state = d.state();
+        boolean closed = state.phase() == DomainStatePayload.Phase.CLOSED;
+        for (ServerPlayer p : d.level.players()) {
+            if (d.informed.contains(p.getUUID()) || !closed && inStateRange(d, p)) {
+                sendState(d, p, state);
+            }
+        }
+    }
+
+    private static boolean inStateRange(Domain d, ServerPlayer p) {
+        return d.distanceTo(p.position()) < STATE_RANGE;
+    }
+
+    private static void sendState(Domain d, ServerPlayer p, DomainStatePayload state) {
+        if (p.connection != null && p.connection.hasChannel(DomainStatePayload.TYPE)) {
+            PacketDistributor.sendToPlayer(p, state);
+            d.informed.add(p.getUUID());
+        }
+    }
+
+    /** Players who came near since the last phase change. */
+    private static void informNewcomers() {
+        for (Domain d : ACTIVE) {
+            for (ServerPlayer p : d.level.players()) {
+                if (!d.informed.contains(p.getUUID()) && inStateRange(d, p)) {
+                    sendState(d, p, d.state());
+                }
+            }
+        }
+    }
+
+    /** The client starts with an empty level (login, other dimension, respawn): send everything again. */
+    private static void resendStates(Player player) {
+        ACTIVE.forEach(d -> d.informed.remove(player.getUUID()));
+        informNewcomers();
+    }
+
     // ---- events ---------------------------------------------------------------------------------------------
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -379,6 +430,10 @@ public final class DomainManager {
                 ACTIVE.remove(d);
             }
         }
+        if (event.getServer().getTickCount() % 20 == 0) {
+            informNewcomers();
+        }
+        DomainSnapshots.tick(event.getServer());
     }
 
     /** A domain closed while its caster was offline (logout) leaves a stale {@link #OPEN_VAR}: clear it. */
@@ -386,6 +441,7 @@ public final class DomainManager {
         if (event.getEntity() instanceof ServerPlayer p && domainOf(p) == null) {
             com.jjkfruits.core.CursedData.get(p).removeVar(OPEN_VAR);
         }
+        resendStates(event.getEntity());
     }
 
     private static void onServerStopping(ServerStoppingEvent event) {
@@ -393,6 +449,7 @@ public final class DomainManager {
             d.close();
         }
         ACTIVE.clear();
+        DomainSnapshots.serverStopping();
     }
 
     private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {

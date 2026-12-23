@@ -10,7 +10,11 @@ public final class ModNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
         r.playToServer(UseTechniquePayload.TYPE, UseTechniquePayload.CODEC, UseTechniquePayload::handle);
-        // Client handler is registered in JJKClient (RegisterClientPayloadHandlersEvent).
+        r.playToServer(StoryActionPayload.TYPE, StoryActionPayload.CODEC, StoryActionPayload::handle);
+        r.playToClient(DomainStatePayload.TYPE, DomainStatePayload.CODEC);
+        r.playToClient(OpenStartPayload.TYPE, OpenStartPayload.CODEC);
+        r.playToClient(OpenGuidePayload.TYPE, OpenGuidePayload.CODEC);
+        // Client handlers for the start screen and guide book are in client.story.StoryClient; this one's handler is registered in JJKClient (RegisterClientPayloadHandlersEvent).
         r.playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
     }
 }

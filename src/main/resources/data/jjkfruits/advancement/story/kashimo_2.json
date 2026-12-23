@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/kashimo_1",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lightning_rod"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.kashimo_2.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.kashimo_2.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

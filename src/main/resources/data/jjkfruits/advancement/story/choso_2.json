@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/choso_1",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.choso_2.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.choso_2.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

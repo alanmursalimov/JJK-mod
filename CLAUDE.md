@@ -12,13 +12,16 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 
 ## Layout (`src/main/java/com/jjkfruits/`)
 - `core/`: CursedData (energy, toggles, cooldowns; synced attachment), CursedPowers (tryUse, damage keys,
-  canTechniqueBreak), CursedEvents (regen, Black Flash, chest -> fruit in water/lava), CursedFruitItem +
-  FruitRegistry (one valid fruit of each kind, secret token; /give copies crumble), Technique/Techniques.
+  canTechniqueBreak, earn = quest reward with limits, grant = unchecked), CursedEvents, FruitRegistry (who holds each power),
+  Technique/Techniques (tierOf: 1 trial, 2 mastery, 3 domain; a power without a saved tier is fully mastered).
+- `quest/` (Quests = all definitions, QuestTrackers = world events to progress keys, Parties), `start/` (start screen hold,
+  guide book, StoryActions = every button, server-checked), `relic/`, `curse/` (CurseBase, spawner), `client/story/`,
+  `client/fx/` (domain shaders).
 - `gojo/`: GojoTechniques (Blue toggle, Red/Max Red, Purple/200% Purple, Infinity, Blink, Float, Unlimited Void),
   GojoEvents (Infinity drain, Float timer, Six Eyes), `tech/` tasks.
 - `sukuna/`: techniques, four arms, mindscape trial + boss, Malevolent Shrine (open domain, radius 200).
 - `chars/<name>/`: the newer characters (Todo, Nanami, Megumi, Yuta, Hakari, Higuruma, Jogo, Kashimo, Choso, Inumaki,
-  Toji, Mahito), each self-contained; fruit born from chest + catalyst item in water (`core/FruitBirth`).
+  Toji, Mahito), each self-contained.
 - `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
 - Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains).

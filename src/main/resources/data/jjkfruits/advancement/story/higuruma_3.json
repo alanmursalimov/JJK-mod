@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/higuruma_2",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.higuruma_3.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.higuruma_3.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/awakening",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_skeleton_skull"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.sukuna_1.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.sukuna_1.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

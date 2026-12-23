@@ -82,6 +82,49 @@ public final class CursedPowers {
         }
     }
 
+    /** Why a player can't earn this power now, or null when they can. */
+    public static @org.jspecify.annotations.Nullable Component whyNot(ServerPlayer player, Sorcerer s) {
+        CursedData data = CursedData.get(player);
+        if (data.has(s)) {
+            return Component.translatable("message.jjkfruits.power_already");
+        }
+        if (JJKConfig.EXCLUSIVE_POWERS.get() && FruitRegistry.get(player.level().getServer()).takenByOther(s, player.getUUID())) {
+            return Component.translatable("message.jjkfruits.power_taken", powerName(s));
+        }
+        int running = s != Sorcerer.SUKUNA && com.jjkfruits.sukuna.trial.SukunaTrial.inTrial(player) ? 1 : 0;
+        if (data.owned().size() + running >= JJKConfig.MAX_POWERS.get()) {
+            return Component.translatable("message.jjkfruits.power_limit", JJKConfig.MAX_POWERS.get());
+        }
+        return null;
+    }
+
+    public static Component powerName(Sorcerer s) {
+        return Component.translatable("ring.jjkfruits.name." + s.key()).withColor(s.color);
+    }
+
+    /**
+     * A quest reward: gives the power at this mastery, or raises the mastery of a power already held. Respects the
+     * one-holder rule and the power limit. Returns false (and changes nothing) when a new power is not allowed.
+     */
+    public static boolean earn(ServerPlayer player, Sorcerer s, int tier) {
+        CursedData data = CursedData.get(player);
+        if (!data.has(s)) {
+            if (whyNot(player, s) != null) {
+                return false;
+            }
+            data.tiers.put(s, tier);
+            grant(player, s);
+            return true;
+        }
+        if (data.tier(s) < tier) {
+            data.tiers.put(s, tier);
+            sync(player);
+            refresh(player);
+        }
+        return true;
+    }
+
+    /** Give a power without any check (commands, Sukuna's trial). Fully mastered unless {@link #earn} set a tier. */
     public static void grant(ServerPlayer player, Sorcerer sorcerer) {
         CursedData data = CursedData.get(player);
         if (sorcerer == Sorcerer.GOJO) {
@@ -93,7 +136,15 @@ public final class CursedPowers {
             data.markDirty();
         }
         if (sorcerer != Sorcerer.SHARED) {
-            FruitRegistry.get(player.level().getServer()).setOwner(sorcerer, player.getUUID());
+            FruitRegistry reg = FruitRegistry.get(player.level().getServer());
+            java.util.UUID before = reg.owner(sorcerer);
+            if (JJKConfig.EXCLUSIVE_POWERS.get() && before != null && !before.equals(player.getUUID())) {
+                ServerPlayer holder = player.level().getServer().getPlayerList().getPlayer(before);
+                if (holder != null) {
+                    RemovePowersCommand.removePower(holder, sorcerer); // an offline holder loses it at login (reconcile)
+                }
+            }
+            reg.setOwner(sorcerer, player.getUUID());
         }
         data.energy = data.maxEnergy();
         sync(player);
@@ -105,15 +156,20 @@ public final class CursedPowers {
         if (sorcerer == Sorcerer.GOJO || sorcerer == Sorcerer.SHARED) {
             data.gojo = false;
             data.infinity = false;
-            data.floating = false;
+            // floating stays set: the refresh hook below needs it to take the flight ability away
         }
         if (sorcerer == Sorcerer.SUKUNA || sorcerer == Sorcerer.SHARED) {
             data.sukuna = false;
         }
         if (sorcerer == Sorcerer.SHARED) {
             data.fruits.clear();
+            data.tiers.clear();
         } else {
             data.fruits.remove(sorcerer);
+            data.tiers.remove(sorcerer);
+        }
+        if (data.startPath == StartPath.UNCHOSEN) {
+            data.startPath = StartPath.SORCERER; // losing an old power must not reopen the start screen
         }
         data.markDirty();
         data.energy = Math.min(data.energy, data.maxEnergy());
@@ -137,7 +193,7 @@ public final class CursedPowers {
     /** Full server-side use flow: ownership, paralysis, cooldown, energy, then activate. */
     public static void tryUse(ServerPlayer player, Technique technique) {
         CursedData data = CursedData.get(player);
-        if (!Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
+        if (data.path() == StartPath.UNCHOSEN || !Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
             return;
         }
         if (technique.isDomain() && releaseOwnDomain(player, data, technique)) {
@@ -178,6 +234,9 @@ public final class CursedPowers {
                 data.setCooldown(technique.id, now, technique.cooldown(player, data));
             }
             data.markDirty();
+            if (!switchingOff) {
+                com.jjkfruits.quest.QuestTrackers.onTechnique(player, technique);
+            }
         }
     }
 
@@ -244,6 +303,6 @@ public final class CursedPowers {
     }
 
     public static boolean isSorcerer(Player player) {
-        return CursedData.get(player).hasAny();
+        return CursedData.get(player).isSorcerer();
     }
 }

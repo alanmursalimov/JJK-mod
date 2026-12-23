@@ -79,6 +79,12 @@ public final class UnlimitedVoid extends Domain {
         return Component.translatable("domain.jjkfruits.unlimited_void");
     }
 
+    /** Drawn by the clients (client.fx.EndlessDepthVisual). */
+    @Override
+    public String visualId() {
+        return "endless_depth";
+    }
+
     @Override
     protected BlockState shellState(BlockPos pos) {
         return ModBlocks.VOID_BARRIER.get().defaultBlockState();
@@ -138,21 +144,6 @@ public final class UnlimitedVoid extends Domain {
 
     @Override
     protected void tickEffects() {
-        // The void: stars, galaxies, light streaming everywhere.
-        Vec3 c = this.centerVec.add(0, 4, 0);
-        for (int i = 0; i < 6; i++) {
-            Vec3 p = this.centerVec.add(rand() * this.radius * 0.8, Math.abs(rand()) * this.radius * 0.7, rand() * this.radius * 0.8);
-            FX.point(this.level, i % 2 == 0 ? ParticleTypes.END_ROD : FX.dust(0xDDEEFF, 0.6F), p);
-        }
-        // a slowly turning galaxy overhead
-        double spin = this.age * 0.04;
-        for (int arm = 0; arm < 3; arm++) {
-            for (int k = 0; k < 4; k++) {
-                double rr = 1.5 + k * 2.2 + (this.age % 7) * 0.1;
-                double a = spin + arm * (Math.PI * 2 / 3) + rr * 0.35;
-                FX.point(this.level, FX.dust(k % 2 == 0 ? 0x9ED8FF : 0xE0C8FF, 1.2F), c.add(Math.cos(a) * rr, 6 + Math.sin(this.age * 0.05) * 0.5, Math.sin(a) * rr));
-            }
-        }
         if (this.age % 40 == 0) {
             this.level.playSound(null, this.centerVec.x, this.centerVec.y, this.centerVec.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.5F);
         }
@@ -178,26 +169,20 @@ public final class UnlimitedVoid extends Domain {
             }
             // information pouring into their head
             Vec3 head = e.getEyePosition();
-            FX.implode(this.level, FX.dust(this.age % 4 < 2 ? 0xFFFFFF : 0x9ED8FF, 0.5F), head, 2.5, 3);
+            FX.implode(this.level, FX.dust(0x9ED8FF, 0.5F), head, 2.5, 3);
             if (this.age > GRACE && (this.age - GRACE) % 20 == 0) {
                 float dmg = Math.max(2.0F, e.getMaxHealth() * 0.08F);
                 LivingEntity caster = caster();
                 e.hurtServer(this.level, caster != null ? CursedPowers.damage(this.level, CursedPowers.DOMAIN, caster) : CursedPowers.damage(this.level, CursedPowers.DOMAIN, e), dmg);
                 if (e instanceof ServerPlayer p) {
-                    FX.flash(p, 0xFFFFFF, 0.5F, 10);
+                    FX.flash(p, 0x04121A, 0.45F, 16); // the light dims with every hit: no repeated white flashes
                     FX.shake(p, 0.4F, 10);
                 }
-            } else if (e instanceof ServerPlayer p && this.age % 30 == 5) {
-                FX.flash(p, 0xBFE6FF, 0.25F, 14);
             }
             if (e instanceof ServerPlayer p && this.age == GRACE - 30) {
                 p.sendOverlayMessage(Component.translatable("message.jjkfruits.void_hint").withStyle(ChatFormatting.DARK_AQUA));
             }
         });
-    }
-
-    private double rand() {
-        return this.level.getRandom().nextDouble() * 2 - 1;
     }
 
     /** Ender Pearl escape. */

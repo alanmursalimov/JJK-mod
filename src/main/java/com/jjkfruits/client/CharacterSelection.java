@@ -48,7 +48,7 @@ public final class CharacterSelection {
     /** The selected character, fixed up if it is no longer available. Null when the player has no powers. */
     public static @Nullable Sorcerer current(CursedData data) {
         List<Sorcerer> members = members(data);
-        if (selected == null || !members.contains(selected)) {
+        if (selected == null ? !members.isEmpty() : !members.contains(selected)) {
             selected = members.isEmpty() ? null : members.get(0);
             selectedTechnique = selected == null ? null : LAST.get(selected);
         }

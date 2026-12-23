@@ -1,37 +1,37 @@
 # Jujutsu Cursed Fruits (MC 26.1.2 / NeoForge 26.1.2.130)
 Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **server and every client**. It works alongside the Elytra Slot mod.
 
-## The fruits (not craftable, not in creative, not obtainable with commands, hidden from JEI)
-- Powers come **only** from eating a fruit (in normal play).
-- **Testing commands (operators only, will be removed for the real server):** `/jjk give <fruit|all> [players]`
-  (gives the power directly, skips Sukuna's trial), `/jjk remove <fruit|all> [players]`, `/jjk fruit <fruit>` (a valid
-  fruit item, only while nobody has that power), `/jjk energy [amount]` (default: full), `/jjk cooldowns` (clears all),
-  `/jjk list` (who has which power). Fruit names: gojo, sukuna, todo, nanami, megumi, yuta, hakari, higuruma, jogo,
-  kashimo, choso, inumaki, toji, mahito.
-- **`/removepowers`** removes all of **your own** powers; `/removepowers <fruit>` (e.g. `/removepowers gojo`, tab
-  completes the ones you have) removes just one. It never affects other players. The fruit is freed, so a new one can
-  be born again from a chest.
-- Each fruit is **unique**: only one copy of each can exist in the world, and only one person can ever eat it.
-  Any extra copy crumbles to dust as soon as it lands in someone's inventory. If the one copy is destroyed
-  (lava, the void, despawning), a new one can appear again.
-- **How to get them:** throw a normal chest into **water** and it turns into Gojo's fruit; throw a chest into
-  **lava** and it turns into Sukuna's fruit. Every other fruit: throw a chest into water **together with that
-  character's catalyst item** (note block = Todo, clock = Nanami, bone = Megumi, diamond = Yuta, gold ingot = Hakari,
-  book = Higuruma, magma cream = Jogo, lightning rod = Kashimo, redstone = Choso, honey bottle = Inumaki,
-  iron chain = Toji, soul sand = Mahito). The chest and one catalyst are used up. This only works while that fruit doesn't exist yet and nobody has its
-  power; otherwise the chest stays a chest (and burns in lava). The fruits can't burn in lava.
-- A fruit made any other way (`/give`, creative tricks) crumbles to dust right away, and the fruits don't show up
-  in command suggestions.
-- One player can eat several fruits (pick the active character with the ring, hold R; G/H cycle its techniques and
-  V opens its domain, V again releases it). One player can eat both Gojo's and Sukuna's. That gives a **new form**: Sukuna's body (taller, four arms) with white hair and Gojo's blue eyes.
-- Sukuna's fruit first takes you into your mindscape to beat Sukuna's shadow (220 HP boss). If you lose you don't die:
-  you come back and the fruit drops so you can try again. Nobody else can eat it while your trial runs.
+## The story
+- **First join:** a full-screen choice, *Stay human* or *Become a sorcerer*. Until you choose you stand still and nothing can
+  hurt you. Humans play normal Minecraft and can enrol later (press K). Sorcerers get cursed energy, Cursed Energy Infusion
+  and the **guide book** (K, or use the item): story, quests with live progress, all powers and who holds them, curses,
+  duo and controls.
+- **Story quests** start by themselves: First Sight, First Exorcism, Steady Hands, Awakening. After Awakening you can start
+  power paths in the guide book (3 at once). Every quest is also an achievement.
+- **Earning a power:** trial (first techniques), mastery (the rest), then the domain for powers that have one. Each trial is
+  different; the guide book says exactly what to do.
+- **Limits:** up to 3 powers per player, and one holder per power in the world (server config `exclusivePowers`, `maxPowers`
+  in `serverconfig/jjkfruits-server.toml`).
+- **Sukuna's power:** cursed spirits sometimes drop **finger relics** (6% grade 4, 20% grade 3). Eat 10. The 3rd lends you
+  Dismantle, the 6th Cleave, and after the 10th his shadow (220 HP boss) waits in the mindscape. If you lose, you keep your
+  progress and can go back from the guide book.
+- **Duo:** `/duo invite <player>`, `/duo accept`, `/duo leave` (up to 4). Members within 64 blocks share quest progress.
+- **Cursed spirits** hunt sorcerers at night in the overworld: **Mumbler** (grade 4, hops and spits), **Stairling** (grade 4,
+  climbs walls, attacks from behind) and **Lampwick** (grade 3, goes dark, slips behind you and flares).
+- **Old worlds:** powers you already had stay, fully mastered. Old fruits are only keepsakes now.
+- **Operators:** `/jjk give|remove <power|all> [players]`, `/jjk energy [amount]`, `/jjk cooldowns`, `/jjk list`,
+  `/jjk quest finish <player> <quest>`, `/jjk quest reset <player>` (back to the start screen), `/jjk free <power>` (when its
+  holder no longer plays).
+- **`/removepowers [power]`** gives up all of your own powers, or one.
+- Client config: `simpleVisuals` (block look instead of domain shaders, for shader packs) and `reducedFlashes`.
+- Several powers: hold R for the ring, G/H cycle techniques, V opens the domain. Gojo's and Sukuna's powers together give a
+  **new form**: Sukuna's body with white hair and blue eyes.
 - Blindfold: craft 3 wool (any colour) across the middle row.
 
 ## Controls (change them in Controls > Cursed Techniques)
 R = use technique (short press) · **hold R (0.3 s) = character ring** · H = next technique · G = previous technique ·
 V = Domain Expansion (press again to release it) · B = Infinity on/off · N = Boogie Woogie: Swap with Marked (Todo) ·
-J = Open Weapon Worm (Toji)
+J = Open Weapon Worm (Toji) · K = Guide book
 - **Character ring:** hold R and a ring with one segment per character you have opens in the middle of the screen
   (borrowed powers, e.g. from Hakari's jackpot, have a gold rim; the game keeps running). Point the mouse at a
   segment and release R (or click) to select it; Esc closes it without changing anything. A short press of R uses the
@@ -75,8 +75,6 @@ Max cursed energy: 5000 (regenerates 60 per second).
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
 
 ## Aoi Todo (gold, Boogie Woogie)
-- **How to get the fruit:** throw a chest into water together with a **note block**. Chests in water still give Gojo's
-  fruit when no note block is thrown with them.
 - **Passive:** while you hold his power you are stronger and tougher: +4 attack damage, +20% movement speed and
   +4 max health (2 extra hearts).
 - **Every technique** starts with a loud clap and a white burst at your hands.
@@ -96,7 +94,6 @@ Max cursed energy: 5000 (regenerates 60 per second).
   domain that stops teleporting.
 
 ## Kento Nanami (yellow, Ratio Technique)
-- **How to get the fruit:** throw a chest into water together with a **clock**.
 - **Ratio (passive):** while you hold his power, every living thing you look at within 8 blocks shows its **7:3 weak
   point**: a thick glowing yellow band drawn around its body, 70% of its body length down from the top, with a faint
   hit-window sheet, a 10-part ruler beside it and a diamond on the side facing you. It stays bright at night and does
@@ -123,8 +120,6 @@ Max cursed energy: 5000 (regenerates 60 per second).
 
 ### Megumi Fushiguro: Ten Shadows
 
-**How the fruit is born:** throw a chest and a **bone** into water together. The shadow fruit appears.
-
 **Techniques** (cycle with H / G, use with R):
 
 - **Ten Shadows: Divine Dogs**: toggle. Summons the white and black Divine Dogs that hunt your target.
@@ -141,8 +136,6 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 
 ### Yuta Okkotsu: Copy and Rika
 
-**How the fruit is born:** throw a chest and a **diamond** into water together. The white fruit appears.
-
 **Techniques** (cycle with H / G, use with R):
 
 - **Copy**: look at a player (range 8) to copy one of their techniques at random, or look at a Blaze (Fireball), a Creeper (Explosion) or an Enderman (Teleport). The copied technique is remembered.
@@ -153,8 +146,6 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 - **Domain: Authentic Mutual Love** (V): a closed domain. When it finishes building, a field of about 56 big real swords pushes up out of the floor in a wave from the centre, leaning at different angles. Every second or so one sword tears out of the ground, rises, trembles, turns and flies at a trapped enemy (homing, with a glint and a trail in the colour of the technique you copied): 3 domain damage each, a volley of 6 at the start and every 5 seconds. Swords that hit a block stick there and can be thrown again; ones that miss in the air break into light, and new swords keep growing. Only trapped enemies are hit, never you or Rika.
 
 ### Kinji Hakari (Idle Death Gamble)
-
-**How the fruit is born:** throw a chest and a **Gold Ingot** into water together.
 
 **Techniques**
 - **Domain Expansion: Idle Death Gamble** (V, 900 energy): a closed pachinko hall. Ten big red and gold **bingo slot
@@ -179,8 +170,6 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
   for 3 seconds.
 
 ### Hiromi Higuruma (Deadly Sentencing)
-
-**How the fruit is born:** throw a chest and a **Book** into water together.
 
 **Techniques**
 - **Domain Expansion: Deadly Sentencing** (V): a courtroom, laid out in the direction you face: wooden panelling,
@@ -210,8 +199,6 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 
 ### Jogo: Disaster Flames
 
-**How the fruit is born:** throw a chest and a **Magma Cream** into water together. The Strange Molten Fruit appears.
-
 **Passive:** while you hold Jogo's power you take no fire or lava damage.
 
 **Techniques**
@@ -222,8 +209,6 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 - **Coffin of the Iron Mountain** (V, domain): a closed domain shaped like the inside of a volcano, with black stone walls, basalt and magma floor and lava falling from the rim. Everyone trapped burns for 3 domain damage per second, and fire resistance does not stop it.
 
 ### Hajime Kashimo: Mythical Beast Amber
-
-**How the fruit is born:** throw a chest and a **Lightning Rod** into water together. The Strange Sparking Fruit appears.
 
 **Passive: Charge.** Each of Kashimo's melee hits charges the target with electricity. His next lightning technique on a charged target deals double damage.
 
@@ -244,8 +229,6 @@ Choso does not spend cursed energy. Every technique is paid in **blood**, which 
 - **Blood Edge**: hardens the blood on his hand. The next melee hit within 5 seconds deals +10 damage and gives Wither I for 3 seconds. Costs 1 heart.
 
 Passive: Choso's body makes blood fast. While he is out of combat, he regenerates 1 health every 2 seconds, and he is immune to Poison.
-
-**How the fruit is born:** throw a chest and a redstone into water together.
 
 ### Toge Inumaki: Cursed Speech
 
@@ -273,15 +256,11 @@ Every command works even with nobody there: the words still ring out with all th
 
 **Throat Medicine:** craft a water bottle with any small flower (dandelion, poppy, cornflower...), shapeless; other potions don't work. Stacks to 16, found in the Food & Drinks creative tab. Drinking it resets throat strain to 0, ends a coughing-fit mute (Inumaki), gives Regeneration I for 5 seconds and returns the glass bottle. Anyone can drink it for the Regeneration.
 
-**How the fruit is born:** throw a chest and a honey bottle into water together.
-
 ---
 
 ## Toji Fushiguro (Heavenly Restriction)
 
-Toji has no cursed energy at all. His techniques cost nothing; his power is his body. With only his fruit there is **no cursed energy bar** and no Reverse Cursed Technique or Cursed Energy Infusion in his cycle (they come back if he also owns another fruit).
-
-**How the fruit is born:** throw a chest and an iron chain into water together.
+Toji has no cursed energy at all. His techniques cost nothing; his power is his body. With only his power there is **no cursed energy bar** and no Reverse Cursed Technique or Cursed Energy Infusion in his cycle (they come back if he also owns another fruit).
 
 **Passive, Heavenly Restriction:** +10 max health, +6 attack damage, +35% movement speed, +1 step height, higher jumps, half fall damage.
 Slowness and Weakness from techniques can't touch him. **Very durable:** every hit he takes (mobs, fire, magic, explosions, techniques, falls) is cut to 25%, and he gets strong knockback resistance; only the void and `/kill` get through. Sprinting still widens the view normally.
@@ -302,9 +281,7 @@ The **Weapon Worm** is worn on his body for everyone to see: a segmented purple-
 
 ## Mahito (Idle Transfiguration)
 
-Mahito reshapes souls. Nothing is safe from his touch, except those who carry the Sukuna fruit: Sukuna protects their soul.
-
-**How the fruit is born:** throw a chest and soul sand into water together.
+Mahito reshapes souls. Nothing is safe from his touch, except those who carry Sukuna's power: Sukuna protects their soul.
 
 **Techniques** (cycle with H / G, use with R):
 - **Idle Transfiguration**: primes your hand for 5 seconds. Your next melee hit reshapes the victim's soul for 20 damage
@@ -395,7 +372,7 @@ cursed energy through your weapon, press again to stop.
   Executioner's Sword, Inverted Spear of Heaven and Playful Cloud) deal **+60% damage and +4 extra**.
 - Costs 50 CE to switch on, **40 CE per infused hit**, and 8 CE per second while it is on. It turns off by itself
   when your cursed energy runs out.
-- The weapon burns with a cursed energy aura: sparks in your fruit's colour and dark blue / black cursed flames along
+- The weapon burns with a cursed energy aura: sparks in your power's colour and dark blue / black cursed flames along
   the blade (everyone nearby sees it). Infused hits burst with soul flames and a dark slash trace.
 - Works with Sukuna's four arms: the whole four-arm strike is infused (an off-hand weapon counts for Sukuna).
 - Mining tools (pickaxes, shovels, hoes) are not weapons.
@@ -411,7 +388,7 @@ Unlimited Void.
 Casting a domain while standing inside someone else's domain starts a clash. The **more perfect** domain survives
 and the other one shatters (both casters get a message, the loser's barrier explodes in its colour and the winner's
 energy swallows it). Two domains of equal rank both shatter.
-If you own two fruits with a domain each and open the second while the first is still up, they clash by rank too: the
+If you own two powers with a domain each and open the second while the first is still up, they clash by rank too: the
 higher rank stays, a lower new domain fails, and an equal one replaces the old.
 
 | Rank | Domain | Sorcerer |
@@ -438,8 +415,8 @@ for as long as the jackpot lasts ("Jackpot! Limitless and Fuga borrowed"):
 - Everything stays free like the rest of the jackpot. When the jackpot ends the borrowed techniques disappear,
   Infinity, Float and Blue switch off, and a borrowed Unlimited Void collapses.
 - Only Fuga is borrowed from Sukuna: no other Sukuna techniques, no extra arms, no extra health.
-- If Hakari already owns the Gojo (or Sukuna) fruit, nothing changes for that power.
-- The HUD shows one small coloured pip per fruit; borrowed powers blink with a gold rim.
+- If Hakari already owns Gojo's (or Sukuna's) power, nothing changes for it.
+- The HUD shows one small coloured pip per power; borrowed powers blink with a gold rim.
 
 ### Techniques that now fire without a target
 
@@ -455,7 +432,7 @@ These attacks no longer refuse to work when nothing is in the crosshair. They go
 - **Choso:** Piercing Blood, Supernova, Slicing Exorcism, Flowing Red Scale and Blood Edge already needed no target. The beam now splashes blood where it ends (block or max range).
 - **Megumi, Mahito:** nothing required a target already (summons, Shadow Sink / Storage, touch, blade arms, Soul Isomer, true form).
 
-**Steady camera:** with any fruit your field of view only widens for a normal sprint, as in vanilla. It no longer widens further when you get faster (Toji, Todo, Speed effects) or fly; drawing a bow still zooms in.
+**Steady camera:** with any power your field of view only widens for a normal sprint, as in vanilla. It no longer widens further when you get faster (Toji, Todo, Speed effects) or fly; drawing a bow still zooms in.
 
 Reverse Cursed Technique (heals **all** your health, clears bad effects) · Black Flash (7% chance on a melee hit:
 ×2.5 damage) · Domain Clash (open a domain inside another domain's reach: the more perfect one wins, see above). Blocks are always

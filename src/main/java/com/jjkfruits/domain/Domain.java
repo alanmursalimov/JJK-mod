@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.network.DomainStatePayload;
+import com.jjkfruits.network.DomainStatePayload.Phase;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -48,6 +50,10 @@ public abstract class Domain {
     public static final int COLLAPSE_TICKS = 20;
     private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
+    private static int nextId;
+
+    /** Number of this domain for the clients. */
+    public final int id = nextId++;
     public final ServerLevel level;
     public final UUID casterId;
     public final Sorcerer owner;
@@ -61,6 +67,14 @@ public abstract class Domain {
 
     protected final Set<UUID> trapped = new HashSet<>();
     private final Map<BlockPos, BlockState> saved = new LinkedHashMap<>();
+    /** The same terrain on disk, in case the server goes down while the domain is open. */
+    private DomainSnapshots.@Nullable Snapshot snapshot;
+    /** Inside {@link #open} or {@link #tick}: these write the snapshot once at the end instead of for every block. */
+    private boolean batching;
+    private Phase phase = Phase.BUILD;
+    private long phaseSince;
+    /** Players whose client knows about this domain. */
+    final Set<UUID> informed = new HashSet<>();
     private List<BlockPos> buildOrder = List.of();
     private int buildIndex;
     private boolean closed;
@@ -140,6 +154,24 @@ public abstract class Domain {
 
     /** Name shown in the title when the domain opens. */
     public abstract Component displayName();
+
+    /** Which look the clients draw for this domain (client.fx.DomainVisuals). An id without a look draws nothing. */
+    public String visualId() {
+        return this.owner.key();
+    }
+
+    /** The current state for the clients. */
+    final DomainStatePayload state() {
+        LivingEntity caster = caster();
+        return new DomainStatePayload(this.id, visualId(), caster == null ? -1 : caster.getId(), this.centerVec, this.radius, hasBarrier(),
+            this.phase, this.phaseSince, this.owner.color);
+    }
+
+    private void enter(Phase next) {
+        this.phase = next;
+        this.phaseSince = this.level.getGameTime();
+        DomainManager.broadcastState(this);
+    }
 
     // ---- geometry -------------------------------------------------------------------------------------------
 
@@ -255,11 +287,24 @@ public abstract class Domain {
     final void open() {
         this.opened = true;
         DomainManager.trackOpen(this, true);
+        DomainSnapshots.finishRecovery(this.level, this.center, Mth.ceil(physicalRadius()));
+        this.snapshot = DomainSnapshots.begin(this.level, this.center);
+        this.batching = true;
+        try {
+            openInner();
+        } finally {
+            this.batching = false;
+            DomainSnapshots.flush(this.level, this.snapshot);
+        }
+    }
+
+    private void openInner() {
         if (!hasBarrier()) {
             this.trapped.add(this.casterId);
             this.buildOrder = List.of();
             announce(this.radius);
             decorate();
+            enter(Phase.OPEN);
             onOpened();
             return;
         }
@@ -287,9 +332,28 @@ public abstract class Domain {
         }
         positions.sort(Comparator.comparingDouble(p -> distanceTo(Vec3.atCenterOf(p))));
         this.buildOrder = positions;
+        recordTerrain(positions);
 
         announce(this.radius + 24);
+        enter(Phase.BUILD);
         onOpened();
+    }
+
+    /** Record everything the build is about to replace in one go, so that it takes one write instead of one per tick. */
+    private void recordTerrain(List<BlockPos> positions) {
+        int floorY = this.center.getY() - 1;
+        this.snapshot.placing(Blocks.AIR.defaultBlockState());
+        for (BlockPos p : positions) {
+            boolean shell = distanceTo(Vec3.atCenterOf(p)) >= this.radius - 1.5;
+            if (!shell && p.getY() < floorY) {
+                continue;
+            }
+            BlockState current = this.level.getBlockState(p);
+            // air inside stays air in most domains; place() records it if a domain puts something there
+            if ((shell || p.getY() == floorY || !current.isAir()) && replaceable(p, current)) {
+                this.snapshot.remember(p, current);
+            }
+        }
     }
 
     private void announce(double range) {
@@ -307,6 +371,18 @@ public abstract class Domain {
         if (this.closed) {
             return;
         }
+        this.batching = true;
+        try {
+            tickInner();
+        } finally {
+            this.batching = false;
+            if (!this.closed) {
+                DomainSnapshots.flush(this.level, this.snapshot);
+            }
+        }
+    }
+
+    private void tickInner() {
         if (this.collapseAge >= 0) {
             collapseStep();
             return;
@@ -348,6 +424,7 @@ public abstract class Domain {
         this.collapseOrder = new ArrayList<>(this.saved.keySet());
         this.collapseIndex = this.collapseOrder.size() - 1;
         this.collapseAge = 0;
+        enter(Phase.COLLAPSE);
     }
 
     private void collapseStep() {
@@ -395,6 +472,7 @@ public abstract class Domain {
         }
         if (isBuilt()) {
             decorate();
+            enter(Phase.OPEN);
         }
     }
 
@@ -408,12 +486,20 @@ public abstract class Domain {
             return;
         }
         if (!this.saved.containsKey(pos)) {
-            if (this.level.getBlockEntity(pos) != null || current.getDestroySpeed(this.level, pos) < 0.0F && !(current.getBlock() instanceof DomainBlock)) {
+            if (!replaceable(pos, current) || !this.snapshot.remember(pos, current)) {
                 return;
             }
             this.saved.put(pos.immutable(), current);
         }
+        this.snapshot.placing(state);
+        if (!this.batching) {
+            DomainSnapshots.flush(this.level, this.snapshot);
+        }
         this.level.setBlock(pos, state, PLACE_FLAGS);
+    }
+
+    private boolean replaceable(BlockPos pos, BlockState current) {
+        return this.level.getBlockEntity(pos) == null && (current.getDestroySpeed(this.level, pos) >= 0.0F || current.getBlock() instanceof DomainBlock);
     }
 
     public boolean ownsBlock(BlockPos pos) {
@@ -470,7 +556,11 @@ public abstract class Domain {
             this.level.setBlock(e.getKey(), e.getValue(), PLACE_FLAGS);
         }
         this.saved.clear();
+        if (this.snapshot != null) {
+            DomainSnapshots.restored(this.level, this.snapshot);
+        }
         if (this.opened) {
+            enter(Phase.CLOSED);
             onClosed();
         }
     }

@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/yuta_2",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.yuta_3.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.yuta_3.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

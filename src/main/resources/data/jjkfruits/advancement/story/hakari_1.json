@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/awakening",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.hakari_1.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.hakari_1.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

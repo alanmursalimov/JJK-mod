@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/gojo_2",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.gojo_3.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.gojo_3.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

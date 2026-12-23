@@ -101,8 +101,11 @@ public final class SharedTechniques {
      * (Hakari's jackpot). The shared techniques (Reverse Cursed Technique, Infusion) need this.
      */
     public static boolean hasCursedEnergy(CursedData data) {
-        if (!data.hasAny()) {
+        if (!data.isSorcerer()) {
             return false;
+        }
+        if (!data.hasAny() && data.borrowed().isEmpty()) {
+            return true; // a new sorcerer: energy, but no technique of their own yet
         }
         for (Sorcerer s : data.owned()) {
             if (s != Sorcerer.TOJI) {

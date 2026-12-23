@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/awakening",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:lightning_rod"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.kashimo_1.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.kashimo_1.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

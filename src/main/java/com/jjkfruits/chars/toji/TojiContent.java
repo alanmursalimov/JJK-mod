@@ -5,15 +5,12 @@ import java.util.List;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
-import com.jjkfruits.core.FruitBirth;
-import com.jjkfruits.core.FruitFanfare;
 import com.jjkfruits.core.Sorcerer;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.neoforged.bus.api.IEventBus;
@@ -31,7 +28,7 @@ public final class TojiContent {
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, JJKFruits.MOD_ID);
 
     public static final DeferredItem<CursedFruitItem> TOJI_FRUIT = ITEMS.registerItem("toji_fruit",
-        p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.TOJI, (pl, st) -> FruitFanfare.eat(pl, Sorcerer.TOJI)));
+        p -> new CursedFruitItem(p, Sorcerer.TOJI));
 
     /** The Inverted Spear of Heaven: its hits cancel Infinity and other active techniques of the victim. */
     public static final DeferredItem<Item> INVERTED_SPEAR = ITEMS.registerItem("toji_inverted_spear", p -> new Item(p
@@ -60,7 +57,6 @@ public final class TojiContent {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
-        FruitBirth.register(Sorcerer.TOJI, Items.IRON_CHAIN);
         TojiTechniques.init();
         TojiEvents.register(NeoForge.EVENT_BUS);
     }

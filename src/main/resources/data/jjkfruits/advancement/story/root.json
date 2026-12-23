@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancement.jjkfruits.story.root.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.root.description"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

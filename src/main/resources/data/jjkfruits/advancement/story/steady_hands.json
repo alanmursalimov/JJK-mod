@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/first_exorcism",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.steady_hands.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.steady_hands.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

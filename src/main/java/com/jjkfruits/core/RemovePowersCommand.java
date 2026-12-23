@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * /removepowers [fruit]: a player gives up his own powers (all of them, or one fruit). It only ever acts on the
- * player who runs it. The fruit is freed, so a new one of that kind can be born again from a chest.
+ * player who runs it. The power is freed, so it can be earned again.
  */
 public final class RemovePowersCommand {
     private RemovePowersCommand() {
@@ -52,10 +52,14 @@ public final class RemovePowersCommand {
         if (s == Sorcerer.MEGUMI) {
             CursedData.get(player).removeVar(com.jjkfruits.summons.entity.Mahoraga.TAMED_VAR);
         }
+        if (s == Sorcerer.SUKUNA) {
+            CursedData.get(player).removeVar(com.jjkfruits.relic.RelicItem.EATEN);
+        }
         CursedPowers.revoke(player, s);
+        com.jjkfruits.quest.QuestEngine.forget(player, s);
         FruitRegistry reg = FruitRegistry.get(player.level().getServer());
         if (player.getUUID().equals(reg.owner(s))) {
-            reg.setOwner(s, null); // the fruit can be born again
+            reg.setOwner(s, null); // someone else can earn it now
         }
     }
 
@@ -85,7 +89,7 @@ public final class RemovePowersCommand {
         for (Sorcerer s : targets) {
             removePower(player, s);
             ctx.getSource().sendSuccess(() -> Component.translatable("command.jjkfruits.removepowers.done",
-                Component.translatable("item.jjkfruits." + s.key() + "_fruit").withColor(s.color)).withStyle(ChatFormatting.GRAY), false);
+                CursedPowers.powerName(s)).withStyle(ChatFormatting.GRAY), false);
         }
         return targets.size();
     }

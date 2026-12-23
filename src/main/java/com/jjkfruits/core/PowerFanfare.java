@@ -14,17 +14,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Standard "you ate a fruit" handling for the newer characters: grants the power and plays particles, sounds and
- * the title. Lang keys needed: title.jjkfruits.&lt;key&gt; and subtitle.jjkfruits.&lt;key&gt; (key = Sorcerer#key()).
- * Use as the fruit's onEaten: {@code (player, stack) -> FruitFanfare.eat(player, Sorcerer.TODO)}.
- */
-public final class FruitFanfare {
-    private FruitFanfare() {
+/** Particles, sounds and the title when a player earns a power. Lang: title/subtitle.jjkfruits.&lt;key&gt;. */
+public final class PowerFanfare {
+    private PowerFanfare() {
     }
 
-    public static void eat(ServerPlayer player, Sorcerer s) {
-        CursedPowers.grant(player, s);
+    public static void play(ServerPlayer player, Sorcerer s) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 c = player.position().add(0, 1, 0);
         FX.explode(level, FX.dust(s.color, 2.5F), c, 120, 0.9);

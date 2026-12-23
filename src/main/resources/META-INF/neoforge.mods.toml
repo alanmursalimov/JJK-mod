@@ -8,7 +8,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''
-Two cursed fruits. One holds the Limitless, the other holds the King of Curses.
+Become a jujutsu sorcerer: earn your power through quests, exorcise cursed spirits and master a domain.
 '''
 
 [[mixins]]

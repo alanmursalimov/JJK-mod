@@ -398,7 +398,7 @@ public final class YutaTechniques {
             if (t.owner == Sorcerer.SHARED || t.owner == Sorcerer.YUTA || t.isDomain() || !t.inCycle()) {
                 continue;
             }
-            if (od.has(t.owner)) {
+            if (Techniques.canUse(od, t)) {
                 pool.add(t);
             }
         }

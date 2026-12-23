@@ -28,7 +28,7 @@ public final class SukunaRegistry {
 
     /** The Sukuna cursed fruit: eating it starts the mindscape trial. Not craftable, no creative tab. */
     public static final DeferredItem<CursedFruitItem> SUKUNA_FRUIT = ITEMS.registerItem("sukuna_fruit",
-        props -> new CursedFruitItem(CursedFruitItem.fruitProperties(props), Sorcerer.SUKUNA, SukunaTrial::begin));
+        props -> new CursedFruitItem(props, Sorcerer.SUKUNA));
 
     /** The King of Curses' shadow, the mindscape boss. */
     public static final DeferredHolder<EntityType<?>, EntityType<SukunaShadow>> SUKUNA_SHADOW = ENTITIES.registerEntityType(

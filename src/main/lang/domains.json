@@ -1,0 +1,7 @@
+{
+  "jjkfruits.configuration.title": "Jujutsu settings",
+  "jjkfruits.configuration.simpleVisuals": "Simple visuals",
+  "jjkfruits.configuration.simpleVisuals.tooltip": "Draw domains with plain blocks and particles instead of shaders. Turn this on for weak graphics cards or if a domain looks broken.",
+  "jjkfruits.configuration.reducedFlashes": "Reduced flashes",
+  "jjkfruits.configuration.reducedFlashes.tooltip": "Dim full-screen flashes and calm down flickering lights."
+}

@@ -31,7 +31,7 @@ public final class ScreenFx {
 
     public static void flash(int color, float alpha, int ticks) {
         flashColor = color & 0xFFFFFF;
-        flashAlpha = Math.min(1.0F, alpha);
+        flashAlpha = com.jjkfruits.client.fx.FxConfig.flashAlpha(Math.min(1.0F, alpha));
         flashTicks = flashTotal = Math.max(1, ticks);
     }
 

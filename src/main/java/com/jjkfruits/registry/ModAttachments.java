@@ -2,6 +2,7 @@ package com.jjkfruits.registry;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedData;
+import com.jjkfruits.quest.QuestData;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -19,6 +20,16 @@ public final class ModAttachments {
             .serialize(CursedData.CODEC.fieldOf("data"))
             .copyOnDeath()
             .sync(CursedData.STREAM_CODEC)
+            .build()
+    );
+
+    /** Quest progress: only the player themself needs it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<QuestData>> QUESTS = ATTACHMENT_TYPES.register(
+        "quests",
+        () -> AttachmentType.builder(QuestData::new)
+            .serialize(QuestData.CODEC.fieldOf("data"))
+            .copyOnDeath()
+            .sync((holder, to) -> holder == to, QuestData.STREAM_CODEC)
             .build()
     );
 

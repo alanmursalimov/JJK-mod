@@ -35,12 +35,14 @@ public class JJKFruits {
     public static final String MOD_ID = "jjkfruits";
     public static final Logger LOGGER = LoggerFactory.getLogger(JJKFruits.class);
 
-    public JJKFruits(IEventBus modBus) {
+    public JJKFruits(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        com.jjkfruits.core.JJKConfig.register(container);
         ModAttachments.register(modBus);
         ModBlocks.register(modBus);
         modBus.addListener(ModNetwork::register);
 
         SharedTechniques.init();
+        com.jjkfruits.start.StoryContent.init(modBus);
         // Character content. Each character owns its own registries and event listeners.
         GojoContent.init(modBus);
         SukunaContent.init(modBus);
@@ -57,6 +59,7 @@ public class JJKFruits {
         TojiContent.init(modBus);
         MahitoContent.init(modBus);
         SummonsContent.init(modBus);
+        com.jjkfruits.curse.CurseContent.init(modBus);
         com.jjkfruits.guardian.GuardianContent.init(modBus);
 
         CursedEvents.registerGameEvents(NeoForge.EVENT_BUS);

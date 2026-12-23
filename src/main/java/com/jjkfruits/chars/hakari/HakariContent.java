@@ -2,15 +2,12 @@ package com.jjkfruits.chars.hakari;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
-import com.jjkfruits.core.FruitBirth;
-import com.jjkfruits.core.FruitFanfare;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
 import com.jjkfruits.registry.ModBlocks;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,7 +28,7 @@ public final class HakariContent {
         MobCategory.MISC, b -> b.sized(1.6F, 3.6F).noLootTable().noSummon().fireImmune().clientTrackingRange(10).updateInterval(1));
 
     public static final DeferredItem<CursedFruitItem> HAKARI_FRUIT = ITEMS.registerItem("hakari_fruit",
-        p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.HAKARI, (pl, st) -> FruitFanfare.eat(pl, Sorcerer.HAKARI)));
+        p -> new CursedFruitItem(p, Sorcerer.HAKARI));
 
     /** Idle Death Gamble shell: green and gold, lit like a pachinko hall. */
     public static final DeferredBlock<DomainBlock> BARRIER = BLOCKS.registerBlock("hakari_barrier", DomainBlock::new,
@@ -51,7 +48,6 @@ public final class HakariContent {
         modBus.addListener(RegisterPayloadHandlersEvent.class, e ->
             // client handler is registered in HakariClient
             e.registrar("1").playToClient(HakariDomainPayload.TYPE, HakariDomainPayload.CODEC));
-        FruitBirth.register(Sorcerer.HAKARI, Items.GOLD_INGOT);
         HakariTechniques.init();
         HakariEvents.register(NeoForge.EVENT_BUS);
     }

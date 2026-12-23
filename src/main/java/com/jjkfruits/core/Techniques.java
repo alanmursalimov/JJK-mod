@@ -30,7 +30,43 @@ public final class Techniques {
     private static final List<Grant> GRANTS = new ArrayList<>();
     private static final List<PowerGrant> POWER_GRANTS = new ArrayList<>();
 
+    /** Mastery with every technique and the domain. */
+    public static final int MAX_TIER = 3;
+
+    /** Techniques a power has right after its trial. Everything else needs mastery (2), domains need 3. */
+    private static final java.util.Set<String> TRIAL_TECHNIQUES = java.util.Set.of(
+        "lapse_blue", "blink",
+        "dismantle", "cleave",
+        "todo_boogie_woogie",
+        "nanami_machete_slash",
+        "divine_dogs", "toad", "shadow_storage",
+        "copy", "mimicry", "copied_fireball", "copied_explosion", "copied_teleport",
+        "rough_energy",
+        "gavel",
+        "ember_insects", "fire_breath",
+        "lightning_strike",
+        "piercing_blood", "blood_edge",
+        "playful_cloud", "weapon_worm", "heavenly_dash",
+        "dont_move", "blast_away", "stop",
+        "idle_transfiguration");
+
     private Techniques() {
+    }
+
+    /** Mastery needed for this technique (1-3) by someone who owns its power. */
+    public static int tierOf(Technique t) {
+        if (t.owner == Sorcerer.SHARED) {
+            return 0;
+        }
+        if (t.isDomain()) {
+            return MAX_TIER;
+        }
+        return TRIAL_TECHNIQUES.contains(t.id) ? 1 : 2;
+    }
+
+    /** Highest mastery this power has: 3 with a domain, otherwise 2. */
+    public static int maxTier(Sorcerer s) {
+        return domainOf(s) != null ? MAX_TIER : 2;
     }
 
     public static <T extends Technique> T register(T technique) {
@@ -67,7 +103,12 @@ public final class Techniques {
         if (technique.owner == Sorcerer.SHARED && !SharedTechniques.hasCursedEnergy(data)) {
             return false;
         }
-        if (data.hasPowers(technique.owner)) {
+        if (technique.owner == Sorcerer.SHARED) {
+            // Healing with positive energy is advanced: a sorcerer without a mastered power only knows Infusion.
+            return !technique.id.equals("reverse_cursed_technique") || !data.borrowed().isEmpty()
+                || data.owned().stream().anyMatch(s -> s != Sorcerer.TOJI && data.tier(s) >= 2);
+        }
+        if (data.tier(technique.owner) >= tierOf(technique) || powerGranted(data, technique.owner)) {
             return true;
         }
         for (Grant g : GRANTS) {

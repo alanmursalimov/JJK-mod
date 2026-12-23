@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/first_sight",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.first_exorcism.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.first_exorcism.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

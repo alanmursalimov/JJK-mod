@@ -12,8 +12,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -28,8 +26,6 @@ public final class CursedEvents {
     }
 
     public static void registerGameEvents(IEventBus bus) {
-        bus.addListener(EntityLeaveLevelEvent.class, CursedEvents::onEntityLeave);
-        bus.addListener(EntityTickEvent.Pre.class, CursedEvents::onEntityTick);
         bus.addListener(CursedEvents::onPlayerTick);
         bus.addListener(CursedEvents::onLogin);
         bus.addListener(CursedEvents::onRespawn);
@@ -38,80 +34,12 @@ public final class CursedEvents {
         CursedInfusion.register(bus);
     }
 
-    /**
-     * How the fruits come into the world: a chest thrown into water becomes Gojo's fruit, a chest thrown into lava
-     * becomes Sukuna's. Only while that fruit does not exist yet and nobody holds its power; otherwise nothing
-     * happens (and the chest burns in lava as usual).
-     */
-    private static void onEntityTick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item) || !(item.level() instanceof ServerLevel level)
-            || !item.getItem().is(net.minecraft.world.item.Items.CHEST)) {
-            return;
-        }
-        net.minecraft.core.BlockPos pos = item.blockPosition();
-        net.minecraft.world.level.material.FluidState fluid = level.getFluidState(pos);
-        if (fluid.isEmpty()) {
-            fluid = level.getFluidState(net.minecraft.core.BlockPos.containing(item.getX(), item.getY() - 0.2, item.getZ()));
-        }
-        Sorcerer kind = fluid.is(net.minecraft.tags.FluidTags.WATER) ? Sorcerer.GOJO
-            : fluid.is(net.minecraft.tags.FluidTags.LAVA) ? Sorcerer.SUKUNA : null;
-        net.minecraft.world.entity.item.ItemEntity catalyst = null;
-        if (kind == Sorcerer.GOJO) {
-            // A catalyst item next to the chest in the water picks one of the newer fruits instead (FruitBirth).
-            for (net.minecraft.world.entity.item.ItemEntity other : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                    item.getBoundingBox().inflate(2.0), e -> e != item && e.isAlive() && FruitBirth.catalystFor(e.getItem()) != null)) {
-                catalyst = other;
-                kind = FruitBirth.catalystFor(other.getItem());
-                break;
-            }
-        }
-        if (kind == null || CursedFruitItem.of(kind) == null) {
-            return;
-        }
-        net.minecraft.world.item.ItemStack fruit = CursedFruitItem.mint(level.getServer(), CursedFruitItem.of(kind));
-        if (fruit == null) {
-            return;
-        }
-        if (catalyst != null) {
-            catalyst.getItem().shrink(1);
-            if (catalyst.getItem().isEmpty()) {
-                catalyst.discard();
-            }
-        }
-        item.getItem().shrink(1);
-        if (item.getItem().isEmpty()) {
-            item.discard();
-        }
-        net.minecraft.world.phys.Vec3 c = item.position().add(0, 0.3, 0);
-        net.minecraft.world.entity.item.ItemEntity born = new net.minecraft.world.entity.item.ItemEntity(level, c.x, c.y + 0.2, c.z, fruit);
-        born.setDeltaMovement(0, 0.35, 0);
-        born.setPickUpDelay(20);
-        level.addFreshEntity(born);
-        int color = kind.color;
-        FX.explode(level, FX.dust(color, 1.6F), c, 60, 0.4);
-        FX.burst(level, kind != Sorcerer.SUKUNA ? net.minecraft.core.particles.ParticleTypes.BUBBLE_POP : net.minecraft.core.particles.ParticleTypes.LAVA, c, 20, 0.4, 0.1);
-        FX.burst(level, net.minecraft.core.particles.ParticleTypes.END_ROD, c, 15, 0.3, 0.08);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5F, kind != Sorcerer.SUKUNA ? 1.6F : 0.6F);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, kind != Sorcerer.SUKUNA ? 1.8F : 0.7F);
-    }
-
-    /** The one valid fruit was destroyed (lava, cactus, despawn, the void): a new one may exist. */
-    private static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item
-            && item.getItem().getItem() instanceof CursedFruitItem fruit) {
-            net.minecraft.world.entity.Entity.RemovalReason reason = item.getRemovalReason();
-            if (reason == net.minecraft.world.entity.Entity.RemovalReason.KILLED || reason == net.minecraft.world.entity.Entity.RemovalReason.DISCARDED) {
-                FruitRegistry.get(level.getServer()).lose(fruit.sorcerer(), CursedFruitItem.serialOf(item.getItem()));
-            }
-        }
-    }
-
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         CursedData data = CursedData.get(player);
-        if (!data.hasAny()) {
+        if (!data.isSorcerer()) {
             if (data.consumeDirty()) {
                 CursedPowers.sync(player);
             }
@@ -128,8 +56,30 @@ public final class CursedEvents {
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            reconcile(player);
+            com.jjkfruits.start.StoryActions.beginStory(player);
             CursedPowers.refresh(player);
             CursedPowers.sync(player);
+        }
+    }
+
+    /**
+     * Powers against the world record: a power nobody is recorded for is claimed again, a power that was freed and
+     * taken by someone else while this player was away is lost.
+     */
+    private static void reconcile(ServerPlayer player) {
+        if (!JJKConfig.EXCLUSIVE_POWERS.get()) {
+            return;
+        }
+        FruitRegistry reg = FruitRegistry.get(player.level().getServer());
+        for (Sorcerer s : CursedData.get(player).owned()) {
+            java.util.UUID owner = reg.owner(s);
+            if (owner == null) {
+                reg.setOwner(s, player.getUUID());
+            } else if (!owner.equals(player.getUUID())) {
+                RemovePowersCommand.removePower(player, s);
+                player.sendSystemMessage(Component.translatable("message.jjkfruits.power_lost", CursedPowers.powerName(s)).withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 

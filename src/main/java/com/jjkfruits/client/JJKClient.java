@@ -64,7 +64,8 @@ public final class JJKClient {
     /** After the ring (or a long press): ignore the use key until it is physically released. */
     private static boolean useNeedsRelease;
 
-    public JJKClient(IEventBus modBus) {
+    public JJKClient(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        com.jjkfruits.client.fx.DomainVisuals.init(modBus, container);
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> {
             e.registerCategory(CATEGORY);
             e.register(USE);
@@ -95,6 +96,8 @@ public final class JJKClient {
         TojiClient.init(modBus);
         MahitoClient.init(modBus);
         SummonsClient.init(modBus);
+        com.jjkfruits.curse.client.CurseClient.init(modBus);
+        com.jjkfruits.client.story.StoryClient.init(modBus);
         com.jjkfruits.guardian.client.GuardianClient.init(modBus);
     }
 

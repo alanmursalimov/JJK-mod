@@ -24,7 +24,7 @@ public final class CursedHud {
             return;
         }
         CursedData data = CursedData.get(player);
-        if (!data.hasAny()) {
+        if (!data.isSorcerer()) {
             return;
         }
         Font font = mc.font;

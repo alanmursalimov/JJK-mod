@@ -1,0 +1,25 @@
+{
+  "parent": "jjkfruits:story/root",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "quest.jjkfruits.first_sight.title"
+    },
+    "description": {
+      "translate": "advancement.jjkfruits.story.first_sight.description"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ]
+}

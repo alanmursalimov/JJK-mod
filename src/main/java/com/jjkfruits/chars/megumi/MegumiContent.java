@@ -2,13 +2,10 @@ package com.jjkfruits.chars.megumi;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
-import com.jjkfruits.core.FruitBirth;
-import com.jjkfruits.core.FruitFanfare;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
 import com.jjkfruits.registry.ModBlocks;
 
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -22,7 +19,7 @@ public final class MegumiContent {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(JJKFruits.MOD_ID);
 
     public static final DeferredItem<CursedFruitItem> MEGUMI_FRUIT = ITEMS.registerItem("megumi_fruit",
-        p -> new CursedFruitItem(CursedFruitItem.fruitProperties(p), Sorcerer.MEGUMI, (pl, st) -> FruitFanfare.eat(pl, Sorcerer.MEGUMI)));
+        p -> new CursedFruitItem(p, Sorcerer.MEGUMI));
 
     /** Chimera Shadow Garden barrier: black shadow wall. */
     public static final DeferredBlock<DomainBlock> SHADOW_BARRIER = BLOCKS.registerBlock("megumi_shadow_barrier", DomainBlock::new,
@@ -37,7 +34,6 @@ public final class MegumiContent {
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
         BLOCKS.register(modBus);
-        FruitBirth.register(Sorcerer.MEGUMI, Items.BONE);
         MegumiTechniques.init();
         MegumiEvents.register(NeoForge.EVENT_BUS);
     }
