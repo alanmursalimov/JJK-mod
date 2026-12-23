@@ -483,15 +483,17 @@ public final class GuideScreen extends Screen {
                 f.buttons(button("open_" + q.id(), tr("story.open_page"), () -> show(Tab.POWERS, q.power())));
             }
         }
-        if (quests.done.contains(Quests.AWAKENING)) {
+        boolean away = Minecraft.getInstance().level.dimension() == Site.LEVEL;
+        boolean awake = quests.done.contains(Quests.AWAKENING);
+        if (awake || away) {
             f.gap(6);
             f.need(36);
             f.heading(tr("travel"), StoryArt.INK);
             List<StoryButton> roads = new ArrayList<>();
-            for (Site site : Site.values()) {
+            for (Site site : awake ? Site.values() : new Site[0]) {
                 roads.add(travel(site.name().toLowerCase(Locale.ROOT)));
             }
-            if (Minecraft.getInstance().level.dimension() == Site.LEVEL) {
+            if (away) {
                 roads.add(travel("home"));
             }
             f.buttons(roads.toArray(StoryButton[]::new));

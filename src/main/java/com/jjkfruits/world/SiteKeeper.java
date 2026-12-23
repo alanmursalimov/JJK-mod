@@ -32,6 +32,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
@@ -74,6 +75,9 @@ public final class SiteKeeper {
             BLASTED.clear();
         });
         bus.addListener(PlayerInteractEvent.RightClickBlock.class, e -> {
+            if (forbids(e.getEntity()) && e.getLevel().getBlockState(e.getPos()).getBlock() instanceof FlowerPotBlock) {
+                e.setUseBlock(net.minecraft.util.TriState.FALSE); // else the plant goes straight into the inventory
+            }
             Item item = e.getItemStack().getItem();
             if (forbids(e.getEntity()) && (item instanceof BlockItem || item instanceof BucketItem || item instanceof FlintAndSteelItem || item instanceof FireChargeItem
                 || item instanceof ArmorStandItem || item instanceof HangingEntityItem)) {
@@ -118,15 +122,19 @@ public final class SiteKeeper {
     }
 
     /** Every block change in the story dimension ends up here (mixin.LevelChunkMixin). */
-    public static void changed(ServerLevel level, BlockPos pos) {
+    public static void changed(ServerLevel level, BlockPos pos, BlockState from, BlockState to) {
         Site site = placing ? null : Site.at(level, pos);
-        if (site != null) {
+        // An opened door or a domain that puts everything back is no damage to the city.
+        if (site != null && to != site.original(pos) && (site.safe || !from.is(to.getBlock()) && !DomainManager.isOwnedBlock(level, pos))) {
             SiteDamage.get(level).changed(site, SectionPos.asLong(pos), level.getGameTime());
         }
     }
 
     private static void tick(ServerLevel level) {
         SiteDamage damage = SiteDamage.get(level);
+        if (damage.isDirty() && level.getGameTime() % 20 == 0) {
+            level.getDataStorage().scheduleSave(); // chunks are saved within seconds: a crash must not forget their damage
+        }
         for (Site site : Site.values()) {
             SiteDamage.Entry e = damage.of(site);
             if (e.sections.isEmpty() || level.getGameTime() - e.since < site.rebuildAfter || !quiet(level, site)) {
@@ -152,7 +160,10 @@ public final class SiteKeeper {
         }
     }
 
-    /** Operators: rebuild as soon as it is quiet, or let the three days start again. Returns the number of damaged sections. */
+    /**
+     * Operators: rebuild as soon as it is quiet, or let the three days start again. Returns the number of damaged
+     * sections. {@code now} goes through the whole site, so it also brings an old world up to a newer blueprint.
+     */
     public static int setTimer(ServerLevel level, boolean now) {
         SiteDamage damage = SiteDamage.get(level);
         int sections = 0;
@@ -161,6 +172,13 @@ public final class SiteKeeper {
             sections += e.sections.size();
             e.since = level.getGameTime() - (now ? site.rebuildAfter : 0);
             e.rebuilding = false;
+            for (int y = 0; now && y < site.canvas().sy; y += 16) {
+                for (int x = 0; x < site.sizeX; x += 16) {
+                    for (int z = 0; z < site.sizeZ; z += 16) {
+                        e.sections.add(SectionPos.asLong(new BlockPos(site.x0 + x, Site.BASE_Y + y, z)));
+                    }
+                }
+            }
         }
         damage.setDirty();
         return sections;

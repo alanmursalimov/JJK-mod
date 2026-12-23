@@ -43,7 +43,8 @@ public class MalevolentShrineDomain extends Domain {
     private final float slashDamage;
     private final Direction front;
     private final boolean open;
-    private final Vec3 castFrom;
+    /** Free ground for whoever must leave the shrine when it ends. */
+    private Vec3 castFrom;
     /** The roof top was inside rock before the shrine cleared it: that rock comes back. */
     private boolean buried;
 
@@ -92,6 +93,12 @@ public class MalevolentShrineDomain extends Domain {
     protected void decorate() {
         Vec3 top = this.centerVec.add(0, ShrineBuilder.TOP, 0);
         if (caster() instanceof ServerPlayer p) {
+            // A closed domain that just lost to this one may have put rock back around the caster: go up from there.
+            int up = 0;
+            while (up < this.level.getHeight() && !this.level.noCollision(p, p.getBoundingBox().move(0, up, 0))) {
+                up++;
+            }
+            this.castFrom = p.position().add(0, up, 0);
             this.buried = !this.level.noCollision(p, p.getBoundingBox().move(top.subtract(p.position())));
         }
         if (this.open) {

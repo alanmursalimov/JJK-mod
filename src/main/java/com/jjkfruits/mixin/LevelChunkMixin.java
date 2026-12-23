@@ -24,7 +24,7 @@ public abstract class LevelChunkMixin {
     @Inject(method = "setBlockState", at = @At("RETURN"))
     private void jjkfruits$noticeDamage(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> cir) {
         if (cir.getReturnValue() != null && this.level instanceof ServerLevel server && server.dimension() == Site.LEVEL) {
-            SiteKeeper.changed(server, pos);
+            SiteKeeper.changed(server, pos, cir.getReturnValue(), state);
         }
     }
 }

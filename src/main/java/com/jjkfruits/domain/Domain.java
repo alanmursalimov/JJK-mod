@@ -504,7 +504,8 @@ public abstract class Domain {
     }
 
     private boolean replaceable(BlockPos pos, BlockState current) {
-        return this.level.getBlockEntity(pos) == null && (current.getDestroySpeed(this.level, pos) >= 0.0F || current.getBlock() instanceof DomainBlock);
+        return this.level.getBlockEntity(pos) == null && (current.getDestroySpeed(this.level, pos) >= 0.0F || current.getBlock() instanceof DomainBlock
+            || current.is(net.minecraft.world.level.block.Blocks.LIGHT));
     }
 
     public boolean ownsBlock(BlockPos pos) {

@@ -18,6 +18,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -60,6 +62,7 @@ public final class SiteTravel {
                     ServerLevel level = player.level().getServer().getLevel(Site.LEVEL);
                     if (level != null) {
                         arrive(player, level, site.arrival(), site.arrivalYaw());
+                        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false)); // the plaza may be a hole right now
                     }
                 }
                 return;
@@ -96,10 +99,11 @@ public final class SiteTravel {
         level.playSound(null, player.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 0.6F);
     }
 
-    /** Beyond the edge there is nothing: bring them back to the entrance. */
+    /** Beyond the edge there is nothing, and a wall may be rebuilt around someone who was offline: back to the entrance. */
     private static void keepInside(ServerPlayer p) {
         Site site = Site.at(p.level(), p.getX(), p.getZ());
-        if (site != null && p.getY() > Site.BASE_Y - 8) {
+        boolean walled = p.isInWall() && DomainManager.trappingDomain(p) == null;
+        if (site != null && p.getY() > Site.BASE_Y - 8 && !walled) {
             return;
         }
         Site near = site != null ? site : p.getX() < Site.SHIBUYA.x0 / 2.0 ? Site.CAMPUS : Site.SHIBUYA;
