@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -36,11 +38,14 @@ public class MalevolentShrineDomain extends Domain {
     public static final double OPEN_PUSH_RANGE = 24.0;
     /** Open shrine: the shrine's own space (cleared, then built; protected while the domain stands). */
     public static final int OPEN_FOOTPRINT = 10;
-    public static final int OPEN_CLEAR_HEIGHT = 11;
+    public static final int OPEN_CLEAR_HEIGHT = ShrineBuilder.TOP + 3;
 
     private final float slashDamage;
     private final Direction front;
     private final boolean open;
+    private final Vec3 castFrom;
+    /** The roof top was inside rock before the shrine cleared it: that rock comes back. */
+    private boolean buried;
 
     /** Closed (barrier) shrine, used by the mindscape boss. */
     public MalevolentShrineDomain(ServerLevel level, LivingEntity caster, int radius, int duration, float slashDamage) {
@@ -53,6 +58,7 @@ public class MalevolentShrineDomain extends Domain {
     public MalevolentShrineDomain(ServerLevel level, LivingEntity caster, int radius, int duration, float slashDamage, boolean open) {
         super(level, caster, Sorcerer.SUKUNA, radius, duration);
         this.slashDamage = slashDamage;
+        this.castFrom = caster.position();
         this.front = caster.getDirection();
         this.open = open;
     }
@@ -84,6 +90,10 @@ public class MalevolentShrineDomain extends Domain {
 
     @Override
     protected void decorate() {
+        Vec3 top = this.centerVec.add(0, ShrineBuilder.TOP, 0);
+        if (caster() instanceof ServerPlayer p) {
+            this.buried = !this.level.noCollision(p, p.getBoundingBox().move(top.subtract(p.position())));
+        }
         if (this.open) {
             // No barrier and no floor: clear the shrine's space in the terrain (restored when the domain closes).
             BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
@@ -98,7 +108,15 @@ public class MalevolentShrineDomain extends Domain {
                 }
             }
         }
-        ShrineBuilder.build(this::place, this.center, this.front);
+        ShrineBuilder.build(this::place, this.center, this.front, false);
+        if (caster() instanceof ServerPlayer p) {
+            if (this.level.noCollision(p, p.getBoundingBox().move(top.subtract(p.position())))) { // unbreakable or protected blocks stay
+                p.stopRiding();
+                p.teleportTo(top.x, top.y, top.z);
+                p.setDeltaMovement(Vec3.ZERO);
+                p.resetFallDistance();
+            }
+        }
         FX.explode(this.level, FX.dust(SukunaFX.CURSED_RED, 2.0F), this.centerVec.add(0, 3, 0), 80, 0.8);
     }
 
@@ -116,8 +134,36 @@ public class MalevolentShrineDomain extends Domain {
         FX.shakeAround(this.level, c, this.radius + 8, 0.8F, 20);
     }
 
+    /** The roof goes away under the caster's feet: let them glide down, or bring them out before rock closes around them. */
+    @Override
+    protected void onCollapse() {
+        if (!(caster() instanceof ServerPlayer p)) {
+            return;
+        }
+        p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false));
+        if (inShrine(p) && (this.buried || !this.level.noCollision(p))) {
+            bringOut(p);
+        }
+    }
+
+    private boolean inShrine(ServerPlayer p) {
+        Vec3 off = p.position().subtract(this.centerVec);
+        return this.open && Math.max(Math.abs(off.x), Math.abs(off.z)) <= OPEN_FOOTPRINT + 1 && off.y > -1 && off.y < OPEN_CLEAR_HEIGHT + 4;
+    }
+
+    private void bringOut(ServerPlayer p) {
+        p.teleportTo(this.castFrom.x, this.castFrom.y, this.castFrom.z);
+        p.resetFallDistance();
+    }
+
     @Override
     protected void onClosed() {
+        onCollapse(); // a clash closes it at once
+        for (ServerPlayer p : this.level.players()) {
+            if (!p.isSpectator() && inShrine(p) && !this.level.noCollision(p)) {
+                bringOut(p); // the terrain is back, around whoever stood on the platform
+            }
+        }
         if (caster() instanceof ServerPlayer p) {
             CursedData.get(p).setCooldown(CursedPowers.BURNOUT, this.level.getGameTime(), 100);
         }

@@ -22,14 +22,18 @@ public final class ShrineBuilder {
     /** Half-size of the square platform. Standing on it (Chebyshev distance) is the safe zone. */
     public static final int PLATFORM = 4;
 
+    /** Height of the flat roof top above {@code c}. */
+    public static final int TOP = 9;
+
     private ShrineBuilder() {
     }
 
     /**
      * @param c       the platform centre at foot level (the platform itself is one block below)
      * @param front   the direction the gate faces
+     * @param crowned lantern spire on the roof; without it the top is flat, for the one who stands there ({@link #TOP})
      */
-    public static void build(BiConsumer<BlockPos, BlockState> placer, BlockPos c, Direction front) {
+    public static void build(BiConsumer<BlockPos, BlockState> placer, BlockPos c, Direction front, boolean crowned) {
         int y0 = c.getY();
         // platform
         for (int dx = -PLATFORM; dx <= PLATFORM; dx++) {
@@ -66,8 +70,10 @@ public final class ShrineBuilder {
             }
             eaves(placer, c, y, h + 1, tier % 2 == 0 ? Blocks.NETHER_BRICK_STAIRS.defaultBlockState() : Blocks.RED_NETHER_BRICK_STAIRS.defaultBlockState());
         }
-        placer.accept(c.offset(0, 9, 0), Blocks.RED_NETHER_BRICK_WALL.defaultBlockState());
-        placer.accept(c.offset(0, 10, 0), Blocks.SOUL_LANTERN.defaultBlockState());
+        if (crowned) {
+            placer.accept(c.offset(0, TOP, 0), Blocks.RED_NETHER_BRICK_WALL.defaultBlockState());
+            placer.accept(c.offset(0, TOP + 1, 0), Blocks.SOUL_LANTERN.defaultBlockState());
+        }
         // fangs under the lowest eave: the roof becomes a jaw
         BlockState fang = Blocks.POINTED_DRIPSTONE.defaultBlockState()
             .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN)

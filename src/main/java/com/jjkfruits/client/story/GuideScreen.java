@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -24,8 +25,10 @@ import com.jjkfruits.quest.QuestData;
 import com.jjkfruits.quest.QuestEngine;
 import com.jjkfruits.quest.Quests;
 import com.jjkfruits.relic.RelicItem;
+import com.jjkfruits.world.Site;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -267,7 +270,7 @@ public final class GuideScreen extends Screen {
             sb.append('|').append(s.name()).append(data.tier(s));
         }
         return sb.append('/').append(new TreeSet<>(quests.active.keySet())).append(new TreeSet<>(quests.done))
-            .append(RelicItem.eaten(data) >= RelicItem.NEEDED).toString();
+            .append(RelicItem.pending(data)).toString();
     }
 
     @Override
@@ -449,6 +452,13 @@ public final class GuideScreen extends Screen {
         }
     }
 
+    private StoryButton travel(String where) {
+        return button("travel_" + where, tr("travel." + where), () -> {
+            ask("travel", where);
+            onClose();
+        });
+    }
+
     private void writeStory(Flow f, QuestData quests) {
         f.title(tr("tab.story"), StoryArt.INK);
         List<Quest> story = Quests.all().stream().filter(Quest::isStory).toList();
@@ -472,6 +482,19 @@ public final class GuideScreen extends Screen {
                 objectives(f, q, true, false);
                 f.buttons(button("open_" + q.id(), tr("story.open_page"), () -> show(Tab.POWERS, q.power())));
             }
+        }
+        if (quests.done.contains(Quests.AWAKENING)) {
+            f.gap(6);
+            f.need(36);
+            f.heading(tr("travel"), StoryArt.INK);
+            List<StoryButton> roads = new ArrayList<>();
+            for (Site site : Site.values()) {
+                roads.add(travel(site.name().toLowerCase(Locale.ROOT)));
+            }
+            if (Minecraft.getInstance().level.dimension() == Site.LEVEL) {
+                roads.add(travel("home"));
+            }
+            f.buttons(roads.toArray(StoryButton[]::new));
         }
         f.newPage();
         f.title(tr("story.chapters"), StoryArt.INK);
@@ -569,7 +592,7 @@ public final class GuideScreen extends Screen {
         f.gap(3);
         f.text(tr("power." + s.key()), StoryArt.INK);
         List<StoryButton> top = new ArrayList<>(List.of(button("back", tr("power.back"), () -> show(Tab.POWERS, null))));
-        if (s == Sorcerer.SUKUNA && !data.has(s) && RelicItem.eaten(data) >= RelicItem.NEEDED) {
+        if (s == Sorcerer.SUKUNA && !data.has(s) && RelicItem.pending(data)) {
             top.add(button("mindscape", tr("quest.mindscape"), () -> {
                 ask("mindscape", "");
                 onClose();

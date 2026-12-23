@@ -5,6 +5,8 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.FruitRegistry;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.StartPath;
+import com.jjkfruits.world.Site;
+import com.jjkfruits.world.SiteKeeper;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -14,11 +16,12 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** Operator tools: /jjk quest finish|reset &lt;player&gt; ..., /jjk free &lt;power&gt; (a holder who no longer plays). */
+/** Operator tools: /jjk quest finish|reset &lt;player&gt; ..., /jjk free &lt;power&gt; (a holder who no longer plays), /jjk rebuild now|later. */
 public final class QuestCommands {
     private QuestCommands() {
     }
@@ -32,6 +35,9 @@ public final class QuestCommands {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Quests.all().stream().map(Quest::id), b))
                         .executes(QuestCommands::finish))))
                 .then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player()).executes(QuestCommands::reset))))
+            .then(Commands.literal("rebuild")
+                .then(Commands.literal("now").executes(c -> rebuild(c, true)))
+                .then(Commands.literal("later").executes(c -> rebuild(c, false))))
             .then(Commands.literal("free").then(Commands.argument("power", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(Sorcerer.values()).filter(Sorcerer::isFruit).map(Sorcerer::key), b))
                 .executes(QuestCommands::free)))));
@@ -64,6 +70,13 @@ public final class QuestCommands {
         return 1;
     }
 
+    private static int rebuild(CommandContext<CommandSourceStack> ctx, boolean now) {
+        ServerLevel level = ctx.getSource().getServer().getLevel(Site.LEVEL);
+        int sections = level == null ? 0 : SiteKeeper.setTimer(level, now);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.jjkfruits.rebuild." + (now ? "now" : "later"), sections), true);
+        return sections;
+    }
+
     /** Frees a power. An offline holder keeps it unless someone else earns it before they return (CursedEvents#reconcile). */
     private static int free(CommandContext<CommandSourceStack> ctx) {
         Sorcerer s = null;
@@ -78,6 +91,9 @@ public final class QuestCommands {
             return 0;
         }
         Sorcerer power = s;
+        if (s == Sorcerer.SUKUNA) {
+            com.jjkfruits.sukuna.trial.SukunaTrial.cancelReserved(ctx.getSource().getServer());
+        }
         ServerPlayer holder = reg.owner(s) == null ? null : ctx.getSource().getServer().getPlayerList().getPlayer(reg.owner(s));
         if (holder != null) {
             com.jjkfruits.core.RemovePowersCommand.removePower(holder, power);

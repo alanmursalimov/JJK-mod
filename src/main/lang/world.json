@@ -1,0 +1,13 @@
+{
+  "message.jjkfruits.travel_locked": "The academy only opens its gate after your awakening.",
+  "message.jjkfruits.travel_not_now": "Not now: you can't leave in the middle of this.",
+  "message.jjkfruits.veil": "The veil turns you back.",
+  "message.jjkfruits.rebuild_start": "The barrier masters are putting Shibuya back together.",
+  "message.jjkfruits.rebuild_done": "Shibuya stands again.",
+  "guide.jjkfruits.travel": "Travel",
+  "guide.jjkfruits.travel.campus": "Kagaribi Academy",
+  "guide.jjkfruits.travel.shibuya": "Shibuya",
+  "guide.jjkfruits.travel.home": "Go back",
+  "command.jjkfruits.rebuild.now": "Rebuilding %s damaged sections as soon as nobody fights there.",
+  "command.jjkfruits.rebuild.later": "%s damaged sections: the three days start again now."
+}

@@ -5,13 +5,15 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "EntityMixin",
+    "LevelChunkMixin",
     "ItemParserStateMixin",
     "DisplayAccessor",
     "BlockDisplayAccessor"
   ],
   "client": [
     "client.MinecraftMixin",
-    "client.HakariDanceMixin"
+    "client.HakariDanceMixin",
+    "client.HandSignMixin"
   ],
   "injectors": {
     "defaultRequire": 1

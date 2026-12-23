@@ -12,16 +12,26 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
   different; the guide book says exactly what to do.
 - **Limits:** up to 3 powers per player, and one holder per power in the world (server config `exclusivePowers`, `maxPowers`
   in `serverconfig/jjkfruits-server.toml`).
-- **Sukuna's power:** cursed spirits sometimes drop **finger relics** (6% grade 4, 20% grade 3). Eat 10. The 3rd lends you
-  Dismantle, the 6th Cleave, and after the 10th his shadow (220 HP boss) waits in the mindscape. If you lose, you keep your
-  progress and can go back from the guide book.
+- **Sukuna's power:** cursed spirits sometimes drop **finger relics** (12% grade 4, 40% grade 3). There are 20. **Every finger
+  you eat starts a fight against him** in the mindscape: 30 HP and slow at the first, 400 HP at the twentieth, with new
+  attacks on the way (Spiderweb at 4, a second phase at 6, dashes at 8, Fuga at 11, combos at 13, his domain at 15, the World
+  Cutting Slash at 18, his domain twice at 20). Beating the 5th finger lends you Dismantle, the 12th Cleave, the 20th gives
+  you his power. If you lose (or need longer than 10 minutes) you live, with the health you came in with, and a minute later you can try for the same finger again (guide book, or use any finger).
+- **While you fight inside, he walks outside in your place**, as strong as the finger. He attacks players within 48 blocks
+  first, then anything alive, and tears up the terrain within 64 blocks. **That damage is permanent** in normal worlds
+  (chests stay, and so does everything when the mob griefing rule is off), so eat fingers far from home. Killing him outside
+  only ends the rampage; he vanishes when your fight ends.
 - **Duo:** `/duo invite <player>`, `/duo accept`, `/duo leave` (up to 4). Members within 64 blocks share quest progress.
 - **Cursed spirits** hunt sorcerers at night in the overworld: **Mumbler** (grade 4, hops and spits), **Stairling** (grade 4,
   climbs walls, attacks from behind) and **Lampwick** (grade 3, goes dark, slips behind you and flares).
+- **Travel** (guide book, after Awakening, not during a fight): **Kagaribi Academy**, where nothing can be broken, and
+  **Shibuya**, where everything can, even with mob griefing off. Shibuya is rebuilt from the ground up 3 in-game days
+  (1 hour of real time) after the first damage, once nobody fights there. Nothing can be built or looted in either place.
+  Cursed spirits roam Shibuya at night. *Go back* returns you to where you left.
 - **Old worlds:** powers you already had stay, fully mastered. Old fruits are only keepsakes now.
 - **Operators:** `/jjk give|remove <power|all> [players]`, `/jjk energy [amount]`, `/jjk cooldowns`, `/jjk list`,
   `/jjk quest finish <player> <quest>`, `/jjk quest reset <player>` (back to the start screen), `/jjk free <power>` (when its
-  holder no longer plays).
+  holder no longer plays), `/jjk rebuild now|later` (Shibuya).
 - **`/removepowers [power]`** gives up all of your own powers, or one.
 - Client config: `simpleVisuals` (block look instead of domain shaders, for shader packs) and `reducedFlashes`.
 - Several powers: hold R for the ring, G/H cycle techniques, V opens the domain. Gojo's and Sukuna's powers together give a
@@ -70,7 +80,8 @@ Max cursed energy: 5000 (regenerates 60 per second).
   arrow now flies about three times as far (roughly 190 blocks).
 - **World Cutting Slash**: goes through Infinity and cuts a thin plane through every block in its path
   (54 blocks long, 14 wide; even obsidian, but not bedrock or chests). Domain Amplification.
-- **Malevolent Shrine** (domain): an **open** domain with no barrier. The shrine appears around you and its slashes
+- **Malevolent Shrine** (domain): an **open** domain with no barrier. The shrine rises under you and lifts you onto its flat roof, the sky
+  turns blood red for everyone near, and its slashes
   hit every living thing within **200 blocks**, except on the shrine platform. Knockback grows near the shrine,
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
 
@@ -376,6 +387,10 @@ cursed energy through your weapon, press again to stop.
   the blade (everyone nearby sees it). Infused hits burst with soul flames and a dark slash trace.
 - Works with Sukuna's four arms: the whole four-arm strike is infused (an off-hand weapon counts for Sukuna).
 - Mining tools (pickaxes, shovels, hoes) are not weapons.
+
+### Hand signs
+Every domain starts with its sorcerer's own hand sign, held for 1.5 seconds and seen by everyone near. You are slow and can use
+nothing else meanwhile. Dying, being paralysed or leaving the dimension breaks the sign; it then costs nothing.
 
 ### Releasing a domain
 Press **V** again while your domain is open to release it: it crumbles from the outside in over about a second (free, with

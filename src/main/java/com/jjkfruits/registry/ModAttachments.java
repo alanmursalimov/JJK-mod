@@ -3,6 +3,7 @@ package com.jjkfruits.registry;
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.quest.QuestData;
+import com.jjkfruits.sukuna.trial.TrialData;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -30,6 +31,15 @@ public final class ModAttachments {
             .serialize(QuestData.CODEC.fieldOf("data"))
             .copyOnDeath()
             .sync((holder, to) -> holder == to, QuestData.STREAM_CODEC)
+            .build()
+    );
+
+    /** Where the player was before travelling to the story dimension. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<TrialData>> CAME_FROM = ATTACHMENT_TYPES.register(
+        "came_from",
+        () -> AttachmentType.builder(() -> TrialData.NONE)
+            .serialize(TrialData.CODEC.fieldOf("from"))
+            .copyOnDeath()
             .build()
     );
 

@@ -125,6 +125,9 @@ public final class VolcanoTask implements JogoTasks.Task {
     }
 
     private void set(BlockPos p, BlockState state) {
+        if (DomainManager.isProtected(this.level, p)) {
+            return;
+        }
         this.saved.putIfAbsent(p.immutable(), this.level.getBlockState(p));
         this.level.setBlock(p, state, 3);
     }

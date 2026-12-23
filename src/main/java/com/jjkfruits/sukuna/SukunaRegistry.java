@@ -33,7 +33,7 @@ public final class SukunaRegistry {
     /** The King of Curses' shadow, the mindscape boss. */
     public static final DeferredHolder<EntityType<?>, EntityType<SukunaShadow>> SUKUNA_SHADOW = ENTITIES.registerEntityType(
         "sukuna_shadow", SukunaShadow::new, MobCategory.MONSTER,
-        b -> b.sized(0.7F, 2.3F).eyeHeight(2.05F).fireImmune().noLootTable().clientTrackingRange(10));
+        b -> b.sized(0.7F, 2.3F).eyeHeight(2.05F).fireImmune().noLootTable().noSave().clientTrackingRange(10));
 
     /** Lower arm slot contents: saved, synced to everyone (held items are rendered), dropped on death unless keepInventory. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ArmsData>> ARMS = ATTACHMENTS.register("sukuna_arms",

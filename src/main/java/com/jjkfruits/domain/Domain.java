@@ -117,6 +117,10 @@ public abstract class Domain {
     protected void onOpened() {
     }
 
+    /** The domain starts to crumble. Not called when it closes at once. */
+    protected void onCollapse() {
+    }
+
     protected void onClosed() {
     }
 
@@ -425,6 +429,7 @@ public abstract class Domain {
         this.collapseIndex = this.collapseOrder.size() - 1;
         this.collapseAge = 0;
         enter(Phase.COLLAPSE);
+        onCollapse();
     }
 
     private void collapseStep() {

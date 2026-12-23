@@ -1,5 +1,9 @@
 package com.jjkfruits.core;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
@@ -15,6 +19,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 /** Game-bus events shared by both characters. */
 public final class CursedEvents {
@@ -32,6 +37,28 @@ public final class CursedEvents {
         bus.addListener(CursedEvents::onChangeDimension);
         bus.addListener(CursedEvents::onBlackFlash);
         CursedInfusion.register(bus);
+        bus.addListener(LivingDamageEvent.Post.class, e -> {
+            if (e.getSource().getEntity() instanceof LivingEntity attacker && attacker != e.getEntity()) {
+                markFight(attacker);
+                markFight(e.getEntity());
+            }
+        });
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> LAST_FIGHT.remove(e.getEntity().getUUID()));
+    }
+
+    /** Server tick at which a player last hurt someone or was hurt by someone, with whatever weapon or technique. */
+    private static final Map<UUID, Integer> LAST_FIGHT = new HashMap<>();
+
+    private static void markFight(LivingEntity e) {
+        if (e instanceof ServerPlayer p) {
+            LAST_FIGHT.put(p.getUUID(), p.level().getServer().getTickCount());
+        }
+    }
+
+    public static boolean fought(ServerPlayer p, int ticks) {
+        Integer last = LAST_FIGHT.get(p.getUUID());
+        int now = p.level().getServer().getTickCount();
+        return last != null && last <= now && now - last < ticks; // a later tick is from an earlier world
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

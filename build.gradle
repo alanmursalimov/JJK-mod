@@ -96,3 +96,8 @@ tasks.named('processResources', ProcessResources).configure {
         out.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(merged)), 'UTF-8')
     }
 }
+
+// macOS file syncing leaves numbered copies ("JJKFruits 2.class") in build/: a second @Mod class would break loading.
+tasks.withType(Jar).configureEach {
+    exclude '**/* [0-9]*'
+}

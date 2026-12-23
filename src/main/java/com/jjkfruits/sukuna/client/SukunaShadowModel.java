@@ -56,7 +56,7 @@ public class SukunaShadowModel extends HumanoidModel<SukunaShadowRenderState> {
         }
         float pulse = Mth.sin(age * 0.6F) * 0.05F;
         switch (state.attackState) {
-            case SukunaShadow.DISMANTLE -> {
+            case SukunaShadow.DISMANTLE, SukunaShadow.WORLD_SLASH -> {
                 this.rightArm.xRot = -1.5F + pulse;
                 this.leftArm.xRot = -1.5F - pulse;
                 this.rightArm.yRot = -0.15F;

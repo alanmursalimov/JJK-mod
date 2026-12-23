@@ -167,7 +167,7 @@ public abstract class CurseBase extends Monster {
 
     /** Chance to have swallowed one of the king's relics. */
     protected float relicChance() {
-        return this.grade().atLeast(CurseGrade.THREE) ? 0.20F : 0.06F;
+        return this.grade().atLeast(CurseGrade.THREE) ? 0.40F : 0.12F;
     }
 
     @Override

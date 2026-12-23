@@ -53,7 +53,8 @@ public final class RemovePowersCommand {
             CursedData.get(player).removeVar(com.jjkfruits.summons.entity.Mahoraga.TAMED_VAR);
         }
         if (s == Sorcerer.SUKUNA) {
-            CursedData.get(player).removeVar(com.jjkfruits.relic.RelicItem.EATEN);
+            com.jjkfruits.sukuna.trial.SukunaTrial.cancel(player);
+            com.jjkfruits.relic.RelicItem.forget(CursedData.get(player));
         }
         CursedPowers.revoke(player, s);
         com.jjkfruits.quest.QuestEngine.forget(player, s);

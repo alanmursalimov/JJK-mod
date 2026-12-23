@@ -43,6 +43,7 @@ public class JJKFruits {
 
         SharedTechniques.init();
         com.jjkfruits.start.StoryContent.init(modBus);
+        com.jjkfruits.world.WorldContent.init(modBus);
         // Character content. Each character owns its own registries and event listeners.
         GojoContent.init(modBus);
         SukunaContent.init(modBus);

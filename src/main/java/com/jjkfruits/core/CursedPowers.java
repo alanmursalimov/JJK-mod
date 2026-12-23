@@ -6,6 +6,7 @@ import java.util.function.ToDoubleBiFunction;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.domain.HandSign;
 import com.jjkfruits.registry.ModAttachments;
 
 import net.minecraft.core.BlockPos;
@@ -190,8 +191,19 @@ public final class CursedPowers {
         return (float) (technique.cost(player, data) * factor);
     }
 
-    /** Full server-side use flow: ownership, paralysis, cooldown, energy, then activate. */
+    /** Full server-side use flow: ownership, paralysis, cooldown, energy, hand sign for a domain, then activate. */
     public static void tryUse(ServerPlayer player, Technique technique) {
+        if (!HandSign.isForming(player)) { // the hands are busy
+            use(player, technique, false);
+        }
+    }
+
+    /** The hand sign is complete: the domain opens now if everything still allows it. */
+    public static void finishSign(ServerPlayer player, Technique domain) {
+        use(player, domain, true);
+    }
+
+    private static void use(ServerPlayer player, Technique technique, boolean signed) {
         CursedData data = CursedData.get(player);
         if (data.path() == StartPath.UNCHOSEN || !Techniques.canUse(data, technique) || player.isSpectator() || !player.isAlive()) {
             return;
@@ -224,6 +236,10 @@ public final class CursedPowers {
         float cost = switchingOff ? 0.0F : costFor(player, technique, data);
         if (!player.isCreative() && data.energy < cost) {
             player.sendOverlayMessage(Component.translatable("message.jjkfruits.no_energy").withStyle(net.minecraft.ChatFormatting.GRAY));
+            return;
+        }
+        if (technique.isDomain() && !signed) {
+            HandSign.begin(player, technique);
             return;
         }
         if (technique.activate(player, data)) {
@@ -299,7 +315,7 @@ public final class CursedPowers {
         if (DomainManager.isProtected(level, pos)) {
             return false;
         }
-        return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+        return com.jjkfruits.world.SiteKeeper.isArena(level, pos) || level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
     }
 
     public static boolean isSorcerer(Player player) {

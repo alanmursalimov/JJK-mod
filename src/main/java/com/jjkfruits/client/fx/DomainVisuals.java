@@ -29,6 +29,8 @@ public final class DomainVisuals {
     private static final int COLLAPSE_TIMEOUT = 60;
 
     private static final Map<Integer, DomainStatePayload> ACTIVE = new HashMap<>();
+    /** How many ticks a collapsing domain had been open. */
+    private static final Map<Integer, Long> OPEN_FOR = new HashMap<>();
     /** The level the domains belong to: a new one starts empty. */
     private static ClientLevel level;
 
@@ -41,6 +43,7 @@ public final class DomainVisuals {
         modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(DomainStatePayload.TYPE, (p, ctx) -> receive(p)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         EndlessDepthVisual.init(modBus);
+        BloodSkyVisual.init(modBus);
     }
 
     /** Every known domain in the current level. */
@@ -53,12 +56,21 @@ public final class DomainVisuals {
         return Math.max(0.0F, in.getGameTime() - d.since() + partialTick);
     }
 
+    /** A long time if this client never saw it open. */
+    static long openFor(DomainStatePayload collapsing) {
+        return OPEN_FOR.getOrDefault(collapsing.id(), Long.MAX_VALUE);
+    }
+
     private static void receive(DomainStatePayload p) {
         dropOldLevel();
         if (p.phase() == Phase.CLOSED) {
             ACTIVE.remove(p.id());
+            OPEN_FOR.remove(p.id());
         } else {
-            ACTIVE.put(p.id(), p);
+            DomainStatePayload old = ACTIVE.put(p.id(), p);
+            if (old != null && old.phase() == Phase.OPEN && p.phase() == Phase.COLLAPSE) {
+                OPEN_FOR.put(p.id(), p.since() - old.since());
+            }
         }
     }
 
@@ -67,6 +79,7 @@ public final class DomainVisuals {
         if (level != now) {
             level = now;
             ACTIVE.clear();
+            OPEN_FOR.clear();
         }
     }
 

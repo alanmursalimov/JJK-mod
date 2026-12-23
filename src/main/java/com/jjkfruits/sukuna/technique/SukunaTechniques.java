@@ -3,6 +3,7 @@ package com.jjkfruits.sukuna.technique;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
@@ -16,6 +17,7 @@ import com.jjkfruits.sukuna.SukunaTasks;
 import com.jjkfruits.sukuna.domain.MalevolentShrineDomain;
 import com.jjkfruits.sukuna.network.SukunaChantPayload;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.world.SiteKeeper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -160,6 +162,10 @@ public final class SukunaTechniques {
     }
 
     public static void cleave(ServerLevel level, LivingEntity attacker, LivingEntity target, float base) {
+        cleave(level, attacker, target, base, 1.0F);
+    }
+
+    public static void cleave(ServerLevel level, LivingEntity attacker, LivingEntity target, float base, float factor) {
         Vec3 c = target.getBoundingBox().getCenter();
         Vec3 dir = c.subtract(attacker.getEyePosition());
         SukunaFX.slashGrid(level, c, dir, 6, Math.max(0.9, target.getBbHeight() * 0.6));
@@ -167,7 +173,7 @@ public final class SukunaTechniques {
         FX.burst(level, FX.dust(SukunaFX.CURSED_RED, 0.7F), c, 10, 0.4, 0.0);
         SukunaFX.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
         SukunaFX.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.6F);
-        target.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, attacker), cleaveDamage(target, base));
+        target.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, attacker), cleaveDamage(target, base) * factor);
         SukunaCombat.knockFrom(target, attacker.position(), 0.4, 0.15);
         if (target instanceof ServerPlayer sp) {
             FX.shake(sp, 0.5F, 8);
@@ -291,23 +297,18 @@ public final class SukunaTechniques {
                     }
                     return true;
                 }
-                fireArrow(level, player, hand, player.getLookAngle(), 1.6, FUGA_DAMAGE, FUGA_RADIUS, true, FUGA_MAX_TICKS);
+                fireArrow(level, player, hand, player.getLookAngle(), 1.6, FUGA_DAMAGE, FUGA_RADIUS, at -> massiveExplosion(level, player, at), FUGA_MAX_TICKS);
                 return false;
             });
             return true;
         }
     });
 
-    /** Launch a flame arrow (simulated projectile) with a flame burst but no explosion. Used by the boss. */
-    public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius) {
-        fireArrow(level, attacker, start, dir, speed, damage, radius, false, ARROW_MAX_TICKS);
-    }
-
     /**
-     * Launch a flame arrow. {@code massive}: a real explosion plus a firestorm where it lands.
+     * Launch a flame arrow (simulated projectile). {@code onHit}: what else happens where it lands.
      * {@code maxTicks}: flight time before it bursts in mid-air if it hits nothing.
      */
-    public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius, boolean massive, int maxTicks) {
+    public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius, Consumer<Vec3> onHit, int maxTicks) {
         Vec3 vel = dir.normalize().scale(speed);
         SukunaFX.sound(level, start, SoundEvents.BLAZE_SHOOT, 1.5F, 0.6F);
         SukunaFX.sound(level, start, SoundEvents.FIRECHARGE_USE, 1.2F, 0.8F);
@@ -325,9 +326,7 @@ public final class SukunaTechniques {
             FX.point(level, ParticleTypes.SMOKE, from);
             if (stop != null || hitEntity || age >= maxTicks || !level.isLoaded(BlockPos.containing(segEnd))) {
                 flameExplosion(level, attacker, segEnd, damage, radius);
-                if (massive) {
-                    massiveExplosion(level, attacker, segEnd);
-                }
+                onHit.accept(segEnd);
                 return false;
             }
             pos[0] = to;
@@ -363,7 +362,8 @@ public final class SukunaTechniques {
                 return Math.min(30.0F, super.getEntityDamageAmount(explosion, entity, exposure));
             }
         };
-        level.explode(attacker, CursedPowers.damage(level, CursedPowers.FLAME, attacker, attacker), calc, c, FUGA_EXPLOSION_POWER, true, Level.ExplosionInteraction.MOB);
+        level.explode(attacker, CursedPowers.damage(level, CursedPowers.FLAME, attacker, attacker), calc, c, FUGA_EXPLOSION_POWER, true,
+            SiteKeeper.isArena(level, BlockPos.containing(c)) ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.MOB);
         // Second, delayed wave of fire: the whole area burns.
         SukunaTasks.later(4, () -> {
             igniteArea(level, attacker, BlockPos.containing(c), FUGA_FIRE_RADIUS);
@@ -378,7 +378,7 @@ public final class SukunaTechniques {
         for (LivingEntity e : SukunaCombat.inRadius(level, Vec3.atCenterOf(center), radius, attacker)) {
             e.igniteForSeconds(10.0F);
         }
-        if (!level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
+        if (!SiteKeeper.isArena(level, center) && !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
             return;
         }
         net.minecraft.util.RandomSource r = level.getRandom();

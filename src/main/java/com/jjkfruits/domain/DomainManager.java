@@ -60,8 +60,13 @@ public final class DomainManager {
         bus.addListener(DomainManager::onLogin);
         bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> resendStates(e.getEntity()));
         bus.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> resendStates(e.getEntity()));
-        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> ACTIVE.forEach(d -> d.informed.remove(e.getEntity().getUUID())));
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
+            ACTIVE.forEach(d -> d.informed.remove(e.getEntity().getUUID()));
+            // Before the player is saved: closing may move them to safe ground.
+            List.copyOf(ACTIVE).stream().filter(d -> d.caster() == e.getEntity()).forEach(Domain::close);
+        });
         DomainSnapshots.registerGameEvents(bus);
+        HandSign.registerGameEvents(bus);
     }
 
     /**
@@ -134,6 +139,9 @@ public final class DomainManager {
             com.jjkfruits.core.CursedData data = caster instanceof ServerPlayer sp ? com.jjkfruits.core.CursedData.get(sp) : null;
             Long burnout = data == null ? null : data.cooldowns.get(com.jjkfruits.core.CursedPowers.BURNOUT);
             clash(own, domain, domain);
+            if (caster instanceof ServerPlayer sp) { // closing the old one may have moved them away from the new centre
+                sp.teleportTo(domain.centerVec.x, domain.centerVec.y, domain.centerVec.z);
+            }
             if (data != null) {
                 if (burnout == null) {
                     data.cooldowns.remove(com.jjkfruits.core.CursedPowers.BURNOUT);
@@ -348,14 +356,14 @@ public final class DomainManager {
         return d != null && !d.isCaster(e) && !d.isCollapsing() && d.isParalyzed(e);
     }
 
-    /** Blocks in or on any open domain may not be changed by techniques, players or explosions. */
+    /** Blocks in or on any open domain, and the academy, may not be changed by techniques, players or explosions. */
     public static boolean isProtected(Level level, BlockPos pos) {
         for (Domain d : ACTIVE) {
             if (d.level == level && d.protects(pos)) {
                 return true;
             }
         }
-        return false;
+        return com.jjkfruits.world.SiteKeeper.isProtected(level, pos);
     }
 
     /** Used by {@link DomainBlock} to remove leftover barrier blocks (for example after a crash). */

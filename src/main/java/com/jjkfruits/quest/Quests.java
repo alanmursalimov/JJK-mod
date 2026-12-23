@@ -38,8 +38,8 @@ public final class Quests {
         path(Sorcerer.INUMAKI, List.of(o("kill_silent", 15)), List.of(o("kill_silent", 25), o("use_inumaki", 40)));
         path(Sorcerer.TOJI, List.of(o("kill_plain", 20)), List.of(o("kill_plain", 40), o("use_toji", 30)));
         path(Sorcerer.MAHITO, List.of(o("cure_villager", 1)), List.of(o("cure_villager", 2), o("use_mahito", 30)));
-        // The king has no trial quest: ten finger relics and the mindscape fight give his power at mastery 2.
-        add(new Quest("sukuna_1", 2, Sorcerer.SUKUNA, 0, List.of(AWAKENING), List.of(o("relic", 10), o("mindscape", 1))));
+        // The king has no trial quest: the fight for the twentieth finger relic gives his power at mastery 2.
+        add(new Quest("sukuna_1", 2, Sorcerer.SUKUNA, 0, List.of(AWAKENING), List.of(o("relic", 20))));
 
         for (Sorcerer s : List.of(Sorcerer.GOJO, Sorcerer.SUKUNA, Sorcerer.MEGUMI, Sorcerer.YUTA, Sorcerer.HAKARI, Sorcerer.HIGURUMA,
                 Sorcerer.JOGO, Sorcerer.MAHITO)) {

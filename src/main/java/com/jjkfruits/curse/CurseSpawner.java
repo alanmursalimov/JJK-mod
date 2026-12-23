@@ -6,6 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.CursedData;
+import com.jjkfruits.world.SiteKeeper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.EventHooks;
 
-/** Sends curses after sorcerers at night in the overworld, a few at a time. */
+/** Sends curses after sorcerers at night in the overworld and in Shibuya, a few at a time. */
 public final class CurseSpawner {
     private static final int INTERVAL = 100;
     private static final int NEAR_CAP = 4;
@@ -42,9 +43,7 @@ public final class CurseSpawner {
         if (server.getTickCount() % INTERVAL != 0) {
             return;
         }
-        ServerLevel level = server.overworld();
-        // isSpawningMonsters covers peaceful difficulty and the spawn_mobs / spawn_monsters game rules.
-        if (!level.isDarkOutside() || !level.isSpawningMonsters()) {
+        if (!server.overworld().isDarkOutside()) { // the story dimension keeps the same time
             return;
         }
         List<ServerPlayer> sorcerers = server.getPlayerList().getPlayers().stream().filter(p -> CursedData.get(p).isSorcerer()).toList();
@@ -56,18 +55,18 @@ public final class CurseSpawner {
         for (ServerLevel l : server.getAllLevels()) {
             List<? extends CurseBase> found = l.getEntities(EntityTypeTest.forClass(CurseBase.class), CurseBase::isAlive);
             total += found.size();
-            if (l == level) {
-                here.addAll(found);
-            }
+            here.addAll(found);
         }
         for (ServerPlayer p : sorcerers) {
             if (total >= CAP_PER_SORCERER * sorcerers.size()) {
                 return;
             }
-            if (p.level() != level || !p.isAlive() || p.isSpectator()) {
+            ServerLevel level = p.level();
+            // isSpawningMonsters covers peaceful difficulty and the spawn_mobs / spawn_monsters game rules.
+            if (level != server.overworld() && !SiteKeeper.isArena(level, p.blockPosition()) || !level.isSpawningMonsters() || !p.isAlive() || p.isSpectator()) {
                 continue;
             }
-            long near = here.stream().filter(c -> c.distanceToSqr(p) < NEAR * NEAR).count();
+            long near = here.stream().filter(c -> c.level() == level && c.distanceToSqr(p) < NEAR * NEAR).count();
             if (near >= NEAR_CAP) {
                 continue;
             }
@@ -129,7 +128,8 @@ public final class CurseSpawner {
     }
 
     private static boolean fits(ServerLevel level, EntityType<?> type, BlockPos pos) {
+        boolean city = SiteKeeper.isArena(level, pos); // never quite dark there
         return !level.isOutsideBuildHeight(pos) && SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
-            && level.getBrightness(LightLayer.BLOCK, pos) == 0 && level.getMaxLocalRawBrightness(pos) <= 7;
+            && level.getBrightness(LightLayer.BLOCK, pos) <= (city ? 9 : 0) && level.getMaxLocalRawBrightness(pos) <= (city ? 9 : 7);
     }
 }

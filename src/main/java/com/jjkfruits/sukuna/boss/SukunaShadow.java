@@ -2,6 +2,7 @@ package com.jjkfruits.sukuna.boss;
 
 import org.jspecify.annotations.Nullable;
 
+import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.sukuna.SukunaFX;
 import com.jjkfruits.sukuna.domain.MalevolentShrineDomain;
@@ -13,6 +14,7 @@ import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -38,12 +40,16 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The King of Curses' shadow: the mindscape boss. Four arms, telegraphed Sukuna-style attacks, two phases and a
- * Malevolent Shrine at low health. It only ever fights the player whose trial spawned it and removes itself when
- * that trial is gone (logout, server restart...).
+ * The king, as strong as the fingers that were eaten ({@link FingerStrength}). Four arms, telegraphed attacks, two
+ * phases and Malevolent Shrine at low health. Every trial has two of him: one in the mindscape, who only fights the
+ * player whose trial it is, and one who rampages where that player's body stood. Neither is ever saved, and both
+ * vanish with the trial.
  */
 public class SukunaShadow extends Monster {
     public static final int IDLE = 0;
@@ -54,7 +60,13 @@ public class SukunaShadow extends Monster {
     public static final int DASH = 5;
     public static final int DOMAIN = 6;
     public static final int INTRO = 7;
+    public static final int WORLD_SLASH = 8;
     public static final int INTRO_TICKS = 40;
+    /** The rampage stays this close to where it started, and looks this far for someone to attack. */
+    private static final double LEASH = 64.0;
+    private static final double SIGHT = 48.0;
+    /** The most blocks one blow may remove. */
+    private static final int WRECK_LIMIT = 160;
 
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(SukunaShadow.class, EntityDataSerializers.INT);
 
@@ -63,7 +75,10 @@ public class SukunaShadow extends Monster {
     private int stateTicks;
     private int attackCooldown = 40;
     private boolean phase2;
-    private boolean domainUsed;
+    private int domainsLeft;
+    private FingerStrength strength = new FingerStrength(1);
+    private boolean rampage;
+    private Vec3 home = Vec3.ZERO;
     private Vec3 aim = Vec3.ZERO;
     private Vec3 landing = Vec3.ZERO;
 
@@ -74,6 +89,24 @@ public class SukunaShadow extends Monster {
         this.setPersistenceRequired();
     }
 
+    /** Call once before adding him to the level, after setting his position. */
+    public void awaken(int finger, boolean rampage) {
+        this.strength = new FingerStrength(finger);
+        this.rampage = rampage;
+        this.home = position();
+        this.domainsLeft = this.strength.domains();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.strength.health());
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.strength.speed());
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(7.0 * this.strength.damage());
+        getAttribute(Attributes.ARMOR).setBaseValue(this.strength.armor());
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(this.strength.knockbackResistance());
+        getAttribute(Attributes.SCALE).setBaseValue(this.strength.size());
+        setHealth(getMaxHealth());
+        this.bossEvent.setName(Component.translatable(rampage ? "entity.jjkfruits.sukuna_shadow.rampage" : "entity.jjkfruits.sukuna_shadow.finger", finger));
+        this.bossEvent.setDarkenScreen(!rampage);
+    }
+
+    /** Base values only; {@link #awaken} sets the real ones. */
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
             .add(Attributes.MAX_HEALTH, 220.0)
@@ -159,7 +192,7 @@ public class SukunaShadow extends Monster {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return target instanceof ServerPlayer && super.canAttack(target);
+        return (this.rampage ? !(target instanceof SukunaShadow) : target instanceof ServerPlayer) && super.canAttack(target);
     }
 
     @Override
@@ -204,16 +237,23 @@ public class SukunaShadow extends Monster {
         super.customServerAiStep(level);
         SukunaTrial.Trial trial = SukunaTrial.trialFor(this);
         ServerPlayer owner = trial == null ? null : trial.owner(level.getServer());
-        if (trial == null || owner == null || owner.level() != level) {
+        if (trial == null || owner == null || !this.rampage && owner.level() != level) {
             this.bossEvent.removeAllPlayers();
             discard();
             return;
         }
-        if (getY() < trial.center().y - 10) {
-            teleportTo(trial.center().x, trial.center().y + 1, trial.center().z - 4);
-            setDeltaMovement(Vec3.ZERO);
+        if (this.rampage) {
+            keepNearHome(level);
+            if (tickCount % 10 == 0 || getTarget() != null && !getTarget().isAlive()) {
+                setTarget(findVictim(level));
+            }
+        } else {
+            if (getY() < trial.center().y - 10) {
+                teleportTo(trial.center().x, trial.center().y + 1, trial.center().z - 4);
+                setDeltaMovement(Vec3.ZERO);
+            }
+            setTarget(owner.isAlive() && !owner.isSpectator() ? owner : null);
         }
-        setTarget(owner.isAlive() && !owner.isSpectator() ? owner : null);
         this.bossEvent.setProgress(getHealth() / getMaxHealth());
         if (tickCount % 3 == 0) {
             FX.point(level, FX.dust(SukunaFX.CURSED_RED, 1.0F), position().add((random.nextDouble() - 0.5) * 0.8, random.nextDouble() * 2.3, (random.nextDouble() - 0.5) * 0.8));
@@ -226,11 +266,18 @@ public class SukunaShadow extends Monster {
             tickIntro(level);
             return;
         }
-        if (!this.phase2 && getHealth() < getMaxHealth() * 0.5F) {
+        if (!this.phase2 && this.strength.finger() >= FingerStrength.PHASE2_AT && getHealth() < getMaxHealth() * 0.5F) {
             enterPhase2(level, owner);
         }
+        if (this.rampage && horizontalCollision && tickCount % 8 == 0) {
+            wreck(level, position().add(Vec3.directionFromRotation(0, this.yBodyRot).scale(1.4)).add(0, 1.4, 0), 1.9); // straight through walls
+        }
         if (target == null) {
-            setState(IDLE);
+            if (this.rampage) {
+                tickRage(level);
+            } else {
+                setState(IDLE);
+            }
             return;
         }
         switch (state) {
@@ -240,9 +287,105 @@ public class SukunaShadow extends Monster {
             case FUGA -> tickFuga(level, target);
             case DASH -> tickDash(level, target);
             case DOMAIN -> tickDomain(level, owner);
+            case WORLD_SLASH -> tickWorldSlash(level, target);
             default -> chooseAttack(level, target);
         }
     }
+
+    // ---- rampage --------------------------------------------------------------------------------------------
+
+    /** Players first, then anything that lives. */
+    private @Nullable LivingEntity findVictim(ServerLevel level) {
+        LivingEntity best = null;
+        double bestDist = SIGHT * SIGHT;
+        for (ServerPlayer p : level.players()) {
+            if (distanceToSqr(p) < bestDist && fromHome(p.position()) < LEASH && !p.isSpectator() && canAttack(p)) {
+                best = p;
+                bestDist = distanceToSqr(p);
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SIGHT / 2), e -> e != this && e.isAlive() && canAttack(e))) {
+            if (distanceToSqr(e) < bestDist && fromHome(e.position()) < LEASH) {
+                best = e;
+                bestDist = distanceToSqr(e);
+            }
+        }
+        return best;
+    }
+
+    /** Sideways only: he may have started high up in the air. */
+    private double fromHome(Vec3 pos) {
+        return pos.subtract(this.home).horizontalDistance();
+    }
+
+    private void keepNearHome(ServerLevel level) {
+        if (tickCount % 20 == 0) {
+            SukunaTrial.keepLoaded(level, position()); // nobody else may be near
+        }
+        if (fromHome(position()) > LEASH + 16) {
+            SukunaTrial.keepLoaded(level, this.home);
+            teleportTo(this.home.x, this.home.y, this.home.z);
+            setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    /** Nobody to fight: roam and cut the surroundings to pieces. */
+    private void tickRage(ServerLevel level) {
+        if (getAttackState() != DISMANTLE) {
+            setState(IDLE);
+            if (getNavigation().isDone()) {
+                Vec3 to = this.home.add((random.nextDouble() - 0.5) * LEASH, 0, (random.nextDouble() - 0.5) * LEASH);
+                getNavigation().moveTo(to.x, to.y, to.z, 1.1);
+            }
+            if (this.attackCooldown-- <= 0) {
+                startAttack(DISMANTLE);
+                setYRot(random.nextFloat() * 360.0F);
+                this.yBodyRot = getYRot();
+                this.yHeadRot = getYRot();
+                this.aim = Vec3.directionFromRotation(random.nextFloat() * 25.0F - 10.0F, getYRot());
+            }
+            return;
+        }
+        if (this.stateTicks < 12) {
+            SukunaFX.cursedGlow(level, SukunaTechniques.handPos(this), 3);
+        } else {
+            swing(InteractionHand.MAIN_HAND, true);
+            slashVolley(level);
+            endAttack();
+        }
+    }
+
+    /**
+     * Tear a hole into the terrain. Containers and everything else techniques may not break stay; the rest is gone
+     * without drops.
+     */
+    private void wreck(ServerLevel level, Vec3 at, double radius) {
+        BlockPos c = BlockPos.containing(at);
+        int r = (int) Math.ceil(radius);
+        int broken = 0;
+        for (BlockPos p : BlockPos.withinManhattan(c, r, r, r)) {
+            BlockState state = level.getBlockState(p);
+            if (state.isAir() || state.liquid() || p.distToCenterSqr(at) > radius * radius || level.getBlockEntity(p) != null
+                || !CursedPowers.canTechniqueBreak(level, p, state, true)) {
+                continue;
+            }
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            if (broken++ % 6 == 0) {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0.1);
+            }
+            if (broken >= WRECK_LIMIT) {
+                break;
+            }
+        }
+        if (broken > 0) {
+            SukunaFX.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2F, 0.7F);
+        }
+    }
+
+    // ---- attacks --------------------------------------------------------------------------------------------
 
     private void tickIntro(ServerLevel level) {
         Vec3 c = position().add(0, 1.1, 0);
@@ -264,25 +407,33 @@ public class SukunaShadow extends Monster {
         Vec3 c = position().add(0, 1.2, 0);
         FX.explode(level, FX.dust(SukunaFX.CURSED_RED, 2.5F), c, 100, 0.9);
         SukunaFX.sound(level, c, SoundEvents.RAVAGER_ROAR, 1.5F, 0.5F);
-        FX.flash(owner, SukunaFX.DARK_RED, 0.5F, 16);
-        owner.sendSystemMessage(Component.translatable("message.jjkfruits.boss_phase2").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.36);
+        if (!this.rampage) {
+            FX.flash(owner, SukunaFX.DARK_RED, 0.5F, 16);
+            owner.sendSystemMessage(Component.translatable("message.jjkfruits.boss_phase2").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        }
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.strength.speed() + 0.05);
     }
 
     private void chooseAttack(ServerLevel level, LivingEntity target) {
         if (this.attackCooldown-- > 0) {
             return;
         }
-        if (!this.domainUsed && getHealth() < getMaxHealth() * 0.3F) {
+        if (this.domainsLeft > 0 && getHealth() < getMaxHealth() * 0.3F * this.domainsLeft) {
             startAttack(DOMAIN);
             return;
         }
         double dist = distanceTo(target);
         float r = this.random.nextFloat();
-        if (dist < 4.0) {
+        int finger = this.strength.finger();
+        boolean web = finger >= FingerStrength.WEB_AT;
+        boolean dash = this.phase2 && finger >= FingerStrength.DASH_AT;
+        boolean fuga = this.phase2 && finger >= FingerStrength.FUGA_AT;
+        if (finger >= FingerStrength.WORLD_SLASH_AT && this.phase2 && this.random.nextFloat() < 0.15F) {
+            startAttack(WORLD_SLASH);
+        } else if (dist < 4.0) {
             if (r < 0.45F) {
                 startAttack(CLEAVE);
-            } else if (r < 0.7F) {
+            } else if (web && r < 0.7F) {
                 startAttack(WEB);
             } else {
                 this.attackCooldown = 20; // keep punching
@@ -290,16 +441,16 @@ public class SukunaShadow extends Monster {
         } else if (dist < 14.0) {
             if (r < 0.4F) {
                 startAttack(DISMANTLE);
-            } else if (r < 0.65F) {
+            } else if (web && r < 0.65F) {
                 startAttack(WEB);
-            } else if (this.phase2 && r < 0.9F) {
+            } else if (dash && r < 0.9F) {
                 startAttack(DASH);
             } else {
                 startAttack(DISMANTLE);
             }
-        } else if (this.phase2 && r < 0.4F) {
+        } else if (fuga && r < 0.4F) {
             startAttack(FUGA);
-        } else if (this.phase2 && r < 0.65F) {
+        } else if (dash && r < 0.65F) {
             startAttack(DASH);
         } else {
             startAttack(DISMANTLE);
@@ -313,7 +464,7 @@ public class SukunaShadow extends Monster {
 
     private void endAttack() {
         setState(IDLE);
-        this.attackCooldown = this.phase2 ? 30 : 45;
+        this.attackCooldown = this.random.nextFloat() < this.strength.combo() ? 3 : this.phase2 ? this.strength.pause() * 2 / 3 : this.strength.pause();
     }
 
     private void face(LivingEntity target) {
@@ -353,11 +504,19 @@ public class SukunaShadow extends Monster {
             }
         } else if (t == 16) {
             swing(InteractionHand.MAIN_HAND, true);
-            for (int i = -1; i <= 1; i++) {
-                SukunaTechniques.dismantleSlash(level, this, getEyePosition(), this.aim.yRot(i * 0.21F), 24.0, this.phase2 ? 7.0F : 6.0F);
-            }
+            slashVolley(level);
         } else if (t >= 22) {
             endAttack();
+        }
+    }
+
+    private void slashVolley(ServerLevel level) {
+        for (int i = -1; i <= 1; i++) {
+            Vec3 dir = this.aim.yRot(i * 0.21F);
+            if (this.rampage) {
+                wreck(level, SukunaCombat.travel(level, getEyePosition(), dir, 24.0, true), 2.6);
+            }
+            SukunaTechniques.dismantleSlash(level, this, getEyePosition(), dir, 24.0, (this.phase2 ? 7.0F : 6.0F) * this.strength.damage());
         }
     }
 
@@ -376,7 +535,7 @@ public class SukunaShadow extends Monster {
             Vec3 to = target.position().subtract(position());
             Vec3 look = Vec3.directionFromRotation(0, this.yBodyRot);
             if (to.length() <= 4.5 && to.normalize().dot(look) > 0.2) {
-                SukunaTechniques.cleave(level, this, target, 5.0F);
+                SukunaTechniques.cleave(level, this, target, 5.0F, this.strength.damage());
             } else {
                 SukunaFX.slashAt(level, position().add(look.scale(2)).add(0, 1.2, 0), look, 1.6);
             }
@@ -402,7 +561,10 @@ public class SukunaShadow extends Monster {
         }
         if (t > 6 && onGround() || t >= 30) {
             swing(InteractionHand.MAIN_HAND, true);
-            SukunaTechniques.spiderweb(level, this, position(), 6.0, this.phase2 ? 11.0F : 10.0F, 6);
+            SukunaTechniques.spiderweb(level, this, position(), 6.0, (this.phase2 ? 11.0F : 10.0F) * this.strength.damage(), 6);
+            if (this.rampage) {
+                wreck(level, position().add(0, 1, 0), 3.4);
+            }
             endAttack();
         }
     }
@@ -420,7 +582,12 @@ public class SukunaShadow extends Monster {
         } else if (t == 30) {
             swing(InteractionHand.MAIN_HAND, true);
             Vec3 hand = SukunaTechniques.handPos(this);
-            SukunaTechniques.fireArrow(level, this, hand, target.getBoundingBox().getCenter().subtract(hand), 1.1, 12.0F, 4.0);
+            SukunaTechniques.fireArrow(level, this, hand, target.getBoundingBox().getCenter().subtract(hand), 1.1, 12.0F * this.strength.damage(), 4.0,
+                at -> {
+                    if (this.rampage) {
+                        wreck(level, at, 4.5); // no real explosion: containers stay
+                    }
+                }, SukunaTechniques.ARROW_MAX_TICKS);
         } else if (t >= 36) {
             endAttack();
         }
@@ -441,6 +608,9 @@ public class SukunaShadow extends Monster {
             }
             FX.line(level, FX.dust(0x0A0A0A, 1.5F), from.add(0, 1, 0), dest.add(0, 1, 0), 0.3);
             FX.burst(level, ParticleTypes.LARGE_SMOKE, from.add(0, 1, 0), 15, 0.3, 0.02);
+            if (this.rampage) {
+                SukunaTrial.keepLoaded(level, dest);
+            }
             teleportTo(dest.x, dest.y, dest.z);
             SukunaFX.sound(level, dest, SoundEvents.ENDERMAN_TELEPORT, 1.2F, 0.5F);
         } else if (t < 9) {
@@ -451,7 +621,7 @@ public class SukunaShadow extends Monster {
             swing(InteractionHand.MAIN_HAND, true);
             if (distanceTo(target) < 4.0) {
                 SukunaFX.slashGrid(level, target.getBoundingBox().getCenter(), target.position().subtract(position()), 3, 1.0);
-                target.hurtServer(level, com.jjkfruits.core.CursedPowers.damage(level, com.jjkfruits.core.CursedPowers.SLASH, this), 8.0F);
+                target.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, this), 8.0F * this.strength.damage());
                 SukunaCombat.knockFrom(target, position(), 0.5, 0.2);
             }
             SukunaFX.sound(level, position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.8F);
@@ -460,7 +630,38 @@ public class SukunaShadow extends Monster {
         }
     }
 
-    /** Hand sign, then Domain Expansion: Malevolent Shrine (once, below 30% health). */
+    /** The slash that cuts space: the aim locks half a second before it lands. */
+    private void tickWorldSlash(ServerLevel level, LivingEntity target) {
+        int t = this.stateTicks;
+        if (t < 30) {
+            if (t < 20) {
+                face(target);
+                this.aim = target.getBoundingBox().getCenter().subtract(getEyePosition()).normalize();
+            }
+            if (t == 1) {
+                SukunaFX.sound(level, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.5F, 0.5F);
+                SukunaChantPayload.sendAround(level, position(), 48, "chant.jjkfruits.wcs.1", 0xE0303A, 28);
+            }
+            getNavigation().stop();
+            Vec3 right = this.aim.cross(new Vec3(0, 1, 0)).normalize().scale(4.0);
+            for (int side = -1; side <= 1; side++) {
+                Vec3 from = getEyePosition().add(right.scale(side));
+                FX.line(level, FX.dust(SukunaFX.SLASH_WHITE, 0.5F), from.add(this.aim.scale(2)), from.add(this.aim.scale(28)), 1.4);
+            }
+        } else if (t == 30) {
+            swing(InteractionHand.MAIN_HAND, true);
+            SukunaTechniques.worldSlash(level, this, getEyePosition(), this.aim, 30.0, 4.0, 14.0F * this.strength.damage());
+            if (this.rampage) {
+                for (int i = 4; i <= 28; i += 4) {
+                    wreck(level, getEyePosition().add(this.aim.scale(i)), 2.2);
+                }
+            }
+        } else if (t >= 44) {
+            endAttack();
+        }
+    }
+
+    /** Hand sign, then Domain Expansion: Malevolent Shrine at low health. */
     private void tickDomain(ServerLevel level, ServerPlayer owner) {
         int t = this.stateTicks;
         getNavigation().stop();
@@ -468,20 +669,17 @@ public class SukunaShadow extends Monster {
         FX.implode(level, FX.dust(SukunaFX.CURSED_RED, 1.5F), c, 4.0, 10);
         if (t == 1) {
             SukunaFX.sound(level, c, SoundEvents.EVOKER_PREPARE_ATTACK, 1.5F, 0.4F);
-            owner.sendSystemMessage(Component.translatable("message.jjkfruits.boss_domain").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+            com.jjkfruits.domain.HandSign.show(this, com.jjkfruits.core.Sorcerer.SUKUNA, 30);
+            if (!this.rampage) {
+                owner.sendSystemMessage(Component.translatable("message.jjkfruits.boss_domain").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+            }
         }
         if (t == 30) {
-            this.domainUsed = true;
-            DomainManager.open(new MalevolentShrineDomain(level, this, 15, 300, 2.0F));
+            this.domainsLeft--;
+            DomainManager.open(new MalevolentShrineDomain(level, this, 15, 300, 2.0F * this.strength.damage()));
         }
         if (t >= 34) {
             endAttack();
         }
-    }
-
-    /** The player this boss belongs to, if loaded. */
-    public @Nullable ServerPlayer owner() {
-        SukunaTrial.Trial trial = SukunaTrial.trialFor(this);
-        return trial == null || !(level() instanceof ServerLevel sl) ? null : trial.owner(sl.getServer());
     }
 }

@@ -29,7 +29,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * What the start screen and guide book buttons do. Runs on the server and trusts nothing the client sends.
- * Actions: choose (human|sorcerer), enrol, guide, start (quest id), abandon (quest id), wager, mindscape.
+ * Actions: choose (human|sorcerer), enrol, guide, start (quest id), abandon (quest id), wager, mindscape,
+ * travel (campus|shibuya|home).
  */
 public final class StoryActions {
     private StoryActions() {
@@ -56,7 +57,7 @@ public final class StoryActions {
             case "start" -> {
                 Quest q = Quests.get(arg);
                 if (q != null && QuestEngine.start(player, q) && q.id().equals("sukuna_1")) {
-                    // relics eaten before the quest was started still count
+                    // fingers taken in before the quest was started still count
                     QuestEngine.progressSolo(player, "relic", RelicItem.eaten(data));
                 }
             }
@@ -67,6 +68,7 @@ public final class StoryActions {
                 }
             }
             case "wager" -> wager(player);
+            case "travel" -> com.jjkfruits.world.SiteTravel.travel(player, arg);
             case "mindscape" -> RelicItem.tryTrial(player);
             default -> {
             }
