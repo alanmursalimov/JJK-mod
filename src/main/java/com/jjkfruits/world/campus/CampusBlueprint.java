@@ -28,7 +28,7 @@ public final class CampusBlueprint implements Blueprint {
 
     @Override
     public Vec3 arrival() {
-        return new Vec3(80.5, Terrain.PLAZA + 1, 156.5);
+        return new Vec3(80.5, Terrain.COURT + 1, 98.5); // in the court, where everybody waits
     }
 
     @Override

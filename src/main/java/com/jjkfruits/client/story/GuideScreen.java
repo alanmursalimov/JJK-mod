@@ -28,7 +28,6 @@ import com.jjkfruits.relic.RelicItem;
 import com.jjkfruits.world.Site;
 
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -52,7 +51,13 @@ import net.minecraft.util.Util;
  */
 public final class GuideScreen extends Screen {
     private enum Tab {
-        STORY, POWERS, CURSES, DUO, CONTROLS;
+        STORY(0), TRAVEL(7), POWERS(1), CURSES(2), DUO(3), CONTROLS(4);
+
+        final int icon;
+
+        Tab(int icon) {
+            this.icon = icon;
+        }
 
         Component label() {
             return Component.translatable("guide.jjkfruits.tab." + name().toLowerCase(java.util.Locale.ROOT));
@@ -299,6 +304,7 @@ public final class GuideScreen extends Screen {
         } else {
             switch (tab) {
                 case STORY -> writeStory(f, QuestData.get(player));
+                case TRAVEL -> writeTravel(f, QuestData.get(player));
                 case POWERS -> {
                     if (open == null) {
                         writePowers(f, data, QuestData.get(player));
@@ -334,12 +340,14 @@ public final class GuideScreen extends Screen {
 
     private void addTabs() {
         Tab[] all = Tab.values();
-        int full = Arrays.stream(all).mapToInt(t -> this.font.width(t.label()) + 30).sum() + (all.length - 1) * 2;
-        boolean labels = full <= this.bookW - 28;
+        int names = Arrays.stream(all).mapToInt(t -> this.font.width(t.label())).sum() + (all.length - 1) * 2;
+        int room = this.bookW - 28;
+        int pad = names + all.length * GuideTab.WITH_ICON <= room ? GuideTab.WITH_ICON : 10; // the texts call tabs by name: icons go first
+        boolean labels = names + all.length * pad <= room;
         int x = this.bookX + 14;
         for (Tab t : all) {
-            int w = labels ? this.font.width(t.label()) + 30 : 30;
-            GuideTab button = new GuideTab(x, this.bookY - 17, w, 19, t.ordinal(), t.label(), labels, t == tab, () -> show(t, null));
+            int w = labels ? this.font.width(t.label()) + pad : 30;
+            GuideTab button = new GuideTab(x, this.bookY - 17, w, 19, t.icon, t.label(), labels, t == tab, () -> show(t, null));
             if (!labels) {
                 button.setTooltip(Tooltip.create(t.label()));
             }
@@ -484,20 +492,13 @@ public final class GuideScreen extends Screen {
                 f.buttons(button("open_" + q.id(), tr("story.open_page"), () -> show(Tab.POWERS, q.power())));
             }
         }
-        boolean away = Minecraft.getInstance().level.dimension() == Site.LEVEL;
-        boolean awake = quests.done.contains(Quests.AWAKENING);
-        if (awake || away) {
-            f.gap(6);
+        f.newPage();
+        f.title(tr("basics"), StoryArt.INK);
+        for (String word : List.of("curse", "energy", "sorcerer", "grade", "technique", "domain", "earn")) {
             f.need(36);
-            f.heading(tr("travel"), StoryArt.INK);
-            List<StoryButton> roads = new ArrayList<>();
-            for (Site site : awake ? Site.values() : new Site[0]) {
-                roads.add(travel(site.name().toLowerCase(Locale.ROOT)));
-            }
-            if (away) {
-                roads.add(travel("home"));
-            }
-            f.buttons(roads.toArray(StoryButton[]::new));
+            f.text(tr("basics." + word), StoryArt.RED);
+            f.text(tr("basics." + word + ".text"), StoryArt.INK);
+            f.gap(4);
         }
         f.newPage();
         f.title(tr("story.chapters"), StoryArt.INK);
@@ -512,12 +513,30 @@ public final class GuideScreen extends Screen {
                 f.withIcon(StoryArt.ICON_DONE, q.title(), StoryArt.INK);
                 f.text(q.text(), StoryArt.FADED, 16);
             } else if (quests.active.containsKey(q.id())) {
-                f.withIcon(Tab.STORY.ordinal(), q.title(), StoryArt.RED);
+                f.withIcon(Tab.STORY.icon, q.title(), StoryArt.RED);
                 f.text(tr("story.running"), StoryArt.FADED, 16);
             } else {
                 f.withIcon(StoryArt.ICON_LOCK, tr("story.unwritten"), StoryArt.FADED);
             }
             f.gap(5);
+        }
+    }
+
+    private void writeTravel(Flow f, QuestData quests) {
+        f.title(tr("tab.travel"), StoryArt.INK);
+        boolean awake = quests.done.contains(Quests.AWAKENING);
+        List<StoryButton> roads = new ArrayList<>();
+        for (Site site : Site.values()) {
+            if (awake || site == Site.CAMPUS) {
+                roads.add(travel(site.name().toLowerCase(Locale.ROOT)));
+            }
+        }
+        if (this.minecraft.level.dimension() == Site.LEVEL) {
+            roads.add(travel("home"));
+        }
+        f.buttons(roads.toArray(StoryButton[]::new));
+        if (!awake) {
+            f.text(Component.translatable("message.jjkfruits.travel_locked"), StoryArt.FADED);
         }
     }
 
@@ -592,6 +611,8 @@ public final class GuideScreen extends Screen {
         int ink = StoryArt.onPaper(s.color);
         f.title(powerName(s), ink);
         f.centred(state(s, data), StoryArt.FADED);
+        f.gap(3);
+        f.text(tr("legend." + s.key()), StoryArt.INK);
         f.gap(3);
         f.text(tr("power." + s.key()), StoryArt.INK);
         List<StoryButton> top = new ArrayList<>(List.of(button("back", tr("power.back"), () -> show(Tab.POWERS, null))));

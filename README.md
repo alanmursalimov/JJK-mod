@@ -3,32 +3,38 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
 
 ## The story
 - **First join:** a full-screen choice, *Stay human* or *Become a sorcerer*. Until you choose you stand still and nothing can
-  hurt you. Humans play normal Minecraft and can enrol later (press K). Sorcerers get cursed energy, Cursed Energy Infusion
-  and the **guide book** (K, or use the item): story, quests with live progress, all powers and who holds them, curses,
-  duo and controls.
-- **Story quests** start by themselves and every quest is also an achievement. After Awakening you can start power paths in
+  hurt you. Humans play normal Minecraft and can become sorcerers later (press K). Sorcerers travel to the academy at once, where four
+  people next to each other explain everything for somebody who has never seen the anime. *Go back* in the guide book
+  returns them home. They get cursed energy, Cursed Energy Infusion and the **guide book** (K, or use the item): story, quests with live progress, travel, all powers and who holds
+  them, curses, party and controls.
+- **Story quests** start by themselves and every quest is also an achievement. After Awakening you can start power quests in
   the guide book (3 at once). The chapters:
-  1. A prologue (First Sight), then *Probation* (First Exorcism to Awakening), then up to the academy to meet Setsu, Daigo, Mio and Itsuki
-  2. *The Path Archive*: earn a first power
-  3. *Grading*: Daigo's three rounds in the sparring ring (talk to Daigo to start)
+  1. *Prologue*: meet Setsu, Daigo, Mio and Itsuki around the fire at the academy, then a first night at home;
+     *First Steps*: small tasks up to Awakening
+  2. *An Ancient Power*: earn a first power
+  3. *The Exam*: Daigo's three rounds (talk to Daigo; everybody nearby with the quest is taken to the
+     ring, and latecomers can still join)
   4. *Shibuya Nightfall*: find five people in hiding (they shine through walls; right click), hold the crossing for 100
      seconds, then face **Suzugama**, a furnace bell with a temper
   5. *The Seamstress*: hear Itsuki out, then meet **Nui** in the ticket hall under the plaza
-  6. *The King's Relics*: five finger relics burned by Setsu or eaten and beaten, then tell Setsu how it ends
+  6. *The King's Fingers*: five of Sukuna's fingers, burned by Setsu or eaten and beaten, then tell Setsu how it ends
   7. *Finale* on the crossing against both of them, with two endings: **Dawn** (cursed energy returns 40% faster) or **The
      Crown** (curses no longer hunt you; only on offer if you have beaten the king for five fingers or already carry his power)
+- **Quest marker:** a panel at the top left shows the quest you follow and what to do now. A golden arrow with name and
+  distance points to the place, person or nearest curse, and a column of light stands where you should go. **I** switches to
+  the next quest you are on, then turns the marker off. A new quest is followed automatically.
 - **Missions** in Shibuya start when you arrive at the right place with the quest. Everybody within about 110 blocks who has
   the quest takes part and gets the credit; bosses get stronger with more players. One mission runs per place at a time. If
   nobody is left for 30 seconds it breaks off; finished objectives stay finished. Peaceful difficulty pauses the story.
 - **Choices** that change something: telling Itsuki about the voice (a ward against Nui) or not (her bargain stays open: an
-  easier fight now, a price later), burning or eating the relics, and the ending.
+  easier fight now, a price later), burning or eating the fingers, and the ending.
 - **Talking:** right click one of the people at the academy. Answer with the number keys, arrows and Enter, or the mouse.
   Space or a click shows the whole line at once. Esc or walking away ends the talk.
 - **Earning a power:** trial (first techniques), mastery (the rest), then the domain for powers that have one. Each trial is
   different; the guide book says exactly what to do.
 - **Limits:** up to 3 powers per player, and one holder per power in the world (server config `exclusivePowers`, `maxPowers`
   in `serverconfig/jjkfruits-server.toml`).
-- **Sukuna's power:** cursed spirits killed by a player sometimes drop **finger relics** (12% from grade 4, 40% from grade 3 and stronger). There are 20. **Every finger
+- **Sukuna's power:** cursed spirits killed by a player sometimes drop **Sukuna's fingers** (12% from grade 4, 40% from grade 3 and stronger). There are 20. **Every finger
   you eat starts a fight against him** in the mindscape: 30 HP and slow at the first, 400 HP at the twentieth, with new
   attacks on the way (Spiderweb at 4, a second phase at 6, dashes at 8, Fuga at 11, combos at 13, his domain at 15, the World
   Cutting Slash at 18, his domain twice at 20). Beating the 5th finger lends you Dismantle, the 12th Cleave, the 20th gives
@@ -37,14 +43,14 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
   first, then anything alive, and tears up the terrain within 64 blocks. **That damage is permanent** in normal worlds
   (chests stay, and so does everything when the mob griefing rule is off), so eat fingers far from home. Killing him outside
   only ends the rampage; he vanishes when your fight ends.
-- **Duo:** `/duo invite <player>`, `/duo accept`, `/duo leave` (up to 4). Members within 64 blocks share quest progress.
+- **Party:** `/duo invite <player>`, `/duo accept`, `/duo leave` (up to 4). Members within 64 blocks share quest progress.
 - **Cursed spirits** hunt sorcerers at night in the overworld and in Shibuya. Grade 4: **Mumbler** (hops and spits),
   **Stairling** (climbs walls, attacks from behind), **Toothsack** (rolls and bites), **Moldling** (spores, bursts when it dies).
   Grade 3: **Lampwick** (goes dark, slips behind you and flares), **Drownling** (fast in rain and water, pulls you in),
   **Clockwretch** (its ticking speeds up before a rush, slows you). Grade 2, rare and only near players with a power:
   **Doorman** (knocks three times, then comes out of a door behind you), **Crowdcrush** (charges, angrier as it is hurt).
   Grade 1, **Graveveil**, a tall veiled thing that steals light and sound, comes only near the end of holding the crossing.
-- **Travel** (guide book, after Awakening, not during a fight): **Kagaribi Academy**, where nothing can be broken, and
+- **Travel** (its own tab in the guide book, not during a fight): **Kagaribi Academy**, where nothing can be broken, and, after Awakening,
   **Shibuya**, where everything can, even with mob griefing off. Shibuya is rebuilt from the ground up 3 in-game days
   (1 hour of real time) after the first damage, once nobody fights there. Nothing can be built or looted in either place.
   Cursed spirits roam Shibuya at night. *Go back* returns you to where you left.
@@ -61,7 +67,7 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
 ## Controls (change them in Controls > Cursed Techniques)
 R = use technique (short press) · **hold R (0.3 s) = character ring** · H = next technique · G = previous technique ·
 V = Domain Expansion (press again to release it) · B = Infinity on/off · N = Boogie Woogie: Swap with Marked (Todo) ·
-J = Open Weapon Worm (Toji) · K = Guide book
+J = Open Weapon Worm (Toji) · K = Guide book · I = Quest marker: next / off
 - **Character ring:** hold R and a ring with one segment per character you have opens in the middle of the screen
   (borrowed powers, e.g. from Hakari's jackpot, have a gold rim; the game keeps running). Point the mouse at a
   segment and release R (or click) to select it; Esc closes it without changing anything. A short press of R uses the
@@ -332,7 +338,7 @@ Mahito reshapes souls. Nothing is safe from his touch, except those who carry Su
 ## Itsuki Mori, the Ink Archivist (blue, original character)
 Weaken cursed spirits, write them into scrolls and command them. No domain; highest mastery 2.
 - **Ink Seal** (trial): seals a cursed spirit below special grade that has 35% health or less, within 12 blocks. Up to 12
-  scrolls. Counts as exorcising it, but a sealed curse drops no relic. Curses of a story mission cannot be sealed.
+  scrolls. Counts as exorcising it, but a sealed curse drops no finger. Curses of a story mission cannot be sealed.
 - **Release Scroll** (trial): calls the selected curse, up to 4 at once. Sneak: call all of them back. They follow you and
   guard you, never harm your party, and their kills count as yours.
 - **Open Archive** (trial): pick, release, call back or tear up scrolls.

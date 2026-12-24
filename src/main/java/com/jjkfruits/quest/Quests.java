@@ -24,12 +24,12 @@ public final class Quests {
     public static final String CROWN = "finale_crown";
 
     static {
-        story("first_sight", 0, List.of(), o("see_curse", 1), o("survive_night", 1));
+        story("academy", 0, List.of(), o("meet_setsu", 1), o("meet_daigo", 1), o("meet_mio", 1), o("meet_itsuki", 1));
+        story("first_sight", 0, List.of("academy"), o("see_curse", 1), o("survive_night", 1));
         story("first_exorcism", 1, List.of("first_sight"), o("kill_curse", 3));
         story("steady_hands", 1, List.of("first_exorcism"), o("kill_infused", 5), o("meditate", 60));
         story(AWAKENING, 1, List.of("steady_hands"), o("kill_curse", 10), o("kill_curse_g3", 1));
-        story("academy", 1, List.of(AWAKENING), o("meet_setsu", 1), o("meet_daigo", 1), o("meet_mio", 1), o("meet_itsuki", 1));
-        story("first_power", 2, List.of("academy"), o("power", 1));
+        story("first_power", 2, List.of(AWAKENING), o("power", 1));
         // Objectives of a mission quest are played in this order (story.Missions).
         story("grading", 3, List.of("first_power"), o("exam", 1));
         story("nightfall", 4, List.of("grading"), o("rescue", 5), o("hold", 1), o("beat_suzugama", 1));

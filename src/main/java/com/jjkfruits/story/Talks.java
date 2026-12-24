@@ -31,28 +31,46 @@ final class Talks {
     private static final int KING_NEEDS = 5;
     private static final int XP_PER_RELIC = 40;
 
+    private static final Reply[] SETSU_TOPICS = {go("ask_curses", "setsu_curses"), go("ask_powers_again", "setsu_powers"), bye()};
+    private static final Reply[] DAIGO_TOPICS = {go("ask_fight", "daigo_fight"), go("ask_grades", "daigo_grades"), bye()};
+    private static final Reply[] MIO_TOPICS = {
+        go("ask_gojo", "mio_gojo"), go("ask_sukuna", "mio_sukuna"), go("ask_others", "mio_others"), go("ask_domain", "mio_domain"), bye()
+    };
+    private static final Reply[] ITSUKI_TOPICS = {go("ask_earn", "itsuki_earn"), go("ask_ink", "itsuki_ink"), bye()};
+
     private Talks() {
     }
 
     static void init() {
-        // The academy
-        line("setsu_academy", bye());
-        line("setsu_meet", go("meet_who", "setsu_who"), go("meet_curses", "setsu_curses"), bye());
-        line("setsu_who", go("meet_curses", "setsu_curses"), bye());
-        line("setsu_curses", go("meet_who", "setsu_who"), bye());
-        line("daigo_academy", bye());
-        line("daigo_meet", go("daigo_scar", "daigo_scar"), go("daigo_tips", "daigo_tips"), bye());
-        line("daigo_scar", go("daigo_tips", "daigo_tips"), bye());
-        line("daigo_tips", bye());
-        line("mio_meet", go("mio_proud", "mio_proud"), go("mio_friendly", "mio_friendly"), bye());
-        line("mio_proud", bye());
-        line("mio_friendly", bye());
-        line("itsuki_meet", go("itsuki_ink", "itsuki_ink"), go("itsuki_paths", "itsuki_paths"), bye());
-        line("itsuki_ink", go("itsuki_paths", "itsuki_paths"), bye());
-        line("itsuki_paths", bye());
+        // The first visit: together they explain the whole world to somebody who has never heard of it.
+        line("setsu_meet", go("ask_curses", "setsu_curses"));
+        line("setsu_curses", go("ask_energy", "setsu_energy"), bye());
+        line("setsu_energy", go("ask_powers", "setsu_powers"), bye());
+        line("setsu_powers", bye());
+        line("daigo_meet", DAIGO_TOPICS);
+        line("daigo_fight", go("ask_grades", "daigo_grades"), bye());
+        line("daigo_grades", go("ask_fight", "daigo_fight"), bye());
+        line("mio_meet", MIO_TOPICS);
+        line("mio_gojo", go("ask_sukuna", "mio_sukuna"), go("ask_others", "mio_others"), go("ask_domain", "mio_domain"), bye());
+        line("mio_sukuna", go("ask_gojo", "mio_gojo"), go("ask_others", "mio_others"), go("ask_domain", "mio_domain"), bye());
+        line("mio_others", go("ask_gojo", "mio_gojo"), go("ask_sukuna", "mio_sukuna"), go("ask_domain", "mio_domain"), bye());
+        line("mio_domain", go("ask_gojo", "mio_gojo"), go("ask_sukuna", "mio_sukuna"), go("ask_others", "mio_others"), bye());
+        line("itsuki_meet", ITSUKI_TOPICS);
+        line("itsuki_earn", go("ask_ink", "itsuki_ink"), bye());
+        line("itsuki_ink", go("ask_earn", "itsuki_earn"), bye());
 
-        line("itsuki_first_power", go("itsuki_paths", "itsuki_paths"), bye());
-        line("setsu_first_power", bye());
+        // What to do next. Whoever has no line of their own for a quest explains the basics again.
+        for (String quest : new String[] {"academy", "first_sight", "first_exorcism", "steady_hands", "awakening", "first_power"}) {
+            line("setsu_" + quest, SETSU_TOPICS);
+        }
+        for (String quest : new String[] {"first_sight", "first_exorcism", "awakening"}) {
+            line("daigo_" + quest, DAIGO_TOPICS);
+        }
+        line("itsuki_first_power", ITSUKI_TOPICS);
+        line("setsu_idle", SETSU_TOPICS);
+        line("daigo_idle", DAIGO_TOPICS);
+        line("mio_idle", MIO_TOPICS);
+        line("itsuki_idle", ITSUKI_TOPICS);
 
         // Grading
         line("daigo_grading", go("exam_what", "daigo_exam"), start("exam_start"), bye());
@@ -105,7 +123,7 @@ final class Talks {
 
         // Finale
         for (String who : new String[] {"setsu", "daigo", "mio", "itsuki"}) {
-            for (String when : new String[] {"finale_dawn", "finale_crown", "finale_dawn_done", "finale_crown_done", "idle"}) {
+            for (String when : new String[] {"finale_dawn", "finale_crown", "finale_dawn_done", "finale_crown_done"}) {
                 line(who + "_" + when, bye());
             }
         }

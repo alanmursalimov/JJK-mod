@@ -40,9 +40,10 @@ public abstract class CurseBase extends Monster {
 
     /** Obeys a player (Ink Archivist). */
     private static final EntityDataAccessor<Boolean> DATA_BOUND = SynchedEntityData.defineId(CurseBase.class, EntityDataSerializers.BOOLEAN);
+    /** Part of a mission; synced because the quest marker must not promise fingers from it. */
+    private static final EntityDataAccessor<Boolean> DATA_STAGED = SynchedEntityData.defineId(CurseBase.class, EntityDataSerializers.BOOLEAN);
 
     private @Nullable Bond bond;
-    private boolean staged;
     private int actionStart;
     private int dodgeCooldown;
 
@@ -57,6 +58,7 @@ public abstract class CurseBase extends Monster {
         super.defineSynchedData(entityData);
         entityData.define(DATA_ACTION, IDLE);
         entityData.define(DATA_BOUND, false);
+        entityData.define(DATA_STAGED, false);
     }
 
     @Override
@@ -100,12 +102,12 @@ public abstract class CurseBase extends Monster {
 
     /** Belongs to a story mission: never saved, never despawns by itself, drops nothing. */
     public final void setStaged() {
-        this.staged = true;
+        this.entityData.set(DATA_STAGED, true);
         this.xpReward = 0;
     }
 
     public final boolean isStaged() {
-        return this.staged;
+        return this.entityData.get(DATA_STAGED);
     }
 
     /** Whom its blows may hit. Every area attack must ask this instead of looking for players. */
@@ -127,7 +129,7 @@ public abstract class CurseBase extends Monster {
 
     @Override
     public boolean shouldBeSaved() {
-        return this.bond == null && !this.staged && super.shouldBeSaved();
+        return this.bond == null && !this.isStaged() && super.shouldBeSaved();
     }
 
     @Override
@@ -137,14 +139,14 @@ public abstract class CurseBase extends Monster {
 
     @Override
     public void checkDespawn() {
-        if (this.bond == null && !this.staged) {
+        if (this.bond == null && !this.isStaged()) {
             super.checkDespawn();
         }
     }
 
     @Override
     protected boolean shouldDropLoot(ServerLevel level) {
-        return this.bond == null && !this.staged && super.shouldDropLoot(level);
+        return this.bond == null && !this.isStaged() && super.shouldDropLoot(level);
     }
 
     /** Hunts sorcerers through walls; ordinary people only when it sees them close by. */

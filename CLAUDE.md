@@ -33,6 +33,6 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 - `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
 - Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains), HandSign (1.5 s sign before every domain technique).
-- `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity, K guide book, J weapon worm, N marked swap).
+- `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity, K guide book, J weapon worm, N marked swap, I quest marker).
 - Mixins: `jjkfruits.mixins.json` and `jjkfruits_sukuna.mixins.json`.
 - Vanilla sources for reference can be generated from the NeoForge build cache; check signatures there before guessing.

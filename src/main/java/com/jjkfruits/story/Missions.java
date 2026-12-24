@@ -12,6 +12,8 @@ import com.jjkfruits.boss.TalkingBoss;
 import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.curse.CurseContent;
 import com.jjkfruits.curse.CurseGrade;
+import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.domain.HandSign;
 import com.jjkfruits.quest.Quest;
 import com.jjkfruits.quest.QuestData;
 import com.jjkfruits.quest.QuestEngine;
@@ -63,9 +65,9 @@ public final class Missions {
     private static final int VOICE = 0xE8C6D0;
     private static final String STITCHED = "stitched";
 
-    private static final Vec3 RING = spot(Site.CAMPUS, 119.5, 37, 28.5);
-    private static final Vec3 CROSSING = spot(Site.SHIBUYA, 100.5, 25, 100.5);
-    private static final Vec3 HALL = spot(Site.SHIBUYA, 118.5, 15, 129.5);
+    static final Vec3 RING = spot(Site.CAMPUS, 119.5, 37, 28.5);
+    public static final Vec3 CROSSING = spot(Site.SHIBUYA, 100.5, 25, 100.5);
+    public static final Vec3 HALL = spot(Site.SHIBUYA, 118.5, 15, 129.5);
     static final Vec3[] HIDING = {
         spot(Site.SHIBUYA, 60.5, 25, 100.5), spot(Site.SHIBUYA, 98.5, 25, 48.5), spot(Site.SHIBUYA, 146.5, 25, 99.5),
         spot(Site.SHIBUYA, 98.5, 25, 158.5), spot(Site.SHIBUYA, 138.5, 25, 136.5)
@@ -201,6 +203,14 @@ public final class Missions {
         if (m.empty > EMPTY_TICKS) {
             end(level, m, REST_TICKS);
             return;
+        }
+        if (level.getGameTime() % 100 == 0) {
+            for (Stage other : Stage.values()) {
+                if (other.site == site && other != m.stage) {
+                    team(level, other).stream().filter(other::near)
+                        .forEach(p -> p.sendOverlayMessage(Component.translatable("message.jjkfruits.mission_wait").withStyle(ChatFormatting.GRAY)));
+                }
+            }
         }
         if (m.ticks % 20 == 0) {
             for (ServerPlayer p : List.copyOf(m.bar.getPlayers())) {
@@ -440,9 +450,19 @@ public final class Missions {
         if (level.dimension() != Site.LEVEL || !open(player, Stage.EXAM)) {
             return;
         }
-        if (RUNNING.containsKey(Site.CAMPUS)) {
-            player.sendOverlayMessage(Component.translatable("message.jjkfruits.mission_busy").withStyle(ChatFormatting.GRAY));
-        } else {
+        boolean running = RUNNING.containsKey(Site.CAMPUS);
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            // The ring is up the stairs: Daigo takes everybody along who is up for it, or this player into the running exam.
+            for (ServerPlayer p : running ? List.of(player) : team(level, Stage.EXAM)) {
+                if (p.position().distanceTo(RING) > 24 && !HandSign.isForming(p) && DomainManager.trappingDomain(p) == null) {
+                    FX.flash(p, 0x000000, 1.0F, 20);
+                    p.stopRiding();
+                    p.teleportTo(RING.x, RING.y, RING.z + 4);
+                    p.resetFallDistance();
+                }
+            }
+        }
+        if (!running) {
             start(level, Stage.EXAM);
         }
     }

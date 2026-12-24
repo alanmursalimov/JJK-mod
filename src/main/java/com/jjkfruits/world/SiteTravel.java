@@ -52,7 +52,7 @@ public final class SiteTravel {
         }
         for (Site site : Site.values()) {
             if (site.name().toLowerCase(java.util.Locale.ROOT).equals(where)) {
-                if (!CursedData.get(player).isSorcerer() || !QuestData.get(player).done.contains(Quests.AWAKENING)) {
+                if (!CursedData.get(player).isSorcerer() || site != Site.CAMPUS && !QuestData.get(player).done.contains(Quests.AWAKENING)) {
                     player.sendOverlayMessage(Component.translatable("message.jjkfruits.travel_locked").withStyle(ChatFormatting.GRAY));
                 } else if (ready(player)) {
                     if (!away) {

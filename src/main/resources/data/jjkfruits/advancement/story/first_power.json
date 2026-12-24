@@ -1,5 +1,5 @@
 {
-  "parent": "jjkfruits:story/academy",
+  "parent": "jjkfruits:story/awakening",
   "criteria": {
     "quest": {
       "trigger": "minecraft:impossible"

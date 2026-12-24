@@ -2,14 +2,15 @@ package com.jjkfruits.story;
 
 /** The people of the story. Standing spots are canvas positions at the academy (see Site); a CIVILIAN has none. */
 public enum Person {
-    /** Headmistress and barrier master: speakers' floor of the main hall. */
-    SETSU(0xC9A6E8, 80.5, 35, 53.5, 0),
-    /** Mentor, once a firefighter: by the sparring ring. */
-    DAIGO(0xF08A4B, 113.5, 37, 28.5, -90),
-    /** Fellow student and rival: common room. */
-    MIO(0x6FD0C0, 119.5, 32, 84.5, 180),
-    /** Archivist: path archive. */
-    ITSUKI(0x7F8CF0, 36.5, 38.0625, 28.5, 0),
+    // Side by side in front of the great fire, facing the visitors who arrive there.
+    /** Headmistress and barrier master. */
+    SETSU(0xC9A6E8, 74.5, 31, 93.5, -20),
+    /** Mentor, once a firefighter. */
+    DAIGO(0xF08A4B, 78.5, 31, 92.5, 0),
+    /** Fellow student and rival. */
+    MIO(0x6FD0C0, 82.5, 31, 92.5, 0),
+    /** Archivist. */
+    ITSUKI(0x7F8CF0, 86.5, 31, 93.5, 20),
     CIVILIAN(0xD8D8D8, 0, 0, 0, 0);
 
     /** Of the name in dialogues and subtitles. */

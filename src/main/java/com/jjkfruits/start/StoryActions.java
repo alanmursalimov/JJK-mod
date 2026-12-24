@@ -84,6 +84,9 @@ public final class StoryActions {
         StartGate.release(player);
         if (path == StartPath.SORCERER) {
             beginStory(player);
+            com.jjkfruits.world.SiteTravel.travel(player, "campus"); // the first lesson starts at once
+        } else if (player.level().dimension() == com.jjkfruits.world.Site.LEVEL) {
+            com.jjkfruits.world.SiteTravel.travel(player, "home"); // a human's guide book has no way back
         }
         player.sendSystemMessage(Component.translatable("message.jjkfruits.path_" + (path == StartPath.HUMAN ? "human" : "sorcerer")).withStyle(ChatFormatting.GRAY));
     }

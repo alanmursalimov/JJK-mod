@@ -41,6 +41,7 @@ public final class StoryClient {
     }
 
     public static void init(IEventBus modBus) {
+        QuestMarker.init(modBus);
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(GUIDE));
         modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> {
             e.register(OpenStartPayload.TYPE, (p, ctx) -> {
