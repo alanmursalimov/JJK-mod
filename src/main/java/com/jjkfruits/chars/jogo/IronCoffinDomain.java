@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Domain Expansion: Coffin of the Iron Mountain. Closed barrier domain styled as the inside of a volcano: black
- * stone walls, basalt and magma floor, lava falling from above. Everyone trapped burns: 3 domain damage per second
+ * stone walls, a cracked floor over lava, lava falling from above. Everyone trapped burns: 3 domain damage per second
  * that fire resistance does not stop.
  */
 public final class IronCoffinDomain extends Domain {
@@ -53,15 +53,13 @@ public final class IronCoffinDomain extends Domain {
 
     @Override
     protected BlockState shellState(BlockPos pos) {
-        return Blocks.BLACKSTONE.defaultBlockState();
+        return JogoContent.BARRIER.get().defaultBlockState();
     }
 
     @Override
     protected BlockState floorState(BlockPos pos) {
+        // no magma: its burns would come out of a floor that the drawn room covers
         int h = (pos.getX() * 31 + pos.getZ() * 17) & 7;
-        if (h == 0) {
-            return Blocks.MAGMA_BLOCK.defaultBlockState();
-        }
         return h < 3 ? Blocks.BASALT.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
     }
 

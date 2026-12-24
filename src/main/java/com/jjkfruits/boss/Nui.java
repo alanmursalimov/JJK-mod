@@ -496,6 +496,18 @@ public class Nui extends TalkingBoss {
         return PHASE_TICKS;
     }
 
+    /** Her great work pulls the seams of the sky tight as well. */
+    @Override
+    public float domainPulse(float partialTick) {
+        float t = this.actionTicks(partialTick);
+        return this.action() != HEM ? 0.0F : Math.max(pull(t, 4, HEM_SNAP), pull(t, HEM_AGAIN - 30, HEM_AGAIN));
+    }
+
+    /** Tighter and tighter until the thread snaps, then loose again. */
+    private static float pull(float t, int from, int snap) {
+        return Mth.clamp(t < snap ? (t - from) / (snap - from) : 1.0F - (t - snap) / 8.0F, 0.0F, 1.0F);
+    }
+
     @Override
     protected void phaseTick(ServerLevel level, int t) {
         if (t == 4) {

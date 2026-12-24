@@ -66,6 +66,8 @@ public final class HandSigns {
     /** Ticks for the arms to rise; they sink again after the sign's time is over. */
     private static final float RAISE_TICKS = 7.0F;
     private static final float LOWER_TICKS = 6.0F;
+    /** The domain's opening may arrive this much later than the client's own count of the sign. */
+    private static final int LATE_TICKS = 4;
     /** Ticks in which the caster's normal first person hands drop out of view. */
     private static final float HANDS_DOWN_TICKS = 2.0F;
     /** Sizes (pixels) and strengths of the layers of light around the hands, together a soft edge. */
@@ -107,6 +109,8 @@ public final class HandSigns {
             ACTIVE.entrySet().removeIf(s -> isOver(s.getKey(), s.getValue()));
         });
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, HandSigns::renderFirstPerson);
+        SignCamera.init();
+        DomainCard.init(modBus);
     }
 
     // ---- which signs there are --------------------------------------------------------------------------------------
@@ -122,6 +126,13 @@ public final class HandSigns {
         } else if (ACTIVE.remove(entity) != null) {
             raiseHands(entity);
         }
+    }
+
+    /** How far this entity's sign is, 0..1. 0: none, broken, or over for longer than the network may lag behind. */
+    static float forming(Entity entity) {
+        Active sign = ACTIVE.get(entity);
+        float age = sign == null ? 0 : entity.tickCount - sign.since;
+        return sign == null || age > sign.ticks + LATE_TICKS ? 0 : Math.min(1, age / sign.ticks);
     }
 
     private static boolean isOver(Entity entity, Active sign) {

@@ -1,4 +1,5 @@
 {
+  "block.jjkfruits.mahito_flesh_barrier": "Flesh Barrier",
   "item.jjkfruits.mahito_fruit": "Withered Fruit",
   "title.jjkfruits.mahito": "Idle Transfiguration",
   "subtitle.jjkfruits.mahito": "Every soul is clay.",
@@ -18,7 +19,7 @@
   "message.jjkfruits.flesh_trapped": "Mahito's hands rise around you. In 5 seconds they touch your soul: open your own domain, raise Infinity or kill Mahito!",
   "death.attack.jjkfruits.mahito_soul": "%1$s had their soul reshaped",
   "death.attack.jjkfruits.mahito_soul.player": "%1$s had their soul reshaped by %2$s",
-  "block.jjkfruits.mahito_hand_flesh": "Mahito's Hand",
+  "entity.jjkfruits.mahito_soul_hands": "Mahito's Hands",
   "message.jjkfruits.flesh_countdown": "Soul touch in %s...",
   "message.jjkfruits.flesh_countdown_caster": "Soul touch in %s... (%s souls in your hands)",
   "title.jjkfruits.flesh_touched": "Soul Touched",

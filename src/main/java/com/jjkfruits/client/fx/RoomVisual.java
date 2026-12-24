@@ -1,7 +1,9 @@
 package com.jjkfruits.client.fx;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.domain.Domain;
@@ -27,12 +29,16 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * The inside of a domain as a bottomless well of light (shaders/core/endless_depth). A sphere just inside the
- * invisible shell carries the picture, and a disc on the floor shows the same depth under everyone's feet. Both are
- * opaque: the build is a growing sphere, the collapse cuts holes, so nothing has to be sorted.
+ * The inside of a closed domain, painted by its own fragment shader (shaders/core, with include/domain.glsl). A sphere
+ * just inside the invisible shell carries the picture, and a disc on the floor shows the same room under everyone's
+ * feet. Both are opaque: the build is a growing sphere, the collapse cuts holes, so nothing has to be sorted.
  */
-final class EndlessDepthVisual {
-    static final String ID = "endless_depth";
+final class RoomVisual {
+    /** Unlimited Void, the only room without blocks of its own to fall back on. */
+    static final String VOID = "endless_depth";
+    /** Domain.visualId -> fragment shader. */
+    private static final Map<String, String> SHADERS = Map.of(VOID, "endless_depth", "hakari", "gamble_hall", "higuruma", "high_court", "jogo", "iron_mountain",
+        "megumi", "shadow_garden", "yuta", "mutual_love", "mahito", "living_hall");
 
     private static final int RINGS = 24;
     private static final int SEGMENTS = 48;
@@ -44,33 +50,39 @@ final class EndlessDepthVisual {
     private static final float FADE_TICKS = 24.0F;
     private static final float BUILD_STRENGTH = 0.35F;
 
-    private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-        .withLocation(JJKFruits.id("pipeline/endless_depth"))
-        .withVertexShader(JJKFruits.id("core/endless_depth"))
-        .withFragmentShader(JJKFruits.id("core/endless_depth"))
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
-        .withDepthStencilState(DepthStencilState.DEFAULT)
-        .withCull(false)
-        .build();
-    private static final RenderType TYPE = RenderType.create("jjkfruits_endless_depth",
-        RenderSetup.builder(PIPELINE).bufferSize(1 << 18).createRenderSetup());
+    private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
+    private static final Map<String, RenderType> TYPES = new HashMap<>();
+    static {
+        SHADERS.forEach((visual, shader) -> {
+            RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+                .withLocation(JJKFruits.id("pipeline/" + shader))
+                .withVertexShader(JJKFruits.id("core/room"))
+                .withFragmentShader(JJKFruits.id("core/" + shader))
+                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
+                .withDepthStencilState(DepthStencilState.DEFAULT)
+                .withCull(false)
+                .build();
+            PIPELINES.put(visual, pipeline);
+            TYPES.put(visual, RenderType.create("jjkfruits_" + shader, RenderSetup.builder(pipeline).bufferSize(1 << 18).createRenderSetup()));
+        });
+    }
 
-    private static final ContextKey<List<Shown>> SHOWN = new ContextKey<>(JJKFruits.id("endless_depth"));
+    private static final ContextKey<List<Shown>> SHOWN = new ContextKey<>(JJKFruits.id("rooms"));
 
     /** Unit sphere, {@code (RINGS + 1) * (SEGMENTS + 1)} points from top to bottom. */
     private static final float[] SPHERE = sphere();
 
     /** One domain in this frame. {@code center} is relative to the camera. */
-    private record Shown(Vec3 center, float radius, float strength, float collapse, boolean calm, int seed) {
+    private record Shown(RenderType type, Vec3 center, float radius, float strength, float collapse, boolean calm, int seed) {
     }
 
-    private EndlessDepthVisual() {
+    private RoomVisual() {
     }
 
     static void init(IEventBus modBus) {
-        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> e.registerPipeline(PIPELINE));
-        NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent.class, EndlessDepthVisual::extract);
-        NeoForge.EVENT_BUS.addListener(SubmitCustomGeometryEvent.class, EndlessDepthVisual::submit);
+        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> PIPELINES.values().forEach(e::registerPipeline));
+        NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent.class, RoomVisual::extract);
+        NeoForge.EVENT_BUS.addListener(SubmitCustomGeometryEvent.class, RoomVisual::submit);
     }
 
     private static void extract(ExtractLevelRenderStateEvent event) {
@@ -81,7 +93,8 @@ final class EndlessDepthVisual {
         Vec3 camera = event.getCamera().position();
         List<Shown> shown = new ArrayList<>();
         for (DomainStatePayload d : DomainVisuals.active()) {
-            if (!d.visual().equals(ID) || !event.getFrustum().isVisible(AABB.ofSize(d.center(), d.radius() * 2, d.radius() * 2, d.radius() * 2))) {
+            RenderType type = TYPES.get(d.visual());
+            if (type == null || !d.barrier() || !event.getFrustum().isVisible(AABB.ofSize(d.center(), d.radius() * 2, d.radius() * 2, d.radius() * 2))) {
                 continue;
             }
             float age = DomainVisuals.age(d, event.getLevel(), partial);
@@ -101,7 +114,7 @@ final class EndlessDepthVisual {
                     continue;
                 }
             }
-            shown.add(new Shown(d.center().subtract(camera), radius, strength, collapse, FxConfig.reducedFlashes(), d.id() * 37 % 1000));
+            shown.add(new Shown(type, d.center().subtract(camera), radius, strength, collapse, FxConfig.reducedFlashes(), d.id() * 37 % 1000));
         }
         if (!shown.isEmpty()) {
             event.getRenderState().setRenderData(SHOWN, shown);
@@ -112,7 +125,7 @@ final class EndlessDepthVisual {
         List<Shown> shown = event.getLevelRenderState().getRenderData(SHOWN);
         if (shown != null) {
             for (Shown s : shown) {
-                event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), TYPE, (pose, buffer) -> draw(s, pose, buffer));
+                event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), s.type, (pose, buffer) -> draw(s, pose, buffer));
             }
         }
     }

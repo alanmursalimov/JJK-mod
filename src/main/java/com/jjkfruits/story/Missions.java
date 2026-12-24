@@ -513,6 +513,7 @@ public final class Missions {
         p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable("ending.jjkfruits." + way)));
         p.level().getServer().getPlayerList().broadcastSystemMessage(
             Component.translatable("ending.jjkfruits." + way + ".news", p.getDisplayName()).withStyle(way.equals("crown") ? ChatFormatting.DARK_RED : ChatFormatting.GOLD), false);
+        p.sendSystemMessage(Component.translatable("ending.jjkfruits." + way + ".after").withStyle(ChatFormatting.YELLOW));
     }
 
     // --- Helpers -----------------------------------------------------------------------------------------------------

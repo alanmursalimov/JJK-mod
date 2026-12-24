@@ -1,10 +1,17 @@
 package com.jjkfruits.client.fx;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.JJKFruits;
+import com.jjkfruits.boss.Nui;
+import com.jjkfruits.boss.TalkingBoss;
+import com.jjkfruits.boss.client.RedWeb;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.Domain;
 import com.jjkfruits.network.DomainStatePayload;
@@ -21,31 +28,43 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * The sky over Malevolent Shrine (shaders/core/blood_sky), with red haze and red light on the world below. The dome is
- * drawn right after the solid terrain on whatever is still empty: this also works in dimensions without a sky, and
- * hidden pixels cost nothing. Inside the closed shrine it is a sphere in front of the shell instead.
+ * Skies that replace the real one, with their own haze and light on the world below: Malevolent Shrine
+ * (shaders/core/blood_sky) and the domains of the two story bosses (furnace_sky, sewn_sky). The dome is drawn right
+ * after the solid terrain on whatever is still empty: this also works in dimensions without a sky, and hidden pixels
+ * cost nothing. Inside the closed shrine it is a sphere in front of the shell instead.
+ *
+ * <p>Several skies lie on top of each other: the boss whose domain opened last covers the other one, the shrine covers
+ * both. When the one on top fades, whatever is below shows again.
  */
 final class BloodSkyVisual {
     private static final String ID = Sorcerer.SUKUNA.key();
@@ -64,71 +83,159 @@ final class BloodSkyVisual {
     /** Height of the black sun over the floor of an open and of a closed shrine. */
     private static final double SUN_HEIGHT = 110.0;
     private static final double SUN_HEIGHT_CLOSED = 14.0;
-
-    /** Same as HAZE in blood_sky.fsh. */
-    private static final Vector3fc FOG = new Vector3f(0.50F, 0.050F, 0.030F);
-    private static final Vector3fc PULSE_FOG = new Vector3f(0.95F, 0.09F, 0.05F);
-    private static final float FOG_END = 240.0F;
     private static final float FOG_END_CLOSED = 50.0F;
-    /** What is left of white light. */
-    private static final Vector3fc LIGHT = new Vector3f(1.0F, 0.48F, 0.44F);
-    /** The least light anywhere, so that nights and caves glow red as well. */
-    private static final Vector3fc GLOW = new Vector3f(0.26F, 0.045F, 0.04F);
-    /** For the plain sky under or instead of the dome. */
-    private static final int SKY_COLOR = 0xFF3A0408;
 
-    private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-        .withLocation(JJKFruits.id("pipeline/blood_sky"))
-        .withVertexShader(JJKFruits.id("core/blood_sky"))
-        .withFragmentShader(JJKFruits.id("core/blood_sky"))
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
-        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-        .build();
-    private static final RenderType TYPE = RenderType.create("jjkfruits_blood_sky", RenderSetup.builder(PIPELINE).createRenderSetup());
+    /** A boss's domain reaches this far; not farther than bosses are sent to players with a short view distance. */
+    private static final float BOSS_RADIUS = 80.0F;
+    private static final float BOSS_EDGE = 30.0F;
+    /** Ticks after its death at which a boss's domain begins to fade, and how long that takes. */
+    private static final float DEATH_START = 20.0F;
+    private static final float DEATH_FADE = 60.0F;
 
-    private static final ContextKey<Red> RED = new ContextKey<>(JJKFruits.id("blood_sky"));
+    private static final Look BLOOD = Look.of("blood_sky", new Vector3f(0.50F, 0.050F, 0.030F), new Vector3f(0.95F, 0.09F, 0.05F), 240.0F,
+        new Vector3f(1.0F, 0.48F, 0.44F), new Vector3f(1.0F), new Vector3f(0.26F, 0.045F, 0.04F), 0xFF3A0408, null);
+    private static final Look FURNACE = Look.of("furnace_sky", new Vector3f(0.46F, 0.150F, 0.045F), new Vector3f(0.80F, 0.28F, 0.08F), 200.0F,
+        new Vector3f(1.0F, 0.62F, 0.40F), new Vector3f(1.0F, 0.80F, 0.60F), new Vector3f(0.25F, 0.10F, 0.04F), 0xFF2A0F06, ParticleTypes.ASH);
+    /** Nui waits under the street, where only haze and lamps can change: so both are stronger than in the others. */
+    private static final Look SEWN = Look.of("sewn_sky", new Vector3f(0.56F, 0.45F, 0.50F), new Vector3f(0.56F, 0.45F, 0.50F), 110.0F,
+        new Vector3f(0.98F, 0.84F, 0.90F), new Vector3f(0.96F, 0.68F, 0.76F), new Vector3f(0.20F, 0.15F, 0.18F), 0xFF8F7380, ParticleTypes.WHITE_ASH);
 
-    /** The shrine the camera is under. {@code strength} and {@code pulse}: 0..1. */
-    private record Red(DomainStatePayload domain, float age, float strength, float pulse) {
+    private static final ContextKey<List<Sky>> SKIES = new ContextKey<>(JJKFruits.id("blood_sky"));
+
+    /** Domains of bosses in this level, the one that opened first in front. */
+    private static final List<BossDomain> BOSSES = new ArrayList<>();
+    private static @Nullable ClientLevel level;
+
+    /**
+     * @param fog same as HAZE in the shader
+     * @param light what is left of white daylight, {@code lamps}: of the light of lamps
+     * @param glow the least light anywhere, so that nights and caves glow as well
+     * @param skyColor for the plain sky under or instead of the dome
+     * @param dust drifts through the air
+     */
+    private record Look(RenderPipeline pipeline, RenderType type, Vector3fc fog, Vector3fc pulseFog, float fogEnd, Vector3fc light, Vector3fc lamps,
+            Vector3fc glow, int skyColor, @Nullable ParticleOptions dust) {
+        static Look of(String shader, Vector3fc fog, Vector3fc pulseFog, float fogEnd, Vector3fc light, Vector3fc lamps, Vector3fc glow, int skyColor,
+                @Nullable ParticleOptions dust) {
+            RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+                .withLocation(JJKFruits.id("pipeline/" + shader))
+                .withVertexShader(JJKFruits.id("core/blood_sky"))
+                .withFragmentShader(JJKFruits.id("core/" + shader))
+                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+                .build();
+            RenderType type = RenderType.create("jjkfruits_" + shader, RenderSetup.builder(pipeline).createRenderSetup());
+            return new Look(pipeline, type, fog, pulseFog, fogEnd, light, lamps, glow, skyColor, dust);
+        }
+    }
+
+    /**
+     * One sky over the camera. {@code strength} and {@code pulse}: 0..1. {@code shell}: radius of the sphere, 0 = the
+     * whole sky. {@code slash}: age of the shrine's slashes, 1 = none.
+     */
+    private record Sky(Look look, Vec3 center, float shell, float strength, float pulse, float slash, int seed, @Nullable RedWeb web, float time) {
+    }
+
+    /** What this client remembers of a boss in its second phase, so that its sky neither jumps with it nor vanishes with it. */
+    private static final class BossDomain {
+        final TalkingBoss boss;
+        final Vec3 center;
+        /** It opens in front of our eyes, or fades in now for someone who comes later. */
+        final long since;
+        long goneAt = -1;
+        @Nullable RedWeb web;
+
+        BossDomain(TalkingBoss boss, long now) {
+            this.boss = boss;
+            this.center = boss.position();
+            this.since = Math.max(boss.domainSince(), now);
+        }
     }
 
     private BloodSkyVisual() {
     }
 
     static void init(IEventBus modBus) {
-        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> e.registerPipeline(PIPELINE));
+        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> List.of(BLOOD, FURNACE, SEWN).forEach(look -> e.registerPipeline(look.pipeline)));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(ViewportEvent.RenderFog.class, BloodSkyVisual::fog);
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent.class, BloodSkyVisual::extract);
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.AfterOpaqueBlocks.class, BloodSkyVisual::draw);
+        NeoForge.EVENT_BUS.addListener(SubmitCustomGeometryEvent.class, BloodSkyVisual::drawWebs);
     }
 
-    private static @Nullable Red find(Vec3 camera, float partial) {
-        Red strongest = null;
+    /** Keeps {@link #BOSSES}, and lets ash or lint drift around the camera. */
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (level != mc.level) {
+            level = mc.level;
+            BOSSES.clear();
+        }
+        if (level == null || mc.isPaused()) {
+            return;
+        }
+        long now = level.getGameTime();
+        for (Entity e : level.entitiesForRendering()) {
+            if (e instanceof TalkingBoss boss && boss.isPhase2() && BOSSES.stream().noneMatch(d -> d.boss == boss)) {
+                BOSSES.add(new BossDomain(boss, now));
+                BOSSES.sort(Comparator.comparingLong(d -> d.boss.domainSince()));
+            }
+        }
+        for (BossDomain d : BOSSES) {
+            if (d.goneAt < 0 && d.boss.isRemoved()) {
+                d.goneAt = now;
+            }
+        }
+        BOSSES.removeIf(d -> d.goneAt >= 0 && now - d.goneAt > FADE_TICKS);
+
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
+        List<Sky> skies = skies(camera, 0.0F);
+        Sky top = skies.isEmpty() ? null : skies.getLast();
+        if (top != null && top.look.dust != null) {
+            RandomSource r = level.getRandom();
+            for (int i = 0; i < 6 * top.strength; i++) {
+                level.addParticle(top.look.dust, camera.x + (r.nextDouble() - 0.5) * 24, camera.y + (r.nextDouble() - 0.3) * 10,
+                    camera.z + (r.nextDouble() - 0.5) * 24, 0, 0, 0);
+            }
+        }
+    }
+
+    /** All skies over the camera, the one on top last. */
+    private static List<Sky> skies(Vec3 camera, float partial) {
+        Sky shrine = null;
         for (DomainStatePayload d : DomainVisuals.active()) {
             float inside = d.radius() - (float) camera.distanceTo(d.center());
             if (inside <= 0.0F) {
                 continue;
             }
-            Red red = d.visual().equals(ID) ? red(d, inside, partial) : null;
+            Sky sky = d.visual().equals(ID) ? shrine(d, inside, partial) : null;
             if (d.barrier()) {
-                return red; // a barrier shuts out whatever is open around it
+                return sky == null ? List.of() : List.of(sky); // a barrier shuts out whatever is open around it
             }
-            if (red != null && (strongest == null || red.strength > strongest.strength)) {
-                strongest = red;
+            if (sky != null && (shrine == null || sky.strength > shrine.strength)) {
+                shrine = sky;
             }
         }
-        return strongest;
+        List<Sky> skies = new ArrayList<>();
+        for (BossDomain d : BOSSES) {
+            Sky sky = d.boss.level() == Minecraft.getInstance().level ? boss(d, camera, partial) : null;
+            if (sky != null) {
+                skies.add(sky);
+            }
+        }
+        if (shrine != null) {
+            skies.add(shrine);
+        }
+        return skies;
     }
 
-    private static @Nullable Red red(DomainStatePayload d, float inside, float partial) {
+    private static @Nullable Sky shrine(DomainStatePayload d, float inside, float partial) {
         float age = DomainVisuals.age(d, Minecraft.getInstance().level, partial);
         float strength;
         float pulse = 0.0F;
         if (d.phase() == Phase.OPEN) {
-            if (!FxConfig.reducedFlashes()) {
-                pulse = Mth.clamp(Math.min(age / PULSE_RISE, (PULSE_TICKS - age) / (PULSE_TICKS - PULSE_RISE)), 0.0F, 1.0F);
-            }
+            pulse = pulse(age);
             strength = Math.max(pulse, smooth(age / FADE_TICKS));
         } else if (d.phase() == Phase.COLLAPSE) {
             // no brighter than it had become: a shrine released at once must not flash
@@ -139,7 +246,51 @@ final class BloodSkyVisual {
         if (!d.barrier()) {
             strength *= smooth(inside / EDGE);
         }
-        return strength <= 0.0F ? null : new Red(d, age, strength, pulse);
+        if (strength <= 0.0F) {
+            return null;
+        }
+        // the slashes follow the domain's own rhythm, which starts when a closed shrine is built
+        float clock = d.barrier() ? age : age - Domain.BUILD_TICKS;
+        int beat = Mth.floor(clock / MalevolentShrineDomain.BEAT);
+        float slash = 1.0F;
+        if (d.phase() == Phase.OPEN && clock >= 0.0F && !FxConfig.reducedFlashes()
+            && beat % (MalevolentShrineDomain.CYCLE / MalevolentShrineDomain.BEAT) < MalevolentShrineDomain.BEATS) {
+            slash = Math.min(1.0F, clock % MalevolentShrineDomain.BEAT / SLASH_TICKS);
+        }
+        return new Sky(BLOOD, d.center(), d.barrier() ? d.radius() - SHELL_DEPTH : 0.0F, strength, pulse, slash, d.id() * 37 + beat & Short.MAX_VALUE, null, age);
+    }
+
+    private static @Nullable Sky boss(BossDomain d, Vec3 camera, float partial) {
+        TalkingBoss boss = d.boss;
+        long now = boss.level().getGameTime();
+        float age = now - d.since + partial;
+        float inside = BOSS_RADIUS - (float) camera.distanceTo(d.center);
+        if (age <= 0.0F || inside <= 0.0F) {
+            return null;
+        }
+        boolean nui = boss instanceof Nui;
+        // his furnace flares up, her patches are sewn on one by one
+        float opening = nui || d.since != boss.domainSince() ? 0.0F : pulse(age);
+        float strength = Math.max(opening, smooth(age / FADE_TICKS)) * smooth(inside / BOSS_EDGE);
+        if (boss.deathTime > 0) {
+            strength *= 1.0F - smooth((boss.deathTime + partial - DEATH_START) / DEATH_FADE);
+        }
+        if (d.goneAt >= 0) {
+            strength *= 1.0F - smooth((now - d.goneAt + partial) / FADE_TICKS);
+        }
+        if (strength <= 0.0F) {
+            return null;
+        }
+        if (nui && d.web == null) {
+            d.web = new RedWeb(boss.level(), d.center, boss.getUUID().getLeastSignificantBits());
+        }
+        float pulse = FxConfig.reducedFlashes() ? 0.0F : Math.max(opening, boss.domainPulse(partial));
+        return new Sky(nui ? SEWN : FURNACE, d.center, 0.0F, strength, pulse, 1.0F, boss.getId() * 37 & Short.MAX_VALUE, d.web, age);
+    }
+
+    /** The flash of an opening domain. */
+    private static float pulse(float age) {
+        return FxConfig.reducedFlashes() ? 0.0F : Mth.clamp(Math.min(age / PULSE_RISE, (PULSE_TICKS - age) / (PULSE_TICKS - PULSE_RISE)), 0.0F, 1.0F);
     }
 
     private static float smooth(float t) {
@@ -151,77 +302,82 @@ final class BloodSkyVisual {
         if (!(event.getEnvironment() instanceof AtmosphericFogEnvironment)) {
             return;
         }
-        Red red = find(event.getCamera().position(), (float) event.getPartialTick());
-        if (red == null) {
-            return;
-        }
         FogData fog = event.getFogData();
-        Vector3f color = new Vector3f(fog.color.x, fog.color.y, fog.color.z).lerp(new Vector3f(FOG).lerp(PULSE_FOG, red.pulse), red.strength);
+        Vector3f color = new Vector3f(fog.color.x, fog.color.y, fog.color.z);
+        float start = fog.environmentalStart;
+        float end = fog.environmentalEnd;
+        for (Sky sky : skies(event.getCamera().position(), (float) event.getPartialTick())) {
+            color.lerp(new Vector3f(sky.look.fog).lerp(sky.look.pulseFog, sky.pulse), sky.strength);
+            end = Mth.lerp(sky.strength, end, sky.shell > 0.0F ? FOG_END_CLOSED : sky.look.fogEnd);
+            start = Mth.lerp(sky.strength, start, 0.0F);
+        }
         fog.color.set(color.x, color.y, color.z, fog.color.w);
-        float end = red.domain.barrier() ? FOG_END_CLOSED : FOG_END;
-        fog.environmentalEnd = Math.min(fog.environmentalEnd, Mth.lerp(red.strength, fog.environmentalEnd, end));
-        fog.environmentalStart = Math.min(fog.environmentalStart, Mth.lerp(red.strength, fog.environmentalStart, 0.0F));
+        fog.environmentalEnd = Math.min(fog.environmentalEnd, end);
+        fog.environmentalStart = Math.min(fog.environmentalStart, start);
     }
 
     private static void extract(ExtractLevelRenderStateEvent event) {
-        Red red = find(event.getCamera().position(), event.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        if (red == null) {
+        List<Sky> skies = skies(event.getCamera().position(), event.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        if (skies.isEmpty()) {
             return;
         }
-        float strength = red.strength;
-        LightmapRenderState light = Minecraft.getInstance().gameRenderer.getGameRenderState().lightmapRenderState;
-        if (light.needsUpdate) { // otherwise these are last frame's values, already red
-            light.skyLightColor = tint(light.skyLightColor, strength);
-            light.nightVisionColor = tint(light.nightVisionColor, strength);
-            light.ambientColor = tint(light.ambientColor, strength).max(new Vector3f(GLOW).mul(strength));
-        }
-
         LevelRenderState state = event.getRenderState();
-        state.cloudColor = ARGB.multiplyAlpha(state.cloudColor, 1.0F - strength);
         SkyRenderState sky = state.skyRenderState;
-        sky.skyColor = ARGB.srgbLerp(strength, sky.skyColor, SKY_COLOR);
-        sky.sunriseAndSunsetColor = ARGB.multiplyAlpha(sky.sunriseAndSunsetColor, 1.0F - strength);
-        sky.rainBrightness *= 1.0F - strength; // the opacity of sun and moon
-        sky.starBrightness *= 1.0F - strength;
-
-        CameraRenderState camera = state.cameraRenderState;
-        if (!FxConfig.simpleVisuals() && camera.fogType == FogType.NONE && !camera.entityRenderState.doesMobEffectBlockSky) {
-            state.setRenderData(RED, red);
+        Vector3f daylight = new Vector3f(1.0F);
+        Vector3f lamps = new Vector3f(1.0F);
+        Vector3f glow = new Vector3f();
+        float open = 1.0F; // how much of the real sky is left
+        for (Sky s : skies) {
+            daylight.lerp(s.look.light, s.strength);
+            lamps.lerp(s.look.lamps, s.strength);
+            glow.lerp(s.look.glow, s.strength);
+            sky.skyColor = ARGB.srgbLerp(s.strength, sky.skyColor, s.look.skyColor);
+            open *= 1.0F - s.strength;
         }
-    }
-
-    private static Vector3f tint(Vector3fc color, float strength) {
-        return new Vector3f(color).lerp(new Vector3f(color).mul(LIGHT), strength);
+        LightmapRenderState light = Minecraft.getInstance().gameRenderer.getGameRenderState().lightmapRenderState;
+        if (light.needsUpdate) { // otherwise these are last frame's values, already coloured
+            light.skyLightColor = new Vector3f(light.skyLightColor).mul(daylight);
+            light.blockLightTint = new Vector3f(light.blockLightTint).mul(lamps);
+            light.nightVisionColor = new Vector3f(light.nightVisionColor).mul(daylight);
+            light.ambientColor = new Vector3f(light.ambientColor).mul(daylight).max(glow);
+        }
+        state.cloudColor = ARGB.multiplyAlpha(state.cloudColor, open);
+        sky.sunriseAndSunsetColor = ARGB.multiplyAlpha(sky.sunriseAndSunsetColor, open);
+        sky.rainBrightness *= open; // the opacity of sun and moon
+        sky.starBrightness *= open;
+        state.setRenderData(SKIES, skies);
     }
 
     private static void draw(RenderLevelStageEvent.AfterOpaqueBlocks event) {
-        Red red = event.getLevelRenderState().getRenderData(RED);
-        if (red == null) {
+        List<Sky> skies = event.getLevelRenderState().getRenderData(SKIES);
+        CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
+        if (skies == null || FxConfig.simpleVisuals() || camera.fogType != FogType.NONE || camera.entityRenderState.doesMobEffectBlockSky) {
             return;
         }
-        boolean closed = red.domain.barrier();
-        Vec3 shrine = red.domain.center().subtract(event.getLevelRenderState().cameraRenderState.pos);
-        double sun = closed ? SUN_HEIGHT_CLOSED : SUN_HEIGHT;
-        double height = Math.max(sun + shrine.y, sun * 0.4); // it stays overhead for someone flying above it
-        float u = (float) (-shrine.x / height);
-        float v = (float) (-shrine.z / height);
-
-        // the slashes follow the domain's own rhythm, which starts when a closed shrine is built
-        float clock = closed ? red.age : red.age - Domain.BUILD_TICKS;
-        int beat = Mth.floor(clock / MalevolentShrineDomain.BEAT);
-        float slash = 1.0F;
-        if (red.domain.phase() == Phase.OPEN && clock >= 0.0F && !FxConfig.reducedFlashes()
-            && beat % (MalevolentShrineDomain.CYCLE / MalevolentShrineDomain.BEAT) < MalevolentShrineDomain.BEATS) {
-            slash = Math.min(1.0F, clock % MalevolentShrineDomain.BEAT / SLASH_TICKS);
+        int first = skies.size() - 1;
+        while (first > 0 && skies.get(first).strength < 1.0F) {
+            first--;
         }
+        for (Sky sky : skies.subList(first, skies.size())) { // whatever lies below a complete sky cannot be seen
+            dome(sky, camera.pos);
+        }
+    }
 
-        int r = (int) (red.strength * 255.0F);
-        int g = (int) (slash * 255.0F);
-        int b = (int) (red.pulse * 255.0F);
-        int seed = red.domain.id() * 37 + beat & Short.MAX_VALUE;
-        Vec3 center = closed ? shrine : Vec3.ZERO;
-        float radius = closed ? red.domain.radius() - SHELL_DEPTH : 100.0F;
-        BufferBuilder buffer = Tesselator.getInstance().begin(TYPE.mode(), TYPE.format());
+    private static void dome(Sky sky, Vec3 camera) {
+        boolean closed = sky.shell > 0.0F;
+        Vec3 middle = sky.center.subtract(camera);
+        double sun = closed ? SUN_HEIGHT_CLOSED : SUN_HEIGHT;
+        double height = Math.max(sun + middle.y, sun * 0.4); // it stays overhead for someone flying above it
+        float u = (float) (-middle.x / height);
+        float v = (float) (-middle.z / height);
+
+        int r = (int) (sky.strength * 255.0F);
+        int g = (int) (sky.slash * 255.0F);
+        int b = (int) (sky.pulse * 255.0F);
+        Vec3 center = closed ? middle : Vec3.ZERO;
+        float radius = closed ? sky.shell : 100.0F;
+        RenderType type = sky.look.type;
+        BufferBuilder buffer = Tesselator.getInstance().begin(type.mode(), type.format());
         for (int i = 0; i < RINGS; i++) {
             for (int j = 0; j < SEGMENTS; j++) {
                 // facing inward: someone pressed against the shell must not look at the sphere from outside
@@ -232,10 +388,24 @@ final class BloodSkyVisual {
                             (float) (center.z + Math.sin(down) * Math.sin(around) * radius))
                         .setColor(r, g, b, closed ? 255 : 0) // a render type has no uniforms of its own
                         .setUv(u, v)
-                        .setUv2(seed, 0);
+                        .setUv2(sky.seed, 0);
                 }
             }
         }
-        TYPE.draw(buffer.buildOrThrow());
+        type.draw(buffer.buildOrThrow());
+    }
+
+    private static void drawWebs(SubmitCustomGeometryEvent event) {
+        List<Sky> skies = event.getLevelRenderState().getRenderData(SKIES);
+        if (skies == null) {
+            return;
+        }
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        for (Sky sky : skies) {
+            if (sky.web != null) {
+                event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.debugQuads(),
+                    (pose, buffer) -> sky.web.draw(pose, buffer, camera, sky.strength, sky.pulse, sky.time));
+            }
+        }
     }
 }

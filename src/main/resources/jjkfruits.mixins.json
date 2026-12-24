@@ -13,7 +13,9 @@
   "client": [
     "client.MinecraftMixin",
     "client.HakariDanceMixin",
-    "client.HandSignMixin"
+    "client.HandSignMixin",
+    "client.GameRendererMixin",
+    "client.GuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

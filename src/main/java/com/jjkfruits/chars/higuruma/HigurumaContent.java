@@ -4,6 +4,7 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
+import com.jjkfruits.domain.VoidShellBlock;
 import com.jjkfruits.registry.ModBlocks;
 
 import net.minecraft.core.component.DataComponents;
@@ -49,7 +50,7 @@ public final class HigurumaContent {
         p -> new Item(p.sword(ToolMaterial.NETHERITE, 3.0F, -2.4F).stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
     /** Courtroom wall: dark wood with gold trim. */
-    public static final DeferredBlock<DomainBlock> BARRIER = BLOCKS.registerBlock("higuruma_barrier", DomainBlock::new,
+    public static final DeferredBlock<DomainBlock> BARRIER = BLOCKS.registerBlock("higuruma_barrier", VoidShellBlock::new,
         () -> ModBlocks.domainProps(MapColor.COLOR_BROWN, 4));
     /** Courtroom floor: dark wood planks. */
     public static final DeferredBlock<DomainBlock> FLOOR = BLOCKS.registerBlock("higuruma_floor", DomainBlock::new,

@@ -1,12 +1,8 @@
 package com.jjkfruits.chars.mahito;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.JJKFruits;
@@ -14,10 +10,7 @@ import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
-import com.jjkfruits.mixin.BlockDisplayAccessor;
-import com.jjkfruits.mixin.DisplayAccessor;
 import com.jjkfruits.util.FX;
-import com.mojang.math.Transformation;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,18 +23,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -59,53 +48,35 @@ import net.minecraft.world.phys.Vec3;
  * <li>146: the body bursts: {@link FleshDomain#BURST_DAMAGE} armor-reducible damage, no blood, no block damage.</li>
  * </ul>
  *
- * The hands are block displays (12 bones each: forearm, palm, 4 fingers of 2 segments, a thumb of 2 segments)
- * posed every other tick from a small skeleton; the client interpolates between poses so they move smoothly.
+ * The hands themselves are one {@link SoulHands} entity; the client draws and moves them from this timeline.
  */
-final class FleshHands {
-    /** Tag of every hand display: leftovers (after a crash) are dropped when they load, see MahitoEvents. */
-    static final String DISPLAY_TAG = "jjkfruits_mahito_hand";
+public final class FleshHands {
     static final Identifier TWIST_SCALE = JJKFruits.id("mahito_twist_scale");
 
-    static final int RISE = 12;
-    static final int FIRST_OPEN = 14;
-    static final int OPEN_STEP = 14;
-    static final int OPEN_TICKS = 8;
-    static final int REACH_START = 84;
-    static final int COUNTDOWN = FleshDomain.COUNTDOWN;
-    static final int SNAP = 6;
-    static final int TWIST_START = COUNTDOWN + SNAP;
+    public static final int RISE = 12;
+    public static final int FIRST_OPEN = 14;
+    public static final int OPEN_STEP = 14;
+    public static final int OPEN_TICKS = 8;
+    public static final int REACH_START = 84;
+    public static final int COUNTDOWN = FleshDomain.COUNTDOWN;
+    public static final int SNAP = 6;
+    public static final int TWIST_START = COUNTDOWN + SNAP;
     static final int TWIST = 40;
-    static final int BURST = TWIST_START + TWIST;
+    public static final int BURST = TWIST_START + TWIST;
     static final int END = BURST + 6;
 
-    static final int HANDS = 5;
-    private static final int BONES = 12;
-    private static final int POSE_EVERY = 2;
-    private static final Brightness LIGHT = new Brightness(11, 12);
-
-    // ---- hand geometry, in blocks, for a victim of player size ----
-    private static final float FOREARM_W = 0.95F;
-    private static final float FOREARM_LEN = 1.8F;
-    private static final float FOREARM_T = 0.85F;
-    private static final float PALM_W = 1.7F;
-    private static final float PALM_LEN = 1.4F;
-    private static final float PALM_T = 0.55F;
-    private static final float FINGER_W = 0.36F;
-    private static final float TIP_W = 0.32F;
-    /** Finger roots across the top of the palm, from -x to +x. */
-    private static final float[] FINGER_X = {-0.63F, -0.21F, 0.21F, 0.63F};
-    /** Segment lengths, pinky to index. */
-    private static final float[] PROX = {0.55F, 0.72F, 0.82F, 0.72F};
-    private static final float[] DIST = {0.48F, 0.62F, 0.70F, 0.62F};
-    private static final float HAND_HEIGHT = FOREARM_LEN + PALM_LEN + 1.6F;
+    public static final int HANDS = 5;
+    /** Lengths in blocks, for a victim of player size. */
+    public static final float FOREARM_LEN = 1.8F;
+    public static final float PALM_LEN = 1.4F;
 
     final java.util.UUID victimId;
     private final ServerLevel level;
     private final FleshDomain domain;
     private final float size;
     private final float ring;
-    private final List<Hand> hands = new ArrayList<>();
+    /** Null once they are gone, or if this victim never got any. */
+    private @Nullable SoulHands hands;
     private final Map<String, Long> domainCooldowns = new HashMap<>();
     /** Ring centre: under the victim, on the floor. */
     private Vec3 anchor;
@@ -134,45 +105,11 @@ final class FleshHands {
         if (!withHands) {
             return;
         }
-        RandomSource r = this.level.getRandom();
-        double start = r.nextDouble() * Math.PI * 2;
-        BlockState skin = MahitoContent.HAND_FLESH.get().defaultBlockState();
-        BlockState arm = MahitoContent.FLESH_BARRIER.get().defaultBlockState();
-        for (int k = 0; k < HANDS; k++) {
-            double a = start + k * (Math.PI * 2 / HANDS) + (r.nextDouble() - 0.5) * 0.25;
-            Vec3 radial = new Vec3(Math.sin(a), 0, Math.cos(a));
-            // the palm (local +z) faces the victim: rotY(yaw) maps +z onto -radial
-            Hand h = new Hand(radial, (float) (a + Math.PI), k % 2 == 0 ? 1 : -1, FIRST_OPEN + k * OPEN_STEP);
-            for (int b = 0; b < BONES; b++) {
-                h.bones[b] = spawnBone(b == 0 ? arm : skin);
-            }
-            this.hands.add(h);
-            pose(h);
-            for (Display.BlockDisplay d : h.bones) {
-                this.level.addFreshEntity(d);
-            }
-        }
+        this.hands = new SoulHands(this.level, this.level.getRandom().nextFloat() * Mth.TWO_PI, this.size, this.ring);
+        this.hands.setPos(this.anchor);
+        this.level.addFreshEntity(this.hands);
         this.level.playSound(null, this.anchor.x, this.anchor.y, this.anchor.z, SoundEvents.MUD_BREAK, SoundSource.PLAYERS, 2.0F, 0.5F);
         this.level.playSound(null, this.anchor.x, this.anchor.y, this.anchor.z, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.2F, 1.3F);
-    }
-
-    private static final class Hand {
-        final Vec3 radial;
-        final float yaw;
-        /** Thumb side: +1 or -1 (left and right hands alternate). */
-        final int side;
-        /** Tick the fingers start to unfold. */
-        final int openAt;
-        final Display.BlockDisplay[] bones = new Display.BlockDisplay[BONES];
-        float jitterLean;
-        float jitterCurl;
-
-        Hand(Vec3 radial, float yaw, int side, int openAt) {
-            this.radial = radial;
-            this.yaw = yaw;
-            this.side = side;
-            this.openAt = openAt;
-        }
     }
 
     // ---- per tick -------------------------------------------------------------------------------------------
@@ -209,14 +146,8 @@ final class FleshHands {
             discardHands(false);
             return false;
         }
-        if (this.t % POSE_EVERY == 0 || this.t == COUNTDOWN || this.t == BURST) {
-            RandomSource r = this.level.getRandom();
-            boolean squeezing = this.t >= TWIST_START && this.t < BURST;
-            for (Hand h : this.hands) {
-                h.jitterLean = squeezing ? (r.nextFloat() - 0.5F) * 7.0F : 0.0F;
-                h.jitterCurl = squeezing ? (r.nextFloat() - 0.5F) * 18.0F : 0.0F;
-                pose(h);
-            }
+        if (this.hands != null) {
+            this.hands.setTime(this.t);
         }
         return true;
     }
@@ -239,13 +170,13 @@ final class FleshHands {
             p.sendOverlayMessage(Component.translatable("message.jjkfruits.flesh_countdown", secs).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
         }
         if (this.t == RISE) {
-            for (Hand h : this.hands) {
-                FX.burst(this.level, FX.dust(0x6E6268, 1.6F), handPos(h, 0.3), 14, 0.5, 0.05);
+            for (int k = 0; k < HANDS && this.hands != null; k++) {
+                FX.burst(this.level, FX.dust(0x6E6268, 1.6F), handPos(k, 0.3), 14, 0.5, 0.05);
             }
         }
-        for (Hand h : this.hands) {
-            if (this.t == h.openAt) {
-                Vec3 palm = handPos(h, FOREARM_LEN + PALM_LEN);
+        for (int k = 0; k < HANDS && this.hands != null; k++) {
+            if (this.t == FIRST_OPEN + k * OPEN_STEP) {
+                Vec3 palm = handPos(k, FOREARM_LEN + PALM_LEN);
                 this.level.playSound(null, palm.x, palm.y, palm.z, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.6F, 0.5F);
                 this.level.playSound(null, palm.x, palm.y, palm.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 1.2F, 0.6F);
                 FX.burst(this.level, FX.dust(0xB4B0AE, 1.1F), palm, 10, 0.5, 0.03);
@@ -338,8 +269,8 @@ final class FleshHands {
             FX.flash(p, 0xE8E0F0, 0.9F, 14);
         }
         // the hands are flung open by the burst, then vanish
-        for (Hand h : this.hands) {
-            FX.burst(this.level, FX.dust(0xB4B0AE, 1.6F), handPos(h, FOREARM_LEN + PALM_LEN), 12, 0.6, 0.15);
+        for (int k = 0; k < HANDS && this.hands != null; k++) {
+            FX.burst(this.level, FX.dust(0xB4B0AE, 1.6F), handPos(k, FOREARM_LEN + PALM_LEN), 12, 0.6, 0.15);
         }
         victim.invulnerableTime = 0;
         victim.hurtServer(this.level, CursedPowers.damage(this.level, MahitoKeys.BURST, caster), FleshDomain.BURST_DAMAGE);
@@ -408,12 +339,8 @@ final class FleshHands {
             return;
         }
         this.anchor = d.lengthSqr() > 64 ? target : this.anchor.add(d.scale(0.3));
-        for (Hand h : this.hands) {
-            for (Display.BlockDisplay b : h.bones) {
-                if (b != null) {
-                    b.setPos(this.anchor);
-                }
-            }
+        if (this.hands != null) {
+            this.hands.setPos(this.anchor);
         }
     }
 
@@ -445,125 +372,20 @@ final class FleshHands {
 
     // ---- the hands ------------------------------------------------------------------------------------------
 
-    private Display.BlockDisplay spawnBone(BlockState state) {
-        Display.BlockDisplay d = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, this.level);
-        ((BlockDisplayAccessor) d).jjkfruits$setBlockState(state);
-        DisplayAccessor a = (DisplayAccessor) d;
-        a.jjkfruits$setTransformationInterpolationDuration(3);
-        a.jjkfruits$setPosRotInterpolationDuration(3);
-        a.jjkfruits$setBrightnessOverride(LIGHT);
-        d.addTag(DISPLAY_TAG);
-        d.setPos(this.anchor);
-        return d;
-    }
-
     private void discardHands(boolean crumble) {
-        for (Hand h : this.hands) {
-            if (crumble) {
-                FX.burst(this.level, FX.dust(0xB4B0AE, 1.4F), handPos(h, FOREARM_LEN + PALM_LEN * 0.5), 16, 0.6, 0.05);
-                FX.burst(this.level, FX.dust(0x5E5458, 1.2F), handPos(h, FOREARM_LEN * 0.5), 10, 0.5, 0.03);
-            }
-            for (Display.BlockDisplay b : h.bones) {
-                if (b != null && !b.isRemoved()) {
-                    b.discard();
-                }
-            }
-        }
-        this.hands.clear();
-    }
-
-    /** A point on the hand's axis, {@code up} blocks above its base (ignoring the lean), for particles. */
-    private Vec3 handPos(Hand h, double up) {
-        return this.anchor.add(h.radial.scale(this.ring)).add(0, up * this.size, 0);
-    }
-
-    private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
-        return c * c * (3.0F - 2.0F * c);
-    }
-
-    private static float rad(float deg) {
-        return deg * Mth.DEG_TO_RAD;
-    }
-
-    /**
-     * Pose one hand for the current tick. Local frame: +y along the hand, +z out of the palm (toward the victim),
-     * +x across the palm. Curling a finger is a positive rotation about x (toward the palm).
-     */
-    private void pose(Hand h) {
-        float t = this.t;
-        float rise = smooth(t / RISE);
-        float reach = smooth((t - REACH_START) / (float) (COUNTDOWN - REACH_START));
-        float close = smooth((t - COUNTDOWN) / (float) SNAP);
-        float burst = smooth((t - BURST) / 3.0F);
-        float s = this.size * (1.0F + 0.3F * burst);
-
-        float lean = Mth.lerp(close, 12.0F * reach, 30.0F) + h.jitterLean;
-        lean = Mth.lerp(burst, lean, -40.0F);
-        float wrist = Mth.lerp(close, 8.0F * reach, 15.0F);
-        wrist = Mth.lerp(burst, wrist, -15.0F);
-
-        float out = this.ring + 2.0F * burst * this.size;
-        Vector3f base = new Vector3f((float) h.radial.x * out, -(HAND_HEIGHT + 0.3F) * this.size * (1.0F - rise), (float) h.radial.z * out);
-        Quaternionf root = new Quaternionf().rotateY(h.yaw).rotateX(rad(lean));
-        seg(h.bones[0], base, root, FOREARM_W * s, FOREARM_LEN * s, FOREARM_T * s);
-
-        Vector3f palmO = offset(base, root, 0, FOREARM_LEN * s, 0);
-        Quaternionf palmQ = new Quaternionf(root).rotateX(rad(wrist));
-        seg(h.bones[1], palmO, palmQ, PALM_W * s, PALM_LEN * s, PALM_T * s);
-
-        for (int j = 0; j < 4; j++) {
-            int li = h.side > 0 ? j : 3 - j; // pinky .. index, the index finger next to the thumb
-            int order = 3 - li;               // the index finger unfolds first, the pinky last
-            float open = smooth((t - h.openAt - order * 2) / (float) OPEN_TICKS);
-            float prox = Mth.lerp(open, 95.0F, -12.0F);
-            prox = Mth.lerp(close, prox, 50.0F) + h.jitterCurl;
-            prox = Mth.lerp(burst, prox, -40.0F);
-            float dist = Mth.lerp(open, 105.0F, -6.0F);
-            dist = Mth.lerp(close, dist, 58.0F) + h.jitterCurl;
-            dist = Mth.lerp(burst, dist, -20.0F);
-            float splay = (j - 1.5F) * (8.0F * open * (1.0F - 0.7F * close) + 14.0F * burst);
-
-            Vector3f fo = offset(palmO, palmQ, FINGER_X[j] * s, PALM_LEN * s, 0);
-            Quaternionf fq = new Quaternionf(palmQ).rotateZ(rad(-splay)).rotateX(rad(prox));
-            seg(h.bones[2 + j * 2], fo, fq, FINGER_W * s, PROX[li] * s, FINGER_W * s);
-            Vector3f to = offset(fo, fq, 0, PROX[li] * s, 0);
-            Quaternionf tq = new Quaternionf(fq).rotateX(rad(dist));
-            seg(h.bones[3 + j * 2], to, tq, TIP_W * s, DIST[li] * s, TIP_W * s);
-        }
-
-        // the thumb opens last
-        float open = smooth((t - h.openAt - 8) / (float) OPEN_TICKS);
-        float spread = Mth.lerp(open, 18.0F, 58.0F);
-        spread = Mth.lerp(close, spread, 30.0F);
-        spread = Mth.lerp(burst, spread, 75.0F);
-        float curl = Mth.lerp(open, 70.0F, -5.0F);
-        curl = Mth.lerp(close, curl, 45.0F) + h.jitterCurl * 0.5F;
-        curl = Mth.lerp(burst, curl, -20.0F);
-        float tipCurl = Mth.lerp(open, 60.0F, 0.0F);
-        tipCurl = Mth.lerp(close, tipCurl, 40.0F);
-        tipCurl = Mth.lerp(burst, tipCurl, -10.0F);
-        Vector3f tho = offset(palmO, palmQ, h.side * (PALM_W * 0.5F - 0.1F) * s, 0.2F * s, 0.06F * s);
-        Quaternionf thq = new Quaternionf(palmQ).rotateZ(rad(-h.side * spread)).rotateX(rad(curl));
-        seg(h.bones[10], tho, thq, 0.42F * s, 0.62F * s, 0.42F * s);
-        Vector3f tht = offset(tho, thq, 0, 0.62F * s, 0);
-        Quaternionf thtq = new Quaternionf(thq).rotateX(rad(tipCurl));
-        seg(h.bones[11], tht, thtq, 0.38F * s, 0.5F * s, 0.38F * s);
-    }
-
-    /** origin + rotation * (x, y, z) */
-    private static Vector3f offset(Vector3f origin, Quaternionf q, float x, float y, float z) {
-        return q.transform(new Vector3f(x, y, z)).add(origin);
-    }
-
-    /** A box of w x len x th whose bottom face centre sits at {@code o}, extending along the frame's +y. */
-    private static void seg(Display.BlockDisplay d, Vector3f o, Quaternionf q, float w, float len, float th) {
-        if (d == null) {
+        if (this.hands == null) {
             return;
         }
-        Vector3f corner = offset(o, q, -w * 0.5F, 0, -th * 0.5F);
-        DisplayAccessor a = (DisplayAccessor) d;
-        a.jjkfruits$setTransformation(new Transformation(corner, new Quaternionf(q), new Vector3f(w, len, th), null));
-        a.jjkfruits$setTransformationInterpolationDelay(0);
+        for (int k = 0; k < HANDS && crumble; k++) {
+            FX.burst(this.level, FX.dust(0xB4B0AE, 1.4F), handPos(k, FOREARM_LEN + PALM_LEN * 0.5), 16, 0.6, 0.05);
+            FX.burst(this.level, FX.dust(0x5E5458, 1.2F), handPos(k, FOREARM_LEN * 0.5), 10, 0.5, 0.03);
+        }
+        this.hands.discard();
+        this.hands = null;
+    }
+
+    /** A point on the axis of hand {@code k}, {@code up} blocks above its base (ignoring the lean), for particles. */
+    private Vec3 handPos(int k, double up) {
+        return this.anchor.add(this.hands.radial(k).scale(this.ring)).add(0, up * this.size, 0);
     }
 }

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "jjkfruits:block/mahito_hand_flesh"
-  }
-}

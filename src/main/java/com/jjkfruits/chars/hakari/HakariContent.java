@@ -4,6 +4,7 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
+import com.jjkfruits.domain.VoidShellBlock;
 import com.jjkfruits.registry.ModBlocks;
 
 import net.minecraft.world.entity.EntityType;
@@ -31,7 +32,7 @@ public final class HakariContent {
         p -> new CursedFruitItem(p, Sorcerer.HAKARI));
 
     /** Idle Death Gamble shell: green and gold, lit like a pachinko hall. */
-    public static final DeferredBlock<DomainBlock> BARRIER = BLOCKS.registerBlock("hakari_barrier", DomainBlock::new,
+    public static final DeferredBlock<DomainBlock> BARRIER = BLOCKS.registerBlock("hakari_barrier", VoidShellBlock::new,
         () -> ModBlocks.domainProps(MapColor.COLOR_GREEN, 7));
     /** Idle Death Gamble floor: bright checker of green and gold tiles. */
     public static final DeferredBlock<DomainBlock> FLOOR = BLOCKS.registerBlock("hakari_floor", DomainBlock::new,

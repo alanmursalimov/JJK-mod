@@ -19,7 +19,11 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
   5. *The Seamstress*: hear Itsuki out, then meet **Nui** in the ticket hall under the plaza
   6. *The King's Fingers*: five of Sukuna's fingers, burned by Setsu or eaten and beaten, then tell Setsu how it ends
   7. *Finale* on the crossing against both of them, with two endings: **Dawn** (cursed energy returns 40% faster) or **The
-     Crown** (curses no longer hunt you; only on offer if you have beaten the king for five fingers or already carry his power)
+     Crown** (curses no longer hunt you; only on offer if you have beaten the king for five fingers or already carry his power).
+     Afterwards the chat and the guide book say what you won
+- **Boss domains:** in their second phase both bosses open a domain. Suzugama's *Furnace Without a Door* turns the sky into a
+  burning iron furnace with a giant bell; Nui's *World Sewn Shut* sews the sky together with red thread (in the ticket hall,
+  threads run from wall to wall). They only change how things look: no damage, nobody is trapped.
 - **Quest marker:** a panel at the top left shows the quest you follow and what to do now. A golden arrow with name and
   distance points to the place, person or nearest curse, and a column of light stands where you should go. **I** switches to
   the next quest you are on, then turns the marker off. A new quest is followed automatically.
@@ -59,7 +63,11 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
   `/jjk quest finish <player> <quest>`, `/jjk quest reset <player>` (back to the start screen), `/jjk free <power>` (when its
   holder no longer plays), `/jjk rebuild now|later` (Shibuya).
 - **`/removepowers [power]`** gives up all of your own powers, or one.
-- Client config: `simpleVisuals` (block look instead of domain shaders, for shader packs) and `reducedFlashes`.
+- Every closed domain is a room of its own from the inside, much larger than its barrier: an endless well (Gojo), a hall of slot
+  machines (Hakari), a high court (Higuruma), a volcano (Jogo), a black sea with giant hands (Megumi), an evening field of
+  swords (Yuta), a living hall of hands (Mahito). When a domain breaks, the picture falls apart in shards.
+- Client config: `simpleVisuals` (block look instead of domain shaders, for shader packs; also no colour drain in
+  Unlimited Void) and `reducedFlashes` (also turns off camera shakes).
 - Several powers: hold R for the ring, G/H cycle techniques, V opens the domain. Gojo's and Sukuna's powers together give a
   **new form**: Sukuna's body with white hair and blue eyes.
 - Blindfold: craft 3 wool (any colour) across the middle row.
@@ -93,7 +101,7 @@ Max cursed energy: 5000 (regenerates 60 per second).
 - **Float**: fly for 10 seconds, free, then a 30-second cooldown (ending it early also starts the cooldown).
 - Blink (teleport) · Six Eyes (techniques cost 25% less; with the blindfold: night vision and see
   everything through walls).
-- **Unlimited Void** (domain): victims are frozen and slowly overloaded. An Ender Pearl escapes to a random spot
+- **Unlimited Void** (domain): victims are frozen and slowly overloaded. For them the colours drain out of the world. An Ender Pearl escapes to a random spot
   inside, left at 2 hearts.
 
 ## Sukuna (red)
@@ -110,6 +118,9 @@ Max cursed energy: 5000 (regenerates 60 per second).
   turns blood red for everyone near, and its slashes
   hit every living thing within **200 blocks**, except on the shrine platform. Knockback grows near the shrine,
   but every 100 ticks a 2-second lull, announced by a bell, lets you reach it.
+  The shrine is a horned skull with glowing eyes over a mouth of fangs; the ring of teeth around its platform marks the safe
+  zone. On every beat slashes of light race over the ground, together with those in the sky (dim with `reducedFlashes`, none
+  on the ground with `simpleVisuals`).
 
 ## Aoi Todo (gold, Boogie Woogie)
 - **Passive:** while you hold his power you are stronger and tougher: +4 attack damage, +20% movement speed and
@@ -243,7 +254,7 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 - **Volcano** (R): the ground under your crosshair (25 blocks) cracks for a second, then erupts. A ring of magma and a lava column rise up, launching everything above it with 18 fire damage. The changed blocks go back to normal after 5 seconds.
 - **Maximum: Meteor** (sneak + Volcano): a molten ball falls from 40 blocks up over three seconds, then explodes with a radius of 8 (50 damage at the centre, fire, and it breaks blocks when mobGriefing allows). Big cost, 60 second cooldown.
 - **Fire Breath** (R): a flamethrower cone six blocks long, sustained for two seconds.
-- **Coffin of the Iron Mountain** (V, domain): a closed domain shaped like the inside of a volcano, with black stone walls, basalt and magma floor and lava falling from the rim. Everyone trapped burns for 3 domain damage per second, and fire resistance does not stop it.
+- **Coffin of the Iron Mountain** (V, domain): a closed domain shaped like the inside of a volcano, with black stone walls, a cracked floor over lava and lava falling from the rim. Everyone trapped burns for 3 domain damage per second, and fire resistance does not stop it.
 
 ### Hajime Kashimo: Mythical Beast Amber
 
@@ -333,7 +344,7 @@ Mahito reshapes souls. Nothing is safe from his touch, except those who carry Su
   one by one. The victim sees "Soul touch in 5..." counting down. At 5 seconds the hands close over its head and hold it
   while its body twists, swells and shrinks, then bursts for 61 damage (armor reduces it, no block damage). You can
   escape by switching Infinity on, casting your own domain, or killing Mahito (the domain closes). Gojo owners (Infinity)
-  and Sukuna owners are immune.
+  and Sukuna owners are immune. The hands are fully modelled: stitched skin, nails, bending fingers.
 
 ## Itsuki Mori, the Ink Archivist (blue, original character)
 Weaken cursed spirits, write them into scrolls and command them. No domain; highest mastery 2.
@@ -427,7 +438,9 @@ cursed energy through your weapon, press again to stop.
 - Mining tools (pickaxes, shovels, hoes) are not weapons.
 
 ### Hand signs
-Every domain starts with its sorcerer's own hand sign, held for 1.5 seconds and seen by everyone near. You are slow and can use
+Every domain starts with its sorcerer's own hand sign, held for 1.5 seconds and seen by everyone near. While you form
+yours the camera slowly closes in, and it snaps wide when the domain opens. Everyone near sees the domain's name painted across
+the screen. You are slow and can use
 nothing else meanwhile. Dying, being paralysed or leaving the dimension breaks the sign; it then costs nothing.
 
 ### Releasing a domain

@@ -13,14 +13,12 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.network.DomainCardPayload;
 import com.jjkfruits.network.DomainStatePayload;
 import com.jjkfruits.network.DomainStatePayload.Phase;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -34,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * A domain expansion: a sphere of unbreakable barrier blocks around the caster. Everything living inside when it
@@ -361,13 +360,12 @@ public abstract class Domain {
     }
 
     private void announce(double range) {
-        Component title = Component.translatable("domain.jjkfruits.expansion").withColor(this.owner.color);
-        Component sub = displayName().copy().withColor(this.owner.color);
+        DomainCardPayload card = new DomainCardPayload(displayName(), this.owner.color);
         AABB near = new AABB(this.center).inflate(range);
         for (ServerPlayer p : this.level.getEntitiesOfClass(ServerPlayer.class, near)) {
-            p.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));
-            p.connection.send(new ClientboundSetTitleTextPacket(title));
-            p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
+            if (p.connection.hasChannel(DomainCardPayload.TYPE)) {
+                PacketDistributor.sendToPlayer(p, card);
+            }
         }
     }
 

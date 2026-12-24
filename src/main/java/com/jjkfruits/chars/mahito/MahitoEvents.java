@@ -50,9 +50,9 @@ public final class MahitoEvents {
     }
 
     public static void register(IEventBus bus) {
-        // The hands of Self-Embodiment of Perfection are never saved for real: drop leftovers (after a crash) as they load.
+        // Up to 1.0.14 the hands were block displays: drop those that a crash left in a saved world.
         bus.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, e -> {
-            if (e.loadedFromDisk() && e.getEntity().entityTags().contains(FleshHands.DISPLAY_TAG)) {
+            if (e.loadedFromDisk() && e.getEntity().entityTags().contains("jjkfruits_mahito_hand")) {
                 e.setCanceled(true);
             }
         });

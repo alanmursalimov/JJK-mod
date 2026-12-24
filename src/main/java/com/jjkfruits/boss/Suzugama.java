@@ -500,6 +500,16 @@ public class Suzugama extends TalkingBoss {
         return PHASE_TICKS;
     }
 
+    /** Every toll runs over the sky, too. */
+    @Override
+    public float domainPulse(float partialTick) {
+        float t = this.actionTicks(partialTick) - TOLL_HIT;
+        if (this.action() != TOLL || t < 0) {
+            return 0.0F;
+        }
+        return Math.max(0.0F, 1.0F - (t < TOLL_AGAIN - TOLL_HIT ? t : t - TOLL_AGAIN + TOLL_HIT) / 24.0F);
+    }
+
     @Override
     protected void phaseTick(ServerLevel level, int t) {
         Vec3 c = this.position().add(0, 1.7, 0);

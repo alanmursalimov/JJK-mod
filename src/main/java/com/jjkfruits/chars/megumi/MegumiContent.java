@@ -4,6 +4,7 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
+import com.jjkfruits.domain.VoidShellBlock;
 import com.jjkfruits.registry.ModBlocks;
 
 import net.minecraft.world.level.material.MapColor;
@@ -22,7 +23,7 @@ public final class MegumiContent {
         p -> new CursedFruitItem(p, Sorcerer.MEGUMI));
 
     /** Chimera Shadow Garden barrier: black shadow wall. */
-    public static final DeferredBlock<DomainBlock> SHADOW_BARRIER = BLOCKS.registerBlock("megumi_shadow_barrier", DomainBlock::new,
+    public static final DeferredBlock<DomainBlock> SHADOW_BARRIER = BLOCKS.registerBlock("megumi_shadow_barrier", VoidShellBlock::new,
         () -> ModBlocks.domainProps(MapColor.COLOR_BLACK, 2));
     /** Chimera Shadow Garden floor: the shadow liquid. */
     public static final DeferredBlock<DomainBlock> SHADOW_FLOOR = BLOCKS.registerBlock("megumi_shadow_floor", DomainBlock::new,

@@ -67,6 +67,7 @@ public final class JJKClient {
     public JJKClient(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         com.jjkfruits.client.fx.DomainVisuals.init(modBus, container);
         com.jjkfruits.client.fx.HandSigns.init(modBus);
+        com.jjkfruits.client.fx.ColorDrain.init(modBus);
         modBus.addListener(RegisterKeyMappingsEvent.class, e -> {
             e.registerCategory(CATEGORY);
             e.register(USE);

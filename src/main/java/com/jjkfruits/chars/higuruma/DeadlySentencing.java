@@ -768,6 +768,7 @@ public final class DeadlySentencing extends Domain {
         FX.burst(this.level, FX.dust(0x6B4A2A, 1.4F), at, 30, 0.6, 0.12);
         FX.burst(this.level, ParticleTypes.CRIT, at, 16, 0.5, 0.25);
         FX.shakeAround(this.level, at, RADIUS + 8, 0.4F, 8);
+        FX.flashAround(this.level, this.centerVec, this.radius, 0x000000, 1.0F, 16); // the court goes dark for a moment
     }
 
     private void giveVerdict() {

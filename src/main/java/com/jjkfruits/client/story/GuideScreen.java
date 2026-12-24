@@ -473,7 +473,9 @@ public final class GuideScreen extends Screen {
         List<Quest> story = Quests.all().stream().filter(Quest::isStory).toList();
         List<Quest> now = story.stream().filter(q -> quests.active.containsKey(q.id())).toList();
         if (now.isEmpty()) {
-            f.text(tr(quests.done.contains(Quests.AWAKENING) ? "story.finished" : "story.waiting"), StoryArt.INK);
+            f.text(quests.done.contains(Quests.CROWN) ? Component.translatable("ending.jjkfruits.crown.after")
+                : quests.done.contains("finale_dawn") ? Component.translatable("ending.jjkfruits.dawn.after")
+                : tr(quests.done.contains(Quests.AWAKENING) ? "story.finished" : "story.waiting"), StoryArt.INK);
         }
         for (Quest q : now) {
             f.heading(tr("story.now", q.title()), StoryArt.RED);

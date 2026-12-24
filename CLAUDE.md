@@ -18,7 +18,9 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
   Technique/Techniques (tierOf: 1 trial, 2 mastery, 3 domain; a power without a saved tier is fully mastered).
 - `quest/` (Quests = all definitions, QuestTrackers = world events to progress keys, Parties), `start/` (start screen hold,
   guide book, StoryActions = every button, server-checked), `relic/`, `curse/` (CurseBase, spawner), `client/story/`,
-  `client/fx/` (domain shaders).
+  `client/fx/` (domains drawn by shaders: RoomVisual = inside of every closed domain, one fragment shader each with
+  include/domain.glsl; BloodSkyVisual = skies of the open shrine and of the bosses; ShrineCutsVisual, DomainCard = name of a
+  domain, SignCamera, ColorDrain). In GLSL use `ramp`/`square` for falling edges and squares: smoothstep/pow are undefined there.
 - `world/`: the story dimension `kagaribi`. Site = one place (academy, Shibuya) drawn by a Blueprint into a Canvas (no block
   entities); SiteGenerator writes it into chunks; SiteKeeper protects, notices every change (LevelChunkMixin) and rebuilds
   from the blueprint; SiteTravel = guide book journeys. Changing a blueprint reaches chunks not generated yet; `/jjk rebuild now` updates the rest.

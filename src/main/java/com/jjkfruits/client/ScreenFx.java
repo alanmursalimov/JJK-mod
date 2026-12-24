@@ -1,5 +1,6 @@
 package com.jjkfruits.client;
 
+import com.jjkfruits.client.fx.FxConfig;
 import com.jjkfruits.network.ScreenFxPayload;
 
 import net.minecraft.client.DeltaTracker;
@@ -31,12 +32,12 @@ public final class ScreenFx {
 
     public static void flash(int color, float alpha, int ticks) {
         flashColor = color & 0xFFFFFF;
-        flashAlpha = com.jjkfruits.client.fx.FxConfig.flashAlpha(Math.min(1.0F, alpha));
+        flashAlpha = FxConfig.flashAlpha(Math.min(1.0F, alpha));
         flashTicks = flashTotal = Math.max(1, ticks);
     }
 
     public static void shake(float strength, int ticks) {
-        if (strength >= shakeStrength * (shakeTicks / (float) Math.max(1, shakeTotal))) {
+        if (!FxConfig.reducedFlashes() && strength >= shakeStrength * (shakeTicks / (float) Math.max(1, shakeTotal))) {
             shakeStrength = strength;
             shakeTicks = shakeTotal = Math.max(1, ticks);
         }

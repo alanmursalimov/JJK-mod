@@ -14,12 +14,14 @@ import com.jjkfruits.core.Technique;
 import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.curse.CurseGrade;
 import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.network.DomainCardPayload;
 import com.jjkfruits.story.Speech;
 import com.jjkfruits.summons.entity.SummonBase;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -57,6 +59,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * A special grade that talks. It guards and dodges out of a limited stamina; when that runs out, or when everybody
@@ -70,6 +73,9 @@ public abstract class TalkingBoss extends CurseBase {
     public static final int STAGGER_TICKS = 62;
     public static final int DEATH_TICKS = 100;
 
+    /** Its domain, which is only a look, opens this long after the second phase began: when the shell bursts, or the mask comes off. */
+    private static final int DOMAIN_AT = 24;
+
     protected static final double SIGHT = 48.0;
     private static final double LEASH = 40.0;
     private static final int GUARD_TICKS = 18;
@@ -79,7 +85,8 @@ public abstract class TalkingBoss extends CurseBase {
     private static final int PARALYSIS_LIMIT = 120;
     private static final float STAMINA = 100.0F;
 
-    private static final EntityDataAccessor<Boolean> DATA_PHASE2 = SynchedEntityData.defineId(TalkingBoss.class, EntityDataSerializers.BOOLEAN);
+    /** Game time at which the second phase began, 0 before it. A time, so that late arrivals see the same as everybody else. */
+    private static final EntityDataAccessor<Long> DATA_PHASE2 = SynchedEntityData.defineId(TalkingBoss.class, EntityDataSerializers.LONG);
 
     private final ServerBossEvent bossEvent;
     private final Set<UUID> fighters = new HashSet<>();
@@ -214,12 +221,30 @@ public abstract class TalkingBoss extends CurseBase {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
-        entityData.define(DATA_PHASE2, false);
+        entityData.define(DATA_PHASE2, 0L);
     }
 
     /** On both sides. */
     public final boolean isPhase2() {
-        return this.entityData.get(DATA_PHASE2);
+        return this.entityData.get(DATA_PHASE2) != 0L;
+    }
+
+    /** On both sides, in the second phase: the game time at which its domain opens. The sky is client.fx.BloodSkyVisual. */
+    public final long domainSince() {
+        return this.entityData.get(DATA_PHASE2) + DOMAIN_AT;
+    }
+
+    /** Client: 0 to 1, how strongly its domain answers what it is doing. */
+    public abstract float domainPulse(float partialTick);
+
+    /** The one place where the name of its domain is shown. */
+    private void announceDomain(ServerLevel level) {
+        DomainCardPayload card = new DomainCardPayload(Component.translatable("domain.jjkfruits." + this.id()), this.voiceColor());
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(this) < SIGHT * SIGHT && p.connection.hasChannel(DomainCardPayload.TYPE)) {
+                PacketDistributor.sendToPlayer(p, card);
+            }
+        }
     }
 
     protected final boolean isFinale() {
@@ -320,9 +345,13 @@ public abstract class TalkingBoss extends CurseBase {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide()) {
+        if (this.level() instanceof ServerLevel level) {
             if (this.home == null) {
                 this.home = this.position();
+            }
+            // Here and not in its phase attack, which a word or a domain may cut short.
+            if (this.isPhase2() && this.isAlive() && level.getGameTime() == this.domainSince()) {
+                this.announceDomain(level);
             }
             if (this.isNoAi() && this.tickCount >= this.heldUntil) {
                 super.setNoAi(false);
@@ -587,7 +616,7 @@ public abstract class TalkingBoss extends CurseBase {
         }
         if (health < this.phaseAt() && !this.mercy && !this.isPhase2()) {
             this.getNavigation().stop();
-            this.entityData.set(DATA_PHASE2, true);
+            this.entityData.set(DATA_PHASE2, Math.max(1L, level.getGameTime()));
             AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             speed.setBaseValue(speed.getBaseValue() * 1.18);
             this.setAction(PHASE);

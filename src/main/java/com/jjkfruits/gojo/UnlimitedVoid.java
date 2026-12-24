@@ -79,7 +79,7 @@ public final class UnlimitedVoid extends Domain {
         return Component.translatable("domain.jjkfruits.unlimited_void");
     }
 
-    /** Drawn by the clients (client.fx.EndlessDepthVisual). */
+    /** Drawn by the clients (client.fx.RoomVisual). */
     @Override
     public String visualId() {
         return "endless_depth";
@@ -98,6 +98,11 @@ public final class UnlimitedVoid extends Domain {
     @Override
     public boolean isParalyzed(LivingEntity entity) {
         return !this.escaped.contains(entity.getUUID());
+    }
+
+    /** Held by the void right now. Known on both sides: attribute modifiers are synced to the player. */
+    public static boolean isFrozen(LivingEntity entity) {
+        return entity.getAttributes().hasModifier(Attributes.MOVEMENT_SPEED, FREEZE_SPEED);
     }
 
     @Override

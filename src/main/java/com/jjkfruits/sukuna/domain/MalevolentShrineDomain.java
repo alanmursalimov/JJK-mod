@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Malevolent Shrine. A shrine stands at the centre; its platform is the only place without slashes. Everywhere else
@@ -114,6 +115,13 @@ public class MalevolentShrineDomain extends Domain {
                     }
                 }
             }
+        }
+        if (this.open) {
+            ShrineBuilder.steps((p, s) -> { // only where the ground falls away, and not into anybody
+                if (this.level.getBlockState(p).canBeReplaced() && this.level.isUnobstructed(s, p, CollisionContext.empty())) {
+                    place(p, s);
+                }
+            }, this.center);
         }
         ShrineBuilder.build(this::place, this.center, this.front, false);
         if (caster() instanceof ServerPlayer p) {

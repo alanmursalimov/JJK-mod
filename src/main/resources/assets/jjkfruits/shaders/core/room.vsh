@@ -13,7 +13,7 @@ out vec3 cameraPos;
 out vec4 control;
 out float seed;
 
-// Position is relative to the camera. See client.fx.EndlessDepthVisual for how the values are packed.
+// Position is relative to the camera. See client.fx.RoomVisual for how the values are packed.
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 

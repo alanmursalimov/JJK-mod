@@ -12,6 +12,7 @@ public final class ModNetwork {
         r.playToServer(UseTechniquePayload.TYPE, UseTechniquePayload.CODEC, UseTechniquePayload::handle);
         r.playToServer(StoryActionPayload.TYPE, StoryActionPayload.CODEC, StoryActionPayload::handle);
         r.playToClient(DomainStatePayload.TYPE, DomainStatePayload.CODEC);
+        r.playToClient(DomainCardPayload.TYPE, DomainCardPayload.CODEC); // handler: client.fx.DomainCard
         r.playToClient(HandSignPayload.TYPE, HandSignPayload.CODEC); // handler: client.fx.HandSigns
         r.playToClient(OpenStartPayload.TYPE, OpenStartPayload.CODEC);
         r.playToClient(OpenGuidePayload.TYPE, OpenGuidePayload.CODEC);

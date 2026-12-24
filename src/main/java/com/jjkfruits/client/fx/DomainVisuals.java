@@ -42,8 +42,9 @@ public final class DomainVisuals {
         FxConfig.register(container);
         modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(DomainStatePayload.TYPE, (p, ctx) -> receive(p)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
-        EndlessDepthVisual.init(modBus);
+        RoomVisual.init(modBus);
         BloodSkyVisual.init(modBus);
+        ShrineCutsVisual.init(modBus);
     }
 
     /** Every known domain in the current level. */
@@ -99,14 +100,14 @@ public final class DomainVisuals {
         ACTIVE.values().removeIf(d -> d.phase() == Phase.COLLAPSE && age(d, level, 0.0F) > Domain.COLLAPSE_TICKS + COLLAPSE_TIMEOUT);
         if (simple) {
             for (DomainStatePayload d : ACTIVE.values()) {
-                if (d.visual().equals(EndlessDepthVisual.ID) && d.phase() != Phase.COLLAPSE) {
+                if (d.visual().equals(RoomVisual.VOID) && d.phase() != Phase.COLLAPSE) {
                     simpleDepth(d);
                 }
             }
         }
     }
 
-    /** Stand-in for {@link EndlessDepthVisual}: drifting lights and a slowly turning wheel of dust overhead. */
+    /** Stand-in for the room of Unlimited Void: drifting lights and a slowly turning wheel of dust overhead. */
     private static void simpleDepth(DomainStatePayload d) {
         RandomSource r = level.getRandom();
         for (int i = 0; i < 6; i++) {

@@ -4,6 +4,7 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedFruitItem;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainBlock;
+import com.jjkfruits.domain.VoidShellBlock;
 import com.jjkfruits.registry.ModBlocks;
 
 import net.minecraft.world.entity.EntityType;
@@ -26,7 +27,7 @@ public final class YutaContent {
         p -> new CursedFruitItem(p, Sorcerer.YUTA));
 
     /** Authentic Mutual Love barrier: a pale wall. */
-    public static final DeferredBlock<DomainBlock> DOMAIN_BARRIER = BLOCKS.registerBlock("yuta_domain_barrier", DomainBlock::new,
+    public static final DeferredBlock<DomainBlock> DOMAIN_BARRIER = BLOCKS.registerBlock("yuta_domain_barrier", VoidShellBlock::new,
         () -> ModBlocks.domainProps(MapColor.SNOW, 8));
     /** Authentic Mutual Love floor. */
     public static final DeferredBlock<DomainBlock> DOMAIN_FLOOR = BLOCKS.registerBlock("yuta_domain_floor", DomainBlock::new,
