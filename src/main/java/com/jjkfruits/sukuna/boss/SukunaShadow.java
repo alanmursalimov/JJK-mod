@@ -577,6 +577,7 @@ public class SukunaShadow extends Monster {
             SukunaFX.flameCharge(level, SukunaTechniques.handPos(this), t);
             if (t == 1) {
                 SukunaFX.sound(level, position(), SoundEvents.FIRECHARGE_USE, 1.5F, 0.5F);
+                com.jjkfruits.network.GesturePayload.send(this, com.jjkfruits.network.GesturePayload.Gesture.FLAME_BOW, 29);
                 SukunaChantPayload.sendAround(level, position(), 48, "chant.jjkfruits.fuga", 0xFF6A20, 30);
             }
         } else if (t == 30) {

@@ -105,7 +105,8 @@ Max cursed energy: 5000 (regenerates 60 per second).
   Drains energy while it's out. Sneak when starting it for Maximum Output (bigger, drains more).
 - **Reversal: Red**: huge knockback, never breaks blocks. Sneak for **Maximum Output**: a 1-second charge, then a
   bigger, faster orb with double the blast radius, damage and knockback.
-- **Hollow Purple**: 50 armour-piercing damage, erases blocks.
+- **Hollow Purple**: 50 armour-piercing damage, erases blocks. You point up with one finger, a red and a blue orb circle
+  above it and become one purple orb, then your arm comes down to where you look and it fires.
 - **Hollow Purple 200%** (sneak while casting): needs a **full** cursed energy bar and takes all of it. It kills
   anything it touches in one hit and flies **1000 blocks** (it loads the chunks in front of it as it goes).
   The price: every other active technique stops (Infinity, Float, Blue, Domain Amplification, your domain), and your
@@ -123,8 +124,8 @@ Max cursed energy: 5000 (regenerates 60 per second).
 - **Four arms**: 2 extra slots for the lower arms. With swords/axes/spears/tridents/maces in the main hand, the
   off hand and the lower arms, **all of them hit with one click**. Pickaxes and other tools in the spare hands do nothing.
 - **Dismantle · Cleave · Spiderweb**: no cooldown.
-- **Fuga**: a massive explosion and a firestorm that sets everything around it alight (never hurts you). The flame
-  arrow now flies about three times as far (roughly 190 blocks).
+- **Fuga**: a massive explosion and a firestorm that sets everything around it alight (never hurts you). You draw
+  a bow of fire and shoot a flame arrow that flies roughly 190 blocks.
 - **World Cutting Slash**: goes through Infinity and cuts a thin plane through every block in its path
   (54 blocks long, 14 wide; even obsidian, but not bedrock or chests). Domain Amplification.
 - **Malevolent Shrine** (domain): an **open** domain with no barrier. The shrine rises under you and lifts you onto its flat roof, the sky
@@ -188,7 +189,7 @@ Max cursed energy: 5000 (regenerates 60 per second).
 - **Ten Shadows: Toad**: toggle. The Toad's tongue grabs your target and pulls it to you.
 - **Ten Shadows: Max Elephant**: toggle. A heavy elephant that floods the area with a water blast.
 - **Ten Shadows: Round Deer**: toggle. Heals you and nearby allies over time.
-- **Eight-Handled Sword Divergent Sila Divine General Mahoraga**: sneak and use to perform the ritual. Very expensive, 10 minute cooldown. Mahoraga adapts to the damage that hits it. Once it has been defeated it is tamed: then this works like the other shikigami (use to call it, use again to send it back), no sneak and no cooldown.
+- **Eight-Handled Sword Divergent Sila Divine General Mahoraga**: sneak and use to perform the ritual. Very expensive, 10 minute cooldown. Mahoraga adapts to the damage that hits it. You have 7 minutes 11 seconds to defeat it, then it leaves and the ritual is lost. Only one ritual can run at a time. Once it has been defeated it goes away and is tamed: from then on this works like the other shikigami (use to call it, use again to send it back), no sneak and no cooldown; it stays for 7 minutes 11 seconds at most.
 - **Shadow Sink**: dive into your shadow for 4 seconds (invisible, Speed III, no fall damage), then jump out.
 - **Shadow Storage**: opens your ender chest.
 - **Domain: Chimera Shadow Garden** (V): a closed domain with a floor of shadow liquid. Enemies sink (Slowness III) and every 3 seconds a shadow hand grabs one of them. You get Speed II, and your Ten Shadows shikigami cost no cursed energy inside.
@@ -227,8 +228,8 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
   `src/main/resources/assets/jjkfruits/sounds/hakari/tucca_donka.ogg` and rebuild the mod. Without the file the hall
   is just silent.
 - **Rough Energy** (R): a fast barrage of 8 pachinko balls along your crosshair, 3 damage and knockback each.
-- **Shutter Doors** (R): two steel shutters slam onto the target you look at (range 12): 14 damage and Slowness
-  for 3 seconds.
+- **Shutter Doors** (R): two steel shutters rush in from both sides and slam shut around the target you look at
+  (range 16): 14 damage and Slowness for 3 seconds. A moment later they roll up.
 
 ### Hiromi Higuruma (Deadly Sentencing)
 
@@ -263,7 +264,7 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 **Passive:** while you hold Jogo's power you take no fire or lava damage.
 
 **Techniques**
-- **Ember Insects** (R): six small fire insects that hunt the nearest living thing within 20 blocks (hostile mobs first, but also animals, villagers and players; never you, your summons or your pets) and burst on contact: 9 damage each (they stack, up to about 54 on one victim) and set it on fire, no block damage. With no target they keep flying forward for about 3 seconds.
+- **Ember Insects** (R): six burning insects with wings and legs that hunt the nearest living thing within 20 blocks (hostile mobs first, but also animals, villagers and players; never you, your summons or your pets) and burst on contact: 9 damage each (they stack, up to about 54 on one victim) and set it on fire, no block damage. With no target they keep flying forward for about 3 seconds.
 - **Volcano** (R): the ground under your crosshair (25 blocks) cracks for a second, then erupts. A ring of magma and a lava column rise up, launching everything above it with 18 fire damage. The changed blocks go back to normal after 5 seconds.
 - **Maximum: Meteor** (sneak + Volcano): a molten ball falls from 40 blocks up over three seconds, then explodes with a radius of 8 (50 damage at the centre, fire, and it breaks blocks when mobGriefing allows). Big cost, 60 second cooldown.
 - **Fire Breath** (R): a flamethrower cone six blocks long, sustained for two seconds.
@@ -276,7 +277,7 @@ Shikigami are toggles: use once to summon, use again to send them back. The HUD 
 **Techniques**
 - **Lightning Strike** (R): a bolt on the entity you look at (30 blocks), 14 damage. The bolt is a visual effect only, so Kashimo is never hurt by his own lightning.
 - **Chain Lightning** (R): an electric arc from your hand to the target that jumps to up to four more nearby enemies, 10 damage each.
-- **Mythical Beast Amber** (R, sneak to confirm): for 60 seconds you become lightning. You get Speed III, Jump Boost and Resistance II, a blue electric aura, dashes when you jump in the air, and your melee hits call lightning down on the target. When it ends your body breaks: Weakness III, Slowness III and Mining Fatigue for 60 seconds, your energy drops to zero, and Amber goes on cooldown for 20 minutes.
+- **Mythical Beast Amber** (R, sneak to confirm): for 60 seconds you become lightning. You get Speed III, Jump Boost and Resistance II, a blue electric aura, dashes when you jump in the air (in the air your body is gone and you are lightning itself, for everyone who sees you), and your melee hits call lightning down on the target. When it ends your body breaks: Weakness III, Slowness III and Mining Fatigue for 60 seconds, your energy drops to zero, and Amber goes on cooldown for 20 minutes.
 
 ### Choso: Blood Manipulation
 
@@ -285,7 +286,7 @@ Choso does not spend cursed energy. Every technique is paid in **blood**, which 
 - **Piercing Blood** (R): an instant compressed blood beam, 50 blocks long. It pierces up to five living things (22 damage each) and stops at solid blocks. Costs 3 hearts.
   - **Convergence** (sneak, then R): charge for one second longer, then a 35-damage beam per target. Costs 4 hearts.
 - **Supernova**: eight blood orbs circle Choso and then burst outward. Each orb explodes on the first living thing it hits for 8 damage. Costs 2 hearts.
-- **Slicing Exorcism**: a spinning blood disk flies 20 blocks forward and comes back like a boomerang, cutting everything it passes for 10 damage. Costs 1.5 hearts.
+- **Slicing Exorcism**: your arm swings out and throws a spinning, toothed disk of blood. It flies 20 blocks forward and comes back like a boomerang, cutting everything it passes for 10 damage. Costs 1.5 hearts.
 - **Flowing Red Scale** (toggle): Strength II, Speed II and Haste II while it is on. It drains 1 health every 3 seconds.
 - **Blood Edge**: hardens the blood on his hand. The next melee hit within 5 seconds deals +10 damage and gives Wither I for 3 seconds. Costs 1 heart.
 
@@ -347,8 +348,8 @@ Mahito reshapes souls. Nothing is safe from his touch, except those who carry Su
 **Techniques** (cycle with H / G, use with R):
 - **Idle Transfiguration**: primes your hand for 5 seconds. Your next melee hit reshapes the victim's soul for 20 damage
   that ignores armor. A common mob of up to 30 max health is turned into a transfigured human that fights for you.
-- **Self-Transfiguration: Blade Arms** (toggle): your arms become blades, +8 attack damage and a longer reach.
-  They drain cursed energy while they are out.
+- **Self-Transfiguration: Blade Arms** (toggle): both your arms turn into long blades of flesh and bone, +8 attack damage and
+  a longer reach. They drain cursed energy while they are out, and turn back into hands for a moment while you eat or use an item.
 - **Polymorphic Soul Isomer**: throws a ball of compressed transfigured souls that bursts into four fragments.
 - **Instant Spirit Body of Distorted Killing**: the true form for 30 seconds: Resistance III, Strength III, Speed II.
   Everything done to Mahito heals him a little. Long cooldown (8 minutes).
@@ -400,15 +401,16 @@ at a time. Summons are not saved: they are gone after a restart.
 - **Mahoraga** (Megumi): the Eight-Handled Sword Divergent Sila Divine General is an exorcism: it is hostile to
   everyone, **you included**. It looks like in the anime: a towering pale muscular body, dark hakama with a rope belt,
   four small white wings over its eyes, a segmented tail from the back of its head that swings as it moves, the golden eight-handled dharma wheel lying flat above its head, and the
-  Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, about 400 health, a telegraphed Sword of Extermination (2.5x damage to the undead) and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
-  projectiles, explosions, fire, each cursed technique) turns the wheel above its head; after three turns that kind of
-  damage does nothing at all. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
+  Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, 1000 health, strong armour, a telegraphed Sword of Extermination (2.5x damage to the undead) that often comes twice in a row, and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
+  projectiles, explosions, fire, each cursed technique) turns the wheel above its head. Weak hits are learned after 2 turns, normal ones after 3 and
+  very strong ones after 5; then that kind of damage does nothing at all. The wheel holds 3 kinds: a new one pushes out the
+  oldest, so keep changing how you attack. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
   so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up.
   The untamed Mahoraga only attacks players and their summons (never ordinary mobs) and glows, so it can be seen
   through walls. It does not go away when its summoner dies, logs out or changes dimension, and it is saved with the
-  world: the only way to end the ritual is to defeat it. **Taming:** when anyone defeats it, it does not die: it
-  kneels to its summoner, heals fully and from then on fights for them (it follows them and attacks whatever attacks
-  them or what they attack). After that the summoner can call it and send it back any time with no cooldown. If the
+  world. The ritual ends when it is defeated, or after 7 minutes 11 seconds: then it leaves and nobody has won. **Taming:** when anyone defeats it, it does not die: it
+  kneels to its summoner and goes away. After that the summoner can call it and send it back any time with no cooldown; it follows
+  them, attacks whatever attacks them or what they attack, and leaves after 7 minutes 11 seconds. If the
   tamed Mahoraga is killed it can simply be called again. Removing Megumi's power forgets the taming.
 - **Rika** (Yuta): a huge pale curse (about 4 blocks tall) with a white shell over the top of her head, two bulging red
   eyes just under it, a distended grin full of big sharp teeth, white tendrils streaming from the back of her head, a
@@ -504,7 +506,7 @@ These attacks no longer refuse to work when nothing is in the crosshair. They go
 - **Kashimo, Lightning Strike:** with no entity in the crosshair the bolt strikes the looked-at block (or the ground under the point 30 blocks away) and hits everything within 3 blocks of the impact, with a scorched ring and sparks.
 - **Kashimo, Chain Lightning:** with no target the arc (now a jagged, crackling line) runs into the looked-at block or ends in the air at 30 blocks. Anything within 5 blocks of that point is caught and the chain continues from it.
 - **Jogo, Volcano / Meteor (sneak):** with no block in the crosshair the eruption or meteor lands on the ground below the point at 25 blocks. Over a bottomless void a Volcano still erupts in the air (damage and fire, no blocks changed).
-- **Hakari, Shutter Doors:** the two shutters now close in and slam shut on the spot you look at (range 16): the entity, the looked-at block, or the point at max range. Everything between them takes 14 damage and Slowness. It still slams when nothing is there.
+- **Hakari, Shutter Doors:** the two shutters close in and slam shut on the spot you look at (range 16): the entity, the looked-at block, or the point at max range. Everything between them takes 14 damage and Slowness. It still slams when nothing is there.
 - **Higuruma, Gavel:** range 10 (was 6). With no entity it smashes the looked-at block or the max-range point: debris of the block, dust rings and a shockwave. Everything within 2.5 blocks takes damage (16 to the main target, 10 to the rest).
 - **Yuta, Copy:** still needs someone to copy, but now has aim assist (the nearest player, Blaze, Creeper or Enderman within 8 blocks and about 30 degrees of your view is picked) and a clear message plus a fizzle effect when there is nobody.
 - **Yuta, Reverse Cursed Technique: Output:** with nobody in the crosshair he mends himself (now with a message and a healing ring).

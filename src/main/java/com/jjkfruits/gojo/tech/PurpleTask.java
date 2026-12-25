@@ -10,6 +10,7 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.domain.Domain;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.gojo.GojoTasks;
+import com.jjkfruits.network.GesturePayload;
 import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
 import com.jjkfruits.util.Vfx;
@@ -38,7 +39,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Hollow Technique: Purple. An imaginary mass gathers in front of the caster and
+ * Hollow Technique: Purple. The caster points up with one finger, Red and Blue circle above it and become one, the arm
+ * comes down to where he looks ({@link GesturePayload.Gesture#PURPLE}, drawn by the client), and the imaginary mass
  * erases everything in its path: a huge sphere that flies forward deleting blocks (no drops) and dealing
  * {@link #DAMAGE} armour-piercing damage once to everything it touches.
  * Sneak while casting for the chanted 200% version: longer charge, bigger, flies 1000 blocks and kills anything it touches.
@@ -80,6 +82,7 @@ public final class PurpleTask implements GojoTasks.Task {
         this.flightTicks = chanted ? Integer.MAX_VALUE : 50;
         this.speed = chanted ? CHANTED_SPEED : 1.7;
         caster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.chargeTicks, 3, false, false, false));
+        GesturePayload.send(caster, GesturePayload.Gesture.PURPLE, this.chargeTicks);
         FX.sound(level, caster.position(), ModSounds.CHARGE, 2.0F, 40.0F / this.chargeTicks); // the sound lasts 40 ticks at pitch 1
     }
 
@@ -92,6 +95,7 @@ public final class PurpleTask implements GojoTasks.Task {
         this.age++;
         // Once launched it keeps going even if Gojo dies or leaves.
         if (this.age <= this.chargeTicks && (!this.caster.isAlive() || this.caster.level() != this.level)) {
+            GesturePayload.send(this.caster, GesturePayload.Gesture.PURPLE, 0);
             return false;
         }
         if (this.age <= this.chargeTicks) {
@@ -104,15 +108,20 @@ public final class PurpleTask implements GojoTasks.Task {
         return fly();
     }
 
-    /** A seed of the sphere grows in front of the caster, and a ring shows how wide it will be. */
+    /** Red and Blue meet above the finger (drawn by the client); a ring shows how wide the sphere will be. */
     private void charge() {
         float t = this.age / (float) this.chargeTicks;
         Vec3 look = this.caster.getLookAngle().normalize();
-        Vec3 front = this.caster.getEyePosition().add(look.scale(2.0)).add(0, -0.3, 0);
-        // the seed swells as the charge fills; the ring stands where the sphere will start and is as wide as it
-        Vfx.orb(this.level, front, Vec3.ZERO, 0.1F + 0.5F * t, FX.PURPLE, 4);
-        FX.implode(this.level, FX.dust(FX.LIGHT_PURPLE, 0.8F), front, 3.0, 2 + (int) (6 * t));
-        if (this.age % 2 == 0) {
+        boolean merged = t >= GesturePayload.PURPLE_MEET;
+        if (this.age == Math.round(this.chargeTicks * GesturePayload.PURPLE_MEET)) {
+            FX.sound(this.level, this.caster.getEyePosition(), ModSounds.BURST, 1.2F, 1.5F);
+        }
+        if (merged) {
+            Vec3 seed = this.caster.getEyePosition().add(t < GesturePayload.PURPLE_DOWN ? new Vec3(0, 1.2, 0) : look.scale(1.8));
+            FX.implode(this.level, FX.dust(FX.LIGHT_PURPLE, 0.8F), seed, 2.5, 2 + (int) (5 * t));
+        }
+        // it stands where the sphere will start and is as wide as it
+        if (merged && this.age % 2 == 0) {
             FX.ring(this.level, FX.dust(FX.PURPLE, 1.2F), this.caster.getEyePosition().add(look.scale(this.radius + 1.0)), look, this.radius, 28, this.age * 0.1);
         }
         if (this.chanted && this.age % 12 == 1) {

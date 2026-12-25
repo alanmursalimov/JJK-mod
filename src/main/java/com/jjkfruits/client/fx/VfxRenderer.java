@@ -21,6 +21,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -44,7 +45,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Draws the effects of {@link com.jjkfruits.util.Vfx}. This class lays out ribbons, discs and ground tiles; what they
+ * Draws the effects of {@link com.jjkfruits.util.Vfx}. Things with a body (arrow, insect, ...) are in {@link VfxBodies}, and
+ * other classes can add what hangs on a player, see {@link Source}. This class lays out ribbons, discs and ground tiles; what they
  * look like is painted by one shader (shaders/core/vfx), so everything alive is a single draw call. Simple visuals: the
  * same shapes as plain coloured triangles without the shader.
  */
@@ -63,8 +65,8 @@ public final class VfxRenderer {
     private static final Vec3[] CORNERS = corners();
 
     /** What the shader paints. The order is the same as in vfx.fsh. */
-    private enum Look {
-        ARC, CUT, BEAM, BOLT, ORB, TAIL, BURST, WAVE, SPRAY, MARK, LANE, FENCE, RIM, FLARE
+    enum Look {
+        ARC, CUT, BEAM, BOLT, ORB, TAIL, BURST, WAVE, SPRAY, MARK, LANE, FENCE, RIM, FLARE, FLAME, SOLID
     }
 
     // premultiplied: the shader decides how much an effect glows and how much it covers
@@ -104,7 +106,10 @@ public final class VfxRenderer {
         /** Orbs that go on from an earlier one: when that one began, how big it was and how far away from here. */
         long since;
         float sizeBefore;
+        Vec3 wayBefore;
         Vec3 lag = Vec3.ZERO;
+        /** Steel only: how bright the place is. */
+        float light = 1.0F;
         /** Warnings only: where the ground is. */
         List<Tile> tiles = List.of();
         List<Vec3[]> fences = List.of();
@@ -115,6 +120,12 @@ public final class VfxRenderer {
             this.born = born;
             this.since = born;
             this.sizeBefore = p.size();
+            this.wayBefore = p.to();
+        }
+
+        /** Where it flies, without a jump when it was steered. */
+        Vec3 way(float age) {
+            return this.wayBefore.lerp(this.p.to(), Math.min(1.0F, age));
         }
 
         Vec3 orbAt(double age) {
@@ -133,6 +144,12 @@ public final class VfxRenderer {
     record Frame(List<Shown> shown, Vec3 camera, Vec3 left, Vec3 up, boolean calm, boolean plain) {
     }
 
+    /** Adds effects that exist only for one frame, for example light at a player's hand that has to move with the hand. */
+    interface Source {
+        void add(List<Shown> shown, Camera camera, float partial);
+    }
+
+    private static final List<Source> SOURCES = new ArrayList<>();
     private static final List<Live> ALIVE = new ArrayList<>();
     private static @Nullable ClientLevel level;
     private static long clock;
@@ -150,6 +167,20 @@ public final class VfxRenderer {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent.class, VfxRenderer::extract);
         NeoForge.EVENT_BUS.addListener(SubmitCustomGeometryEvent.class, VfxRenderer::submit);
+    }
+
+    static void addSource(Source source) {
+        SOURCES.add(source);
+    }
+
+    /**
+     * One effect for one frame, see {@link Source}.
+     *
+     * @param age   ticks into its life; for lightning also when it changes its path
+     * @param since ticks since it appeared
+     */
+    static Shown still(Kind kind, Vec3 at, Vec3 to, float size, int color, int seed, float age, int ticks, float since) {
+        return new Shown(new Live(new VfxPayload(kind, at, to, size, color, ticks), seed, 0), age, since);
     }
 
     // ---- what is alive --------------------------------------------------------------------------------------
@@ -170,7 +201,8 @@ public final class VfxRenderer {
         }
     }
 
-    private static void receive(VfxPayload p) {
+    /** From the server, or from a client class that adds an effect of its own. */
+    static void receive(VfxPayload p) {
         dropOldLevel();
         if (level == null || p.ticks() <= 0) {
             return;
@@ -179,7 +211,7 @@ public final class VfxRenderer {
             p = new VfxPayload(p.kind(), p.at(), p.to(), p.size(), p.color(), MAX_TICKS);
         }
         Live live = create(level, p, clock);
-        if (p.kind() == Kind.ORB) {
+        if (p.kind().flies()) {
             goOn(live);
         }
         if (ALIVE.size() >= MAX_ALIVE) {
@@ -195,16 +227,18 @@ public final class VfxRenderer {
             layMark(in, live);
         } else if (p.kind() == Kind.LANE) {
             layLane(in, live);
+        } else if (p.kind() == Kind.SHUTTER && in != null) {
+            live.light = 0.3F + 0.7F * in.getMaxLocalRawBrightness(BlockPos.containing(p.at())) / 15.0F;
         }
         return live;
     }
 
-    /** An orb sent again near the one that is already there takes its place without a jump or a new beginning. */
+    /** A flying thing sent again near the one that is already there takes its place without a jump or a new beginning. */
     private static void goOn(Live live) {
         VfxPayload p = live.p;
         for (Iterator<Live> it = ALIVE.iterator(); it.hasNext();) {
             Live old = it.next();
-            if (old.p.kind() != Kind.ORB || old.p.color() != p.color()
+            if (old.p.kind() != p.kind() || old.p.color() != p.color()
                 || old.born == clock && !old.p.to().closerThan(p.to(), 0.3 + 0.2 * p.to().length())) { // a volley from one hand
                 continue;
             }
@@ -212,6 +246,7 @@ public final class VfxRenderer {
             if (at.closerThan(p.at(), p.size() + 0.5)) {
                 live.since = old.since;
                 live.sizeBefore = old.p.size();
+                live.wayBefore = old.p.to();
                 live.lag = at.subtract(p.at());
                 it.remove();
                 return;
@@ -231,7 +266,7 @@ public final class VfxRenderer {
     }
 
     private static void extract(ExtractLevelRenderStateEvent event) {
-        if (ALIVE.isEmpty() || event.getLevel() != level) {
+        if (event.getLevel() != level) {
             return;
         }
         float partial = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -241,6 +276,9 @@ public final class VfxRenderer {
             if (age < l.p.ticks() && event.getFrustum().isVisible(box(l, age))) {
                 shown.add(new Shown(l, age, clock - l.since + partial));
             }
+        }
+        for (Source source : SOURCES) {
+            source.add(shown, event.getCamera(), partial);
         }
         if (!shown.isEmpty()) {
             // warnings lie under everything else
@@ -255,6 +293,8 @@ public final class VfxRenderer {
         return switch (p.kind()) {
             case CUT, BEAM, BOLT, LANE -> new AABB(p.at(), p.at().add(p.to())).inflate(2.5 * p.size() + 1.5);
             case ORB -> new AABB(l.orbAt(age), l.orbAt(age - 4.0F)).inflate(HALO * p.size() + 0.5);
+            case ARROW, INSECT, DISK -> new AABB(l.orbAt(age), l.orbAt(age - 4.0F)).inflate(2.0 * p.size() + 1.0);
+            case SHUTTER -> new AABB(p.at(), p.at()).inflate(4.5 * p.size());
             default -> new AABB(p.at(), p.at()).inflate(1.1 * p.size() + 1.0);
         };
     }
@@ -388,6 +428,11 @@ public final class VfxRenderer {
                     pen.disc(at, p.size() * 1.08F, 1.08F);
                 }
                 case MARK, LANE -> warning(pen, p, s.live);
+                case ARROW -> VfxBodies.arrow(pen, s);
+                case BOW -> VfxBodies.bow(pen, at, p);
+                case SHUTTER -> VfxBodies.shutter(pen, at, s);
+                case INSECT -> VfxBodies.insect(pen, s);
+                case DISK -> VfxBodies.disk(pen, s);
             }
         }
     }
@@ -534,7 +579,7 @@ public final class VfxRenderer {
         }
     }
 
-    private static Vec3[] line(Vec3 from, Vec3 way, int n) {
+    static Vec3[] line(Vec3 from, Vec3 way, int n) {
         Vec3[] points = new Vec3[n + 1];
         for (int i = 0; i <= n; i++) {
             points[i] = from.add(way.scale((double) i / n));
@@ -560,11 +605,11 @@ public final class VfxRenderer {
      * Writes the vertices of one effect. All points are relative to the camera. A render type has no uniforms of its own,
      * so every vertex carries the same values: UV1 = look and seed, UV2 = progress * 32767 and size * 64, normal.x = calm.
      */
-    private static final class Pen {
+    static final class Pen {
         final Frame f;
         final PoseStack.Pose pose;
         final VertexConsumer buffer;
-        final int color;
+        int color;
         final float t;
         Look look = Look.CUT;
         float alpha;
@@ -590,7 +635,7 @@ public final class VfxRenderer {
             VertexConsumer b = this.buffer.addVertex(this.pose, (float) x, (float) y, (float) z);
             if (this.f.plain) {
                 float white = switch (this.look) {
-                    case WAVE, SPRAY, MARK, LANE, FENCE -> 0.0F;
+                    case WAVE, SPRAY, MARK, LANE, FENCE, SOLID -> 0.0F;
                     default -> 0.5F * light;
                 };
                 b.setColor(ARGB.color(Math.min(1.0F, this.alpha * light), ARGB.srgbLerp(white, 0xFF000000 | this.color, -1)));
@@ -648,6 +693,7 @@ public final class VfxRenderer {
             return switch (this.look) {
                 case ARC, WAVE -> 0.35F * (v + 1);
                 case SPRAY, FENCE -> 0.25F * (1 - v);
+                case SOLID -> 1.0F;
                 default -> v == 0 ? 0.9F : 0.0F;
             };
         }
@@ -655,13 +701,13 @@ public final class VfxRenderer {
         private float taper(float along) {
             return switch (this.look) {
                 case ARC, RIM, CUT -> this.f.plain ? Mth.sin(along * Mth.PI) : 1.0F;
-                case TAIL -> this.f.plain ? 1.0F - along : 1.0F;
+                case TAIL, FLAME -> this.f.plain ? 1.0F - along : 1.0F;
                 default -> 1.0F;
             };
         }
 
         /** Nothing sticks to the lens. */
-        private float near(Vec3 p) {
+        float near(Vec3 p) {
             return this.look == Look.FENCE ? 1.0F : (float) Mth.clamp((p.length() - 0.25) / 0.9, 0.0, 1.0);
         }
 

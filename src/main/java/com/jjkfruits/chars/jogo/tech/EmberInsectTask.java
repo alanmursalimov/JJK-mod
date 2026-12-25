@@ -22,7 +22,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** One Ember Insect: a small fireball that homes in on the nearest living target (hostiles preferred) within 20 blocks of its caster and
+/** One Ember Insect: a small burning insect that homes in on the nearest living target (hostiles preferred) within 20 blocks of its caster and
  * explodes in flames on contact. It also hits anything living it flies through. */
 public final class EmberInsectTask implements JogoTasks.Task {
     private static final double RANGE = 20.0;
@@ -73,7 +73,7 @@ public final class EmberInsectTask implements JogoTasks.Task {
         }
         Vec3 from = this.pos;
         this.pos = this.pos.add(this.vel);
-        Vfx.orb(this.level, this.pos, this.vel, 0.2F, Sorcerer.JOGO.color, 3);
+        Vfx.insect(this.level, this.pos, this.vel, 0.9F, Sorcerer.JOGO.color, 3);
         FX.burst(this.level, ParticleTypes.SMALL_FLAME, this.pos, 1, 0.08, 0.02);
 
         // Swept check along the whole step, so a fast insect cannot jump over a narrow mob.

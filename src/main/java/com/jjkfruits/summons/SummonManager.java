@@ -35,16 +35,20 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Server-side bookkeeping of live summons (owner -> summons) plus the implementation of the public
- * {@link Summons} API. Summons end when their owner logs out, dies or changes dimension, except the untamed
- * ritual Mahoraga, which only ends when it is defeated (and then becomes the summoner's tamed shikigami).
+ * {@link Summons} API. Summons end when their owner logs out, dies, changes dimension or leaves them so far behind that
+ * their chunk is no longer loaded, except the untamed ritual Mahoraga: that one ends when it is defeated (then it
+ * belongs to its summoner) or when its time is up.
  */
 public final class SummonManager {
     private static final int MAX_TRANSFIGURED = 8;
     /** owner -> live summons (server thread only). */
     private static final Map<UUID, List<SummonBase>> BY_OWNER = new HashMap<>();
+    /** Summons whose chunk went out of range. The game never drops or saves them, it only hides them: they go on the next tick. */
+    private static final List<SummonBase> LEFT_BEHIND = new ArrayList<>();
     /** Summoners whose Mahoraga was defeated while they were offline: tamed on their next login. */
     private static final java.util.Set<UUID> PENDING_TAME = new java.util.HashSet<>();
 
@@ -54,6 +58,13 @@ public final class SummonManager {
     public static void init(IEventBus gameBus) {
         gameBus.addListener(EntityJoinLevelEvent.class, SummonManager::onJoin);
         gameBus.addListener(EntityLeaveLevelEvent.class, SummonManager::onLeave);
+        gameBus.addListener(ServerTickEvent.Post.class, e -> {
+            if (!LEFT_BEHIND.isEmpty()) {
+                List<SummonBase> left = new ArrayList<>(LEFT_BEHIND);
+                LEFT_BEHIND.clear();
+                left.forEach(SummonBase::dismiss);
+            }
+        });
         gameBus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 dismissAll(p);
@@ -74,7 +85,10 @@ public final class SummonManager {
                 dismissAll(p);
             }
         });
-        gameBus.addListener(ServerStartingEvent.class, e -> BY_OWNER.clear());
+        gameBus.addListener(ServerStartingEvent.class, e -> {
+            BY_OWNER.clear();
+            LEFT_BEHIND.clear();
+        });
         gameBus.addListener(ServerStoppingEvent.class, e -> {
             for (SummonBase s : new ArrayList<>(allSummons())) {
                 if (!isRitualMahoraga(s)) {
@@ -109,6 +123,7 @@ public final class SummonManager {
             return;
         }
         List<SummonBase> list = BY_OWNER.computeIfAbsent(owner, k -> new ArrayList<>());
+        list.removeIf(SummonBase::isRemoved); // a ritual Mahoraga that was unloaded comes back as a new object
         if (!list.contains(s)) {
             list.add(s);
         }
@@ -117,6 +132,12 @@ public final class SummonManager {
     private static void onLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof SummonBase s) || s.getOwnerId() == null) {
             return;
+        }
+        if (!s.isRemoved()) { // only out of range
+            if (isRitualMahoraga(s)) {
+                return; // it waits there, and its ritual still runs
+            }
+            LEFT_BEHIND.add(s); // not now: the game is walking through the entities of this chunk
         }
         List<SummonBase> list = BY_OWNER.get(s.getOwnerId());
         if (list != null) {
@@ -144,7 +165,7 @@ public final class SummonManager {
         return !of(owner.getUUID(), kind).isEmpty();
     }
 
-    /** The untamed ritual Mahoraga cannot be sent back: it only ends when defeated. */
+    /** The untamed ritual Mahoraga cannot be sent back: it has to be defeated or its time has to run out. */
     private static boolean isRitualMahoraga(SummonBase s) {
         return s instanceof Mahoraga m && !m.isTamed();
     }
@@ -163,10 +184,7 @@ public final class SummonManager {
         CursedData data = CursedData.get(p);
         data.cooldowns.remove("mahoraga_ritual");
         data.setVar(Mahoraga.TAMED_VAR, 1.0);
-        if (isActive(p, SummonKind.MAHORAGA)) {
-            // the defeated Mahoraga stays at its master's side: show its toggle as on so the next use sends it back
-            com.jjkfruits.chars.megumi.ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, true);
-        }
+        data.removeVar(Mahoraga.RITUAL_VAR);
         data.markDirty();
     }
 

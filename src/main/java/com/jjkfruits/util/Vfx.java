@@ -14,6 +14,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the look around: black inside, with a glowing rim of its hue. Purely looks, never damage.
  */
 public final class Vfx {
+    public static final int SHUTTER_SLAM = 4;
+    /** The shutters roll up in the last ticks. */
+    public static final int SHUTTER_ROLL = 8;
     private static final double SIGHT = 96.0;
 
     private Vfx() {
@@ -51,6 +54,31 @@ public final class Vfx {
      */
     public static void orb(ServerLevel level, Vec3 at, Vec3 motion, float radius, int color, int ticks) {
         send(level, new VfxPayload(Kind.ORB, at, motion, radius, color, ticks));
+    }
+
+    /** A burning arrow with its tip at {@code at}. Flies and lives on like an {@link #orb}. */
+    public static void arrow(ServerLevel level, Vec3 at, Vec3 motion, float scale, int color, int ticks) {
+        send(level, new VfxPayload(Kind.ARROW, at, motion, scale, color, ticks));
+    }
+
+    /** A small burning insect with beating wings. Flies and lives on like an {@link #orb}. */
+    public static void insect(ServerLevel level, Vec3 at, Vec3 motion, float scale, int color, int ticks) {
+        send(level, new VfxPayload(Kind.INSECT, at, motion, scale, color, ticks));
+    }
+
+    /** A spinning disk with a toothed edge. Flies and lives on like an {@link #orb}. */
+    public static void disk(ServerLevel level, Vec3 at, Vec3 motion, float radius, int color, int ticks) {
+        send(level, new VfxPayload(Kind.DISK, at, motion, radius, color, ticks));
+    }
+
+    /**
+     * Two steel shutters that rush in from both sides, slam after {@link #SHUTTER_SLAM} ticks, stay shut and roll up at
+     * the end of {@code ticks}.
+     *
+     * @param side level, points to one of the two shutters
+     */
+    public static void shutter(ServerLevel level, Vec3 middle, Vec3 side, float scale, int color, int ticks) {
+        send(level, new VfxPayload(Kind.SHUTTER, middle, side.normalize(), scale, color, ticks));
     }
 
     /** A ring that runs outwards along the ground up to {@code radius}. */

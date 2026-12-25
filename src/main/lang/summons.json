@@ -13,11 +13,13 @@
   "death.attack.jjkfruits.summons_mahoraga_adapted.player": "%1$s could not stop %2$s",
   "message.jjkfruits.summons_dog_power": "The surviving Divine Dog inherits its brother's power...",
   "message.jjkfruits.summons_toad_rescue": "Toad pulls you out of danger!",
-  "message.jjkfruits.summons_mahoraga_ritual": "The exorcism ritual begins. The Divine General does not choose a side.",
+  "message.jjkfruits.summons_mahoraga_ritual": "The exorcism ritual begins. The Divine General does not choose a side. You have 7 minutes and 11 seconds.",
   "message.jjkfruits.summons_mahoraga_turn": "The wheel turns: %1$s (%2$s/%3$s)",
   "message.jjkfruits.summons_mahoraga_adapted": "Mahoraga has adapted to: %1$s",
   "message.jjkfruits.summons_mahoraga_counter": "Mahoraga adapts its blade to %1$s's defence!",
   "message.jjkfruits.summons_mahoraga_dead": "The Divine General falls. The ritual is over.",
-  "message.jjkfruits.summons_mahoraga_done": "The ritual is complete. Mahoraga fades away.",
-  "message.jjkfruits.summons_mahoraga_tamed": "The Divine General has been defeated. Mahoraga now serves %1$s."
+  "message.jjkfruits.summons_mahoraga_forgot": "Mahoraga has adapted to: %1$s. It forgot: %2$s",
+  "message.jjkfruits.summons_mahoraga_lost": "Time is up. Mahoraga leaves undefeated, the ritual is lost.",
+  "message.jjkfruits.summons_mahoraga_leaves": "Mahoraga's time is up. It goes back into your shadow.",
+  "message.jjkfruits.summons_mahoraga_tamed": "The Divine General has been defeated. From now on %1$s can call Mahoraga."
 }

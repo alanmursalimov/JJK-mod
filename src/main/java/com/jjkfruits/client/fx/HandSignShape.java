@@ -37,13 +37,13 @@ record HandSignShape(Hand right, @Nullable Hand left, float yaw, float viewPitch
     }
 
     // One finger: knuckle, middle joint, lean away from the thumb. Thumb: away from the fingers, over the palm, wrap.
-    private static final float[] STRAIGHT = {0, 0, 0};
-    private static final float[] FOLDED = {102, 105, 0};
+    static final float[] STRAIGHT = {0, 0, 0};
+    static final float[] FOLDED = {102, 105, 0};
     private static final float[] THUMB_IN = {8, 12, 0};
-    private static final float[] THUMB_OVER_FIST = {0, 38, 76};
+    static final float[] THUMB_OVER_FIST = {0, 38, 76};
     /** An idle hand: what every sign starts from. */
     static final float[] RELAXED = fingers(new float[] {10, 14, 0}, new float[] {12, 16, 0}, new float[] {14, 18, 0}, new float[] {16, 20, 0}, THUMB_IN);
-    private static final float[] FIST = fingers(FOLDED, FOLDED, FOLDED, FOLDED, THUMB_OVER_FIST);
+    static final float[] FIST = fingers(FOLDED, FOLDED, FOLDED, FOLDED, THUMB_OVER_FIST);
 
     private static final Map<Sorcerer, HandSignShape> SIGNS = new EnumMap<>(Sorcerer.class);
     private static final HandSignShape PRAYER;
@@ -101,7 +101,7 @@ record HandSignShape(Hand right, @Nullable Hand left, float yaw, float viewPitch
     }
 
     /** Index, middle, ring, little finger, thumb: three angles each. */
-    private static float[] fingers(float[]... each) {
+    static float[] fingers(float[]... each) {
         float[] all = new float[15];
         for (int i = 0; i < 5; i++) {
             System.arraycopy(each[i], 0, all, i * 3, 3);

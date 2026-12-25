@@ -9,11 +9,17 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Server -> client: one drawn effect, see {@link com.jjkfruits.util.Vfx}. {@code to}: the other end relative to
- * {@code at}; for ORB its motion per tick, for ARC yaw, pitch and roll in degrees. {@code size}: radius or width.
+ * {@code at}; for everything that flies its motion per tick, for ARC yaw, pitch and roll in degrees, for SHUTTER the way
+ * from the middle to one of the two shutters, for BOW where it aims. {@code size}: radius, width or scale.
  */
 public record VfxPayload(Kind kind, Vec3 at, Vec3 to, float size, int color, int ticks) implements CustomPacketPayload {
     public enum Kind {
-        ARC, CUT, BEAM, BOLT, ORB, WAVE, BURST, MARK, LANE;
+        ARC, CUT, BEAM, BOLT, ORB, WAVE, BURST, MARK, LANE, ARROW, BOW, SHUTTER, INSECT, DISK;
+
+        /** Moves on by itself; sent again close by, the one that is already there lives on. */
+        public boolean flies() {
+            return this == ORB || this == ARROW || this == INSECT || this == DISK;
+        }
 
         /** Warnings tell the player where a blow will land: they are drawn whatever the settings say. */
         public boolean isWarning() {

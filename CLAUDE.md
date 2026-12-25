@@ -20,7 +20,9 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
   guide book, StoryActions = every button, server-checked), `relic/`, `curse/` (CurseBase, spawner), `client/story/`,
   `client/fx/` (domains drawn by shaders: RoomVisual = inside of every closed domain, one fragment shader each with
   include/domain.glsl; BloodSkyVisual = skies of the open shrine and of the bosses; ShrineCutsVisual, DomainCard = name of a
-  domain, SignCamera, ColorDrain). In GLSL use `ramp`/`square` for falling edges and squares: smoothstep/pow are undefined there.
+  domain, SignCamera, ColorDrain; `util/Vfx` on the server -> VfxPayload -> VfxRenderer, things with a body in VfxBodies: arrow, bow,
+  shutter, insect, disk; arm movements of techniques: GesturePayload -> HandSigns/Gestures, needs a pose for others (onBody) and for
+  the own eyes (inView); AmberLightning = Kashimo's body in the air, BladeArms = Mahito's arms). In GLSL use `ramp`/`square` for falling edges and squares: smoothstep/pow are undefined there.
 - `world/`: the story dimension `kagaribi`. Site = one place (academy, Shibuya) drawn by a Blueprint into a Canvas (no block
   entities); SiteGenerator writes it into chunks; SiteKeeper protects, notices every change (LevelChunkMixin) and rebuilds
   from the blueprint; SiteTravel = guide book journeys. Changing a blueprint reaches chunks not generated yet; `/jjk rebuild now` updates the rest.
@@ -36,6 +38,8 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
 - `chars/<name>/`: the newer characters (Todo, Nanami, Megumi, Yuta, Hakari, Higuruma, Jogo, Kashimo, Choso, Inumaki,
   Toji, Mahito, Mori the Ink Archivist), each self-contained.
 - `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
+  A summon whose chunk unloads is dismissed (SummonManager.onLeave), only the ritual's Mahoraga stays. Mahoraga: leaves after 7:11
+  (LIFE_TICKS), needs more turns of the wheel for stronger hits (turnsFor) and remembers 3 kinds (MEMORY), otherwise nobody could win.
 - Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains), HandSign (1.5 s sign before every domain technique).
 - `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity, K guide book, J weapon worm, N marked swap, I quest marker).

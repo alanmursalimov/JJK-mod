@@ -165,7 +165,6 @@ public final class ChosoTasks {
         private Vec3 pos;
         private double travelled;
         private boolean outbound = true;
-        private float phase;
 
         Disk(ServerLevel level, ServerPlayer caster) {
             this.level = level;
@@ -179,7 +178,7 @@ public final class ChosoTasks {
             if (!this.caster.isAlive() || this.caster.isRemoved()) {
                 return false;
             }
-            this.phase += 0.7F;
+            Vec3 before = this.pos;
             if (this.outbound) {
                 this.pos = this.pos.add(this.dir.scale(SPEED));
                 this.travelled += SPEED;
@@ -195,8 +194,8 @@ public final class ChosoTasks {
                 }
                 this.pos = this.pos.add(to.scale(Math.min(1.0, RETURN_SPEED / d)));
             }
-            FX.ring(this.level, FX.dust(RED_DUST, 1.0F), this.pos, this.dir, 1.1, 14, this.phase);
-            FX.point(this.level, FX.dust(BRIGHT_RED, 0.8F), this.pos);
+            Vfx.disk(this.level, this.pos, this.pos.subtract(before), 1.1F, Sorcerer.CHOSO.color, 3);
+            FX.burst(this.level, FX.dust(RED_DUST, 1.0F), this.pos, 2, 0.6, 0.0);
             for (LivingEntity e : this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.pos, this.pos).inflate(1.5),
                     t -> t != this.caster && t.isAlive() && !t.isSpectator())) {
                 if (this.cut.add(e)) {

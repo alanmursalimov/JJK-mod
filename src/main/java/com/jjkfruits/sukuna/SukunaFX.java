@@ -73,9 +73,8 @@ public final class SukunaFX {
         FX.burst(level, FX.dust(0x1A0000, 1.0F), c, Math.max(1, count / 3), 0.15, 0.0);
     }
 
-    /** Flame charge spiral for Fuga. */
+    /** Sparks that gather on the flame bow (the bow itself is a gesture, see GesturePayload). */
     public static void flameCharge(ServerLevel level, Vec3 c, int age) {
-        Vfx.orb(level, c, Vec3.ZERO, 0.12F + Math.min(age, 30) * 0.011F, FLAME, 4);
         if (age == 0) {
             FX.sound(level, c, ModSounds.CHARGE, 1.4F, 1.33F); // 30 ticks
         }

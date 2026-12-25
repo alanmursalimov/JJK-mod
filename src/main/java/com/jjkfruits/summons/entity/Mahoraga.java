@@ -2,10 +2,12 @@ package com.jjkfruits.summons.entity;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedData;
@@ -47,15 +49,17 @@ import net.minecraft.world.phys.Vec3;
  * Eight-Handled Sword Divergent Sila Divine General Mahoraga.
  *
  * <p>Summoning it is the exorcism ritual: it is hostile to everyone, the summoner included. Every kind of damage that
- * hits it turns the wheel on its head; after three turns for one kind (a damage type, "projectile", "explosion",
- * "fire" or one mod technique) it is adapted and that kind does nothing any more. Against a target whose defence
+ * hits it (a damage type, "projectile", "explosion", "fire" or one mod technique) turns the wheel on its head. A weak
+ * kind takes few turns, a strong one more ({@link #turnsFor}); then it is adapted and that kind does nothing any more.
+ * The wheel holds {@link #MEMORY} kinds: the next one pushes out the oldest, so whoever keeps changing weapons can
+ * always hurt it (without that nobody could ever win, a player has only a handful of kinds). Against a target whose defence
  * blocks its blows (Infinity, ...) it adapts its own attacks and switches to {@code summons_mahoraga_adapted}
  * damage. When it is low on health it falls back and regenerates while the wheel finishes turning.
  *
  * <p>An untamed Mahoraga only goes after players and their summons (never ordinary mobs), glows so it can always be
- * found, is saved with the world and stays when its summoner dies or leaves: only defeating it ends the ritual. When
- * it is defeated it is tamed instead of dying: from then on it fights for its summoner, who can call it and send it
- * back at will (no cooldown).
+ * found, is saved with the world and stays when its summoner dies or leaves. The ritual ends when it is defeated or
+ * after {@link #LIFE_TICKS} (then it is lost). Defeated, it is tamed and goes away: from then on its summoner can call
+ * it to fight for them and send it back at will (no cooldown); a called one also leaves after {@link #LIFE_TICKS}.
  */
 public class Mahoraga extends SummonBase {
     public static final int IDLE = 0;
@@ -65,7 +69,11 @@ public class Mahoraga extends SummonBase {
     public static final int RETREAT = 4;
     public static final int INTRO = 5;
 
-    public static final int ADAPT_POINTS = 3;
+    /** How long it stays, in the ritual and when called: 7 minutes 11 seconds. */
+    public static final int LIFE_TICKS = 20 * (7 * 60 + 11);
+    /** So many kinds of damage the wheel can hold. */
+    private static final int MEMORY = 3;
+    private static final int FEWEST_TURNS = 2;
     private static final int INTRO_TICKS = 40;
     private static final double REACH = 5.4;
 
@@ -78,13 +86,23 @@ public class Mahoraga extends SummonBase {
     /** CursedData var of the summoner: 1 once they have defeated (tamed) their Mahoraga. */
     public static final String TAMED_VAR = "megumi.mahoraga_tamed";
 
+    /** CursedData var of the summoner: game time when the running ritual ends. */
+    public static final String RITUAL_VAR = "megumi.ritual_until";
+
     private final ServerBossEvent bossEvent = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.jjkfruits.mahoraga"),
         BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
 
     // adaptation (server side)
     private final Map<String, Integer> points = new HashMap<>();
     private final Map<String, Integer> lastPointTick = new HashMap<>();
-    private final Set<String> adapted = new HashSet<>();
+    /** Turns needed for a kind, decided by its first hit. */
+    private final Map<String, Integer> needed = new HashMap<>();
+    /** Oldest first. */
+    private final Set<String> adapted = new LinkedHashSet<>();
+    /** How hard the last hit was before armour, with every bonus. */
+    private float lastBlow;
+    /** Ritual only: game time when it is over, 0 before its first tick. */
+    private long ritualEnd;
     private String lastHitKey = "";
     // attack adaptation
     private final Map<UUID, Integer> blockedHits = new HashMap<>();
@@ -109,9 +127,9 @@ public class Mahoraga extends SummonBase {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return baseAttributes(400.0, 0.36, 18.0)
-            .add(Attributes.ARMOR, 10.0)
-            .add(Attributes.ARMOR_TOUGHNESS, 4.0)
+        return baseAttributes(1000.0, 0.38, 22.0)
+            .add(Attributes.ARMOR, 20.0)
+            .add(Attributes.ARMOR_TOUGHNESS, 12.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.9)
             .add(Attributes.ATTACK_KNOCKBACK, 1.0)
             .add(Attributes.FOLLOW_RANGE, 64.0)
@@ -161,7 +179,7 @@ public class Mahoraga extends SummonBase {
 
     @Override
     public boolean shouldBeSaved() {
-        // the untamed ritual Mahoraga is kept with the world: it only ends when defeated
+        // the untamed ritual Mahoraga is kept with the world until it is defeated or its time is up
         return !isTamed() && !(isRemoved() && getRemovalReason() != null && !getRemovalReason().shouldSave());
     }
 
@@ -277,11 +295,24 @@ public class Mahoraga extends SummonBase {
         int pts = this.points.getOrDefault(key, 0);
         float scaled = amount * Math.max(0.35F, 1.0F - 0.22F * pts);
         boolean hurt = super.hurtServer(level, source, scaled);
-        if (hurt) {
+        if (hurt && !isRemoved()) {
             this.lastHitKey = key;
+            this.needed.putIfAbsent(key, turnsFor(this.lastBlow));
             addPoint(level, key, false);
         }
         return hurt;
+    }
+
+    @Override
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float dmg) {
+        boolean onTop = this.invulnerableTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN); // then dmg is only the difference
+        this.lastBlow = onTop ? dmg + this.lastHurt : dmg;
+        super.actuallyHurt(level, source, dmg);
+    }
+
+    /** Weak things are learned fast, strong ones slowly. */
+    private static int turnsFor(float damage) {
+        return damage < 15.0F ? FEWEST_TURNS : damage <= 40.0F ? 3 : 5;
     }
 
     private void blockAdapted(ServerLevel level, DamageSource source) {
@@ -292,7 +323,7 @@ public class Mahoraga extends SummonBase {
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.0F, 0.6F);
     }
 
-    /** One more point of exposure to {@code key}: the wheel turns; at {@link #ADAPT_POINTS} it is adapted. */
+    /** One more point of exposure to {@code key}: the wheel turns; after enough turns it is adapted. */
     private void addPoint(ServerLevel level, String key, boolean force) {
         int now = this.tickCount;
         Integer last = this.lastPointTick.get(key);
@@ -306,17 +337,26 @@ public class Mahoraga extends SummonBase {
         float pitch = 1.0F + 0.2F * pts;
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.6F, pitch);
         FX.ring(level, FX.dust(0xFFD24A, 1.0F), c, 0.9, 16);
-        if (pts >= ADAPT_POINTS && this.adapted.add(key)) {
+        int need = this.needed.getOrDefault(key, FEWEST_TURNS);
+        if (pts >= need && this.adapted.add(key)) {
+            Component news = Component.translatable("message.jjkfruits.summons_mahoraga_adapted", keyName(key));
+            while (this.adapted.size() > MEMORY) {
+                String oldest = this.adapted.iterator().next();
+                this.adapted.remove(oldest);
+                this.points.remove(oldest);
+                this.needed.remove(oldest);
+                news = Component.translatable("message.jjkfruits.summons_mahoraga_forgot", keyName(key), keyName(oldest));
+            }
             this.entityData.set(DATA_ADAPTED, this.adapted.size());
             this.entityData.set(DATA_FLASH, 40);
             FX.burst(level, ParticleTypes.END_ROD, c, 30, 0.8, 0.12);
             FX.explode(level, FX.dust(0xFFE27A, 1.6F), c, 40, 0.3);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 0.8F);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 2.0F, 0.5F);
-            announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_adapted", keyName(key)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            announce(level, news.copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             updateBarName();
-        } else if (pts < ADAPT_POINTS) {
-            announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_turn", keyName(key), pts, ADAPT_POINTS).withStyle(ChatFormatting.YELLOW));
+        } else if (pts < need) {
+            announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_turn", keyName(key), pts, need).withStyle(ChatFormatting.YELLOW));
         }
     }
 
@@ -452,6 +492,9 @@ public class Mahoraga extends SummonBase {
 
     @Override
     protected void summonTick(ServerLevel level, ServerPlayer owner) {
+        if (timeIsUp(level, owner)) {
+            return;
+        }
         this.stateTicks++;
         // the untamed one glows (visible through walls) so it can never be lost
         if (hasGlowingTag() == isTamed()) {
@@ -487,6 +530,38 @@ public class Mahoraga extends SummonBase {
             case RETREAT -> tickRetreat(level);
             default -> tickIdle(level);
         }
+    }
+
+    /** 7:11 are over: it leaves. An unfinished ritual is lost, its cooldown stays. */
+    private boolean timeIsUp(ServerLevel level, ServerPlayer owner) {
+        if (isTamed()) {
+            if (this.tickCount < LIFE_TICKS) {
+                return false;
+            }
+            if (owner != null) {
+                owner.sendOverlayMessage(Component.translatable("message.jjkfruits.summons_mahoraga_leaves").withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            long now = level.getGameTime();
+            if (this.ritualEnd == 0) {
+                this.ritualEnd = now + LIFE_TICKS;
+                if (owner != null) {
+                    CursedData.get(owner).setVar(RITUAL_VAR, this.ritualEnd);
+                }
+            }
+            if (now < this.ritualEnd) {
+                return false;
+            }
+            Component lost = Component.translatable("message.jjkfruits.summons_mahoraga_lost").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            announce(level, lost);
+            ServerPlayer summoner = getOwner();
+            if (summoner != null) {
+                summoner.sendSystemMessage(lost);
+            }
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2.0F, 0.5F);
+        }
+        dismiss();
+        return true;
     }
 
     private void tickIntro(ServerLevel level) {
@@ -533,7 +608,7 @@ public class Mahoraga extends SummonBase {
 
     private void startWindup(ServerLevel level, int ticks) {
         setState(WINDUP);
-        this.comboLeft = ticks == 16 ? (this.random.nextFloat() < 0.4F ? 1 : 0) : 0;
+        this.comboLeft = ticks == 16 ? (this.random.nextFloat() < 0.65F ? 1 : 0) : 0;
         this.windupLength = ticks;
         getNavigation().stop();
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.HOSTILE, 1.6F, 0.5F);
@@ -581,7 +656,7 @@ public class Mahoraga extends SummonBase {
                 return;
             }
             setState(IDLE);
-            this.attackCooldown = 26 + this.random.nextInt(14);
+            this.attackCooldown = 12 + this.random.nextInt(10);
         }
     }
 
@@ -680,7 +755,7 @@ public class Mahoraga extends SummonBase {
                 e.setDeltaMovement(away.x * kb, 0.45, away.z * kb);
                 e.hurtMarked = true;
             }
-            this.leapCooldown = 90 + this.random.nextInt(60);
+            this.leapCooldown = 45 + this.random.nextInt(35);
             this.attackCooldown = Math.min(this.attackCooldown, 6);
             setState(IDLE);
         }
@@ -702,7 +777,7 @@ public class Mahoraga extends SummonBase {
         if (this.stateTicks % 10 == 1) {
             getNavigation().moveTo(this.retreatPoint.x, this.retreatPoint.y, this.retreatPoint.z, 1.3);
         }
-        heal(0.3F);
+        heal(0.6F);
         Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
         FX.point(level, ParticleTypes.END_ROD, c.add((this.random.nextDouble() - 0.5) * 1.5, (this.random.nextDouble() - 0.5) * 2.0, (this.random.nextDouble() - 0.5) * 1.5));
         // the wheel races to catch up with whatever hurt it last
@@ -751,23 +826,10 @@ public class Mahoraga extends SummonBase {
         }
     }
 
-    /** Defeated: the ritual is won. Instead of dying it kneels to its summoner and fights for them from now on. */
+    /** Defeated: the ritual is won. Instead of dying it returns to its summoner's shadow and obeys them from now on. */
     private void tame(ServerLevel level, DamageSource source) {
         this.entityData.set(DATA_TAMED, true);
         setHealth(getMaxHealth());
-        clearFire();
-        setTarget(null);
-        setLastHurtByMob(null);
-        this.countering.clear();
-        this.blockedHits.clear();
-        this.comboLeft = 0;
-        this.attackCooldown = 40;
-        setState(IDLE);
-        getNavigation().stop();
-        this.bossEvent.removeAllPlayers();
-        this.bossEvent.setVisible(false);
-        setGlowingTag(false);
-        this.entityData.set(DATA_FLASH, 30);
         Vec3 c = position().add(0, getBbHeight() * 0.5, 0);
         FX.explode(level, FX.dust(0xFFD24A, 2.2F), c, 100, 0.6);
         FX.burst(level, ParticleTypes.END_ROD, c, 40, 0.8, 0.08);
@@ -779,9 +841,7 @@ public class Mahoraga extends SummonBase {
         ServerPlayer owner = getOwner();
         Component who = owner != null ? owner.getDisplayName() : Component.literal("?");
         announce(level, Component.translatable("message.jjkfruits.summons_mahoraga_tamed", who).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        if (owner == null || !owner.isAlive() || owner.level() != level) {
-            dismiss(); // its master is not here: it returns to their shadow and can be called back at any time
-        }
+        dismiss();
     }
 
     @Override
@@ -799,6 +859,9 @@ public class Mahoraga extends SummonBase {
         super.addAdditionalSaveData(output);
         output.putString("MahoragaAdapted", String.join(",", this.adapted));
         output.putInt("MahoragaWheel", getWheelTurns());
+        output.putString("MahoragaTurns", this.points.entrySet().stream()
+            .map(e -> e.getKey() + "=" + e.getValue() + "/" + this.needed.getOrDefault(e.getKey(), FEWEST_TURNS)).collect(Collectors.joining(",")));
+        output.putLong("MahoragaEnd", this.ritualEnd);
     }
 
     @Override
@@ -810,6 +873,16 @@ public class Mahoraga extends SummonBase {
                 this.adapted.add(k);
             }
         }
+        this.points.clear();
+        this.needed.clear();
+        for (String turns : input.getStringOr("MahoragaTurns", "").split(",")) {
+            String[] part = turns.split("[=/]");
+            if (part.length == 3) {
+                this.points.put(part[0], Integer.parseInt(part[1]));
+                this.needed.put(part[0], Integer.parseInt(part[2]));
+            }
+        }
+        this.ritualEnd = input.getLongOr("MahoragaEnd", 0L);
         this.entityData.set(DATA_ADAPTED, this.adapted.size());
         this.entityData.set(DATA_WHEEL, input.getIntOr("MahoragaWheel", 0));
         setState(IDLE); // no second ritual intro after a reload

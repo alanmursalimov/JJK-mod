@@ -11,6 +11,7 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.network.GesturePayload;
 import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.sukuna.SukunaFX;
 import com.jjkfruits.sukuna.SukunaRegistry;
@@ -288,8 +289,10 @@ public final class SukunaTechniques {
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 2, false, false, true));
             SukunaChantPayload.sendAround(level, player.position(), 24, "chant.jjkfruits.fuga", 0xFF6A20, 30);
             SukunaFX.sound(level, player.position(), SoundEvents.FIRECHARGE_USE, 1.0F, 0.5F);
+            GesturePayload.send(player, GesturePayload.Gesture.FLAME_BOW, 30);
             SukunaTasks.repeat(0, age -> {
                 if (!player.isAlive() || player.level() != level) {
+                    GesturePayload.send(player, GesturePayload.Gesture.FLAME_BOW, 0);
                     return false;
                 }
                 Vec3 hand = handPos(player);
@@ -324,7 +327,7 @@ public final class SukunaTechniques {
             Vec3 stop = bh.getType() == HitResult.Type.BLOCK ? bh.getLocation() : null;
             Vec3 segEnd = stop != null ? stop : to;
             boolean hitEntity = !SukunaCombat.alongSegment(level, from, segEnd, 0.6, attacker).isEmpty();
-            Vfx.orb(level, from, segEnd.subtract(from), 0.5F, SukunaFX.FLAME, 3);
+            Vfx.arrow(level, from, segEnd.subtract(from), 1.0F, SukunaFX.FLAME, 3);
             FX.line(level, ParticleTypes.FLAME, from, segEnd, 0.6);
             FX.point(level, ParticleTypes.SMOKE, from);
             if (stop != null || hitEntity || age >= maxTicks || !level.isLoaded(BlockPos.containing(segEnd))) {

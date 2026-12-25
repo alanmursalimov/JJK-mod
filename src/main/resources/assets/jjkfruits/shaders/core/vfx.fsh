@@ -37,6 +37,8 @@ const int LANE = 10;
 const int FENCE = 11;
 const int RIM = 12;
 const int FLARE = 13;
+const int FLAME = 14;
+const int SOLID = 15;
 
 float noise(vec2 p) {
     return softNoise(vec3(p, seed * 0.37));
@@ -145,6 +147,19 @@ vec4 tail() {
     return paint(ramp(0.38, 0.10, v) * ramp(0.7, 0.1, uv.x), ramp(1.0, 0.25, v) * streaks * ramp(1.0, 0.3, uv.x) * 0.85);
 }
 
+// fire that streams backwards around a thing: u 0 in front .. 1 where it ends
+vec4 flame() {
+    float flow = uv.x * 3.5 - SECONDS * 9.0;
+    float licks = noise(vec2(flow, uv.y * 2.2)) * 0.65 + noise(vec2(flow * 2.3 + 4.0, uv.y * 5.0)) * 0.35;
+    float width = ramp(0.0, 0.16, uv.x) * (1.0 - 0.75 * uv.x);
+    float v = abs(uv.y) / max(width * (0.35 + 1.1 * licks), 0.02);
+    float torn = ramp(uv.x * 1.25 - 0.45, uv.x * 1.25 - 0.10, licks);
+    float body = ramp(1.0, 0.25, v) * torn;
+    float hot = ramp(0.55, 0.0, v) * ramp(0.9, 0.2, uv.x) * torn;
+    vec3 yellow = mix(tint.rgb, vec3(1.0, 0.85, 0.35), 0.75);
+    return vec4(mix(tint.rgb * 0.9, yellow, hot) * body, body * 0.55) * tint.a;
+}
+
 // uv: 1 = the full radius
 vec4 burst() {
     float r = length(uv);
@@ -241,6 +256,8 @@ void main() {
         case FLARE: c = flare(); break;
         case TAIL: c = tail(); break;
         case BURST: c = burst(); break;
+        case FLAME: c = flame(); break;
+        case SOLID: c = vec4(tint.rgb, 1.0) * tint.a; break;
         case WAVE: c = wave(); break;
         case SPRAY: c = spray(); break;
         case MARK: c = mark(); break;

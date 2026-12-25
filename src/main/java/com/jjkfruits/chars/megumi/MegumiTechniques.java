@@ -30,6 +30,7 @@ public final class MegumiTechniques {
     /**
      * The strongest shikigami. Untamed: the exorcism ritual (sneak + use), expensive, 10 minute cooldown, Mahoraga
      * attacks everyone. Once defeated it is tamed: then this is a toggle like the other shikigami, with no cooldown.
+     * Either way it leaves after {@link Mahoraga#LIFE_TICKS}.
      */
     public static final Technique MAHORAGA = Techniques.register(new Technique("mahoraga_ritual", Sorcerer.MEGUMI) {
         private boolean tamed(CursedData d) {
@@ -59,8 +60,7 @@ public final class MegumiTechniques {
         @Override
         public boolean activate(ServerPlayer player, CursedData data) {
             if (tamed(data)) {
-                // Check the world, not only the toggle: right after the ritual is won the tamed Mahoraga is already
-                // out although the toggle was never switched on.
+                // the world decides, not the toggle: it may just have left by itself
                 if (Summons.isActive(player, SummonKind.MAHORAGA)) {
                     Summons.dismiss(player, SummonKind.MAHORAGA);
                     ShikigamiTechnique.setOn(data, SummonKind.MAHORAGA, false);
@@ -78,6 +78,11 @@ public final class MegumiTechniques {
             }
             if (!player.isShiftKeyDown()) {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.megumi.sneak_ritual").withStyle(ChatFormatting.DARK_GRAY));
+                return false;
+            }
+            // also when it stands in a part of the world that is not loaded
+            if (Summons.isActive(player, SummonKind.MAHORAGA) || data.getVar(Mahoraga.RITUAL_VAR, 0.0) > player.level().getGameTime()) {
+                player.sendOverlayMessage(Component.translatable("message.jjkfruits.megumi.ritual_running").withStyle(ChatFormatting.DARK_GRAY));
                 return false;
             }
             if (!Summons.summon(player, SummonKind.MAHORAGA)) {

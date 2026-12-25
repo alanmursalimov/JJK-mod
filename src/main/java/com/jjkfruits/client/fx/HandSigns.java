@@ -10,6 +10,8 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.client.fx.HandSignModel.Moment;
 import com.jjkfruits.client.fx.HandSignModel.Placed;
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.network.GesturePayload;
+import com.jjkfruits.network.GesturePayload.Gesture;
 import com.jjkfruits.network.HandSignPayload;
 import com.jjkfruits.sukuna.SukunaRegistry;
 import com.jjkfruits.sukuna.boss.SukunaShadow;
@@ -45,6 +47,7 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.Items;
@@ -61,6 +64,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * The hand sign before a domain: the server names the caster, the arms rise ({@link HandSignModel#poseArms}, called by
  * HandSignMixin), real fingers form the sign at their ends, and the caster sees the same sign before his own eyes.
+ * Arm movements of techniques ({@link Gestures}) run on the same rails.
  */
 public final class HandSigns {
     /** Ticks for the arms to rise; they sink again after the sign's time is over. */
@@ -85,7 +89,7 @@ public final class HandSigns {
     private static final Map<Entity, Active> ACTIVE = new HashMap<>();
 
     /** @param since the entity's age in ticks when the sign started */
-    private record Active(Sorcerer sign, int since, int ticks) {
+    private record Active(@Nullable Sorcerer sign, @Nullable Gesture gesture, int since, int ticks) {
     }
 
     /** One entity's sign in this frame. */
@@ -97,13 +101,21 @@ public final class HandSigns {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterRenderPipelinesEvent.class, e -> e.registerPipeline(RIM_PIPELINE));
-        modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> e.register(HandSignPayload.TYPE, (p, ctx) -> receive(p)));
+        modBus.addListener(RegisterClientPayloadHandlersEvent.class, e -> {
+            e.register(HandSignPayload.TYPE, (p, ctx) -> receive(p.entityId(), p.sign(), null, p.ticks()));
+            e.register(GesturePayload.TYPE, (p, ctx) -> receive(p.entityId(), null, p.gesture(), p.ticks()));
+        });
+        VfxRenderer.addSource((shown, camera, partial) -> ACTIVE.forEach((entity, a) -> {
+            if (a.gesture != null && entity instanceof LivingEntity who && !who.isRemoved()) {
+                Gestures.lights(shown, who, a.gesture, who.tickCount - a.since + partial, a.ticks, camera, partial);
+            }
+        }));
         modBus.addListener(RegisterRenderStateModifiersEvent.class, HandSigns::registerModifiers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, HandSigns::addLayers);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> {
             LocalPlayer player = Minecraft.getInstance().player;
             Active own = player == null ? null : ACTIVE.get(player);
-            if (own != null && player.tickCount - own.since >= HANDS_DOWN_TICKS) {
+            if (own != null && own.gesture != Gesture.DISK_THROW && player.tickCount - own.since >= HANDS_DOWN_TICKS) {
                 raiseHands(player); // keeps the hidden hands down, so that they rise from there and don't pop up first
             }
             ACTIVE.entrySet().removeIf(s -> isOver(s.getKey(), s.getValue()));
@@ -115,14 +127,14 @@ public final class HandSigns {
 
     // ---- which signs there are --------------------------------------------------------------------------------------
 
-    private static void receive(HandSignPayload p) {
+    private static void receive(int entityId, @Nullable Sorcerer sign, @Nullable Gesture gesture, int ticks) {
         Minecraft mc = Minecraft.getInstance();
-        Entity entity = mc.level == null ? null : mc.level.getEntity(p.entityId());
+        Entity entity = mc.level == null ? null : mc.level.getEntity(entityId);
         if (entity == null) {
             return;
         }
-        if (p.ticks() > 0) {
-            ACTIVE.put(entity, new Active(p.sign(), entity.tickCount, p.ticks()));
+        if (ticks > 0) {
+            ACTIVE.put(entity, new Active(sign, gesture, entity.tickCount, ticks));
         } else if (ACTIVE.remove(entity) != null) {
             raiseHands(entity);
         }
@@ -132,7 +144,7 @@ public final class HandSigns {
     static float forming(Entity entity) {
         Active sign = ACTIVE.get(entity);
         float age = sign == null ? 0 : entity.tickCount - sign.since;
-        return sign == null || age > sign.ticks + LATE_TICKS ? 0 : Math.min(1, age / sign.ticks);
+        return sign == null || sign.sign == null || age > sign.ticks + LATE_TICKS ? 0 : Math.min(1, age / sign.ticks);
     }
 
     private static boolean isOver(Entity entity, Active sign) {
@@ -168,8 +180,7 @@ public final class HandSigns {
     }
 
     /** The character's color at full brightness: this is light, and some of the colors are dark. */
-    static int light(Sorcerer sign, float strength) {
-        int c = sign.color;
+    static int light(int c, float strength) {
         float full = 1.0F / Math.max(ARGB.red(c), Math.max(ARGB.green(c), ARGB.blue(c)));
         return ARGB.colorFromFloat(strength, ARGB.red(c) * full, ARGB.green(c) * full, ARGB.blue(c) * full);
     }
@@ -180,10 +191,14 @@ public final class HandSigns {
             return null;
         }
         float age = entity.tickCount - sign.since + partialTick;
+        if (sign.gesture != null) {
+            Moment move = Gestures.onBody(sign.gesture, age, sign.ticks, (LivingEntity) entity, partialTick);
+            return new Shown(move, slim, light(Gestures.color(sign.gesture), move.close() * 0.8F));
+        }
         Moment moment = moment(sign.sign, age, sign.ticks);
         // the light swells until the domain opens
         float swell = 0.5F + 0.5F * Mth.clamp(age / sign.ticks, 0, 1);
-        return new Shown(moment, slim, light(sign.sign, moment.close() * swell * (0.9F + 0.1F * Mth.sin(age * 0.9F))));
+        return new Shown(moment, slim, light(sign.sign.color, moment.close() * swell * (0.9F + 0.1F * Mth.sin(age * 0.9F))));
     }
 
     // ---- third person ----------------------------------------------------------------------------------------------
@@ -210,6 +225,16 @@ public final class HandSigns {
             state.rightHandItemState.clear();
             state.leftHandItemState.clear();
         }
+    }
+
+    /** This entity forms a sign or makes a gesture. */
+    static boolean isBusy(Entity entity) {
+        return ACTIVE.containsKey(entity);
+    }
+
+    /** The same for the state of one frame. */
+    public static boolean isPosing(HumanoidRenderState state) {
+        return state.getRenderData(KEY) != null;
     }
 
     /** At the end of {@link HumanoidModel#setupAnim}: also moves armor sleeves, whose models use the same state. */
@@ -281,8 +306,9 @@ public final class HandSigns {
             return;
         }
         PoseStack poseStack = event.getPoseStack();
-        float age = player.tickCount - ACTIVE.get(player).since + event.getPartialTick();
-        if (age < HANDS_DOWN_TICKS) {
+        Active active = ACTIVE.get(player);
+        float age = player.tickCount - active.since + event.getPartialTick();
+        if (age < HANDS_DOWN_TICKS && active.gesture != Gesture.DISK_THROW) {
             if (event.getHand() == InteractionHand.MAIN_HAND) {
                 poseStack.translate(0, -0.3F * age, 0); // stays on the stack for the off hand
             }
@@ -301,7 +327,7 @@ public final class HandSigns {
         poseStack.pushPose();
         poseStack.scale(-1, -1, 1); // the axes of entity models
         for (boolean isRight : new boolean[] {true, false}) {
-            Placed at = HandSignModel.inView(isRight, shown.moment);
+            Placed at = active.gesture != null ? Gestures.inView(active.gesture, isRight, age, active.ticks, shown.moment) : HandSignModel.inView(isRight, shown.moment);
             if (at != null) {
                 boolean sleeve = player.isModelPartShown(isRight ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),

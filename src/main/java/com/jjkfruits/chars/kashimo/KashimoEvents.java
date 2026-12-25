@@ -106,7 +106,7 @@ public final class KashimoEvents {
 
     private static void aura(ServerLevel level, ServerPlayer player, long now) {
         Vec3 c = player.position().add(0, player.getBbHeight() / 2, 0);
-        if (now % 2 == 0) {
+        if (now % 2 == 0 && player.onGround()) { // in the air the whole body is lightning, see client/fx/AmberLightning
             FX.ring(level, FX.dust(0x6FD8FF, 0.9F), c, 0.9, 10);
         }
         FX.burst(level, ParticleTypes.ELECTRIC_SPARK, c, 3, 0.7, 0.2);

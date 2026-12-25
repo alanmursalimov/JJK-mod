@@ -101,6 +101,8 @@ public final class ChosoTechniques {
                 return false;
             }
             ChosoBlood.spend(player, 3.0F);
+            com.jjkfruits.network.GesturePayload.send(player, com.jjkfruits.network.GesturePayload.Gesture.DISK_THROW, 7);
+            FX.sound((ServerLevel) player.level(), player.getEyePosition(), ModSounds.WHOOSH, 1.0F, 1.3F);
             ChosoTasks.add(new ChosoTasks.Disk((ServerLevel) player.level(), player));
             return true;
         }

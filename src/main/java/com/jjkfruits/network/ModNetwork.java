@@ -14,6 +14,7 @@ public final class ModNetwork {
         r.playToClient(DomainStatePayload.TYPE, DomainStatePayload.CODEC);
         r.playToClient(DomainCardPayload.TYPE, DomainCardPayload.CODEC); // handler: client.fx.DomainCard
         r.playToClient(HandSignPayload.TYPE, HandSignPayload.CODEC); // handler: client.fx.HandSigns
+        r.playToClient(GesturePayload.TYPE, GesturePayload.CODEC); // handler: client.fx.HandSigns
         r.playToClient(OpenStartPayload.TYPE, OpenStartPayload.CODEC);
         r.playToClient(OpenGuidePayload.TYPE, OpenGuidePayload.CODEC);
         // Client handlers for the start screen and guide book are in client.story.StoryClient; this one's handler is registered in JJKClient (RegisterClientPayloadHandlersEvent).

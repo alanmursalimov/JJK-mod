@@ -15,6 +15,7 @@
   "menu.jjkfruits.megumi.shadow_storage": "Shadow Storage",
   "message.jjkfruits.megumi.summon_failed": "Shikigami could not be summoned",
   "message.jjkfruits.megumi.sneak_ritual": "Sneak to perform the exorcism ritual",
+  "message.jjkfruits.megumi.ritual_running": "Your ritual is still running. Defeat Mahoraga first.",
   "message.jjkfruits.megumi.mahoraga_line": "With this treasure I summon... Eight-Handled Sword Divergent Sila Divine General Mahoraga.",
   "message.jjkfruits.megumi.shadow_hand": "A shadow hand drags you down",
   "block.jjkfruits.megumi_shadow_barrier": "Shadow Barrier",

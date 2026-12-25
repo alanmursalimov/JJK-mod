@@ -116,7 +116,8 @@ public final class HakariTechniques {
             Vec3 side = new Vec3(-flat.z, 0, flat.x);
             ServerLevel level = (ServerLevel) player.level();
             level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1.5F, 0.7F);
-            SHUTTERS.add(new Shutter(level, player, c, side, flat));
+            Vfx.shutter(level, c, side, 1.0F, GOLD, Shutter.TICKS);
+            SHUTTERS.add(new Shutter(level, player, c));
             return true;
         }
     });
@@ -126,44 +127,31 @@ public final class HakariTechniques {
     private static final double SHUTTER_RANGE = 16.0;
     private static final List<Shutter> SHUTTERS = new ArrayList<>();
 
-    /** Two steel walls that close in over four ticks, then slam shut and hurt whatever stands between them. */
+    /** Two steel shutters rush in, slam shut and hurt whatever stands between them; later they roll up ({@link Vfx#shutter}). */
     private static final class Shutter {
-        static final int CLOSE_TICKS = 4;
+        static final int TICKS = Vfx.SHUTTER_SLAM + 10 + Vfx.SHUTTER_ROLL;
         final ServerLevel level;
         final ServerPlayer owner;
         final Vec3 center;
-        final Vec3 side;
-        final Vec3 forward;
         int age;
 
-        Shutter(ServerLevel level, ServerPlayer owner, Vec3 center, Vec3 side, Vec3 forward) {
+        Shutter(ServerLevel level, ServerPlayer owner, Vec3 center) {
             this.level = level;
             this.owner = owner;
             this.center = center;
-            this.side = side;
-            this.forward = forward;
-        }
-
-        void drawWalls(double offset) {
-            for (double s : new double[] {-1.0, 1.0}) {
-                for (double y = -1.4; y <= 1.4; y += 0.35) {
-                    for (double a = -1.2; a <= 1.2; a += 0.4) {
-                        Vec3 p = this.center.add(this.side.scale(s * offset)).add(0, y, 0).add(this.forward.scale(a));
-                        FX.point(this.level, FX.dust(y > 0.9 || y < -1.1 ? 0x8A9098 : 0xB8BEC6, 1.2F), p);
-                    }
-                }
-            }
         }
 
         /** @return false when done */
         boolean tick() {
             this.age++;
-            if (this.age < CLOSE_TICKS) {
-                drawWalls(3.4 - 0.6 * this.age);
+            Vec3 c = this.center;
+            if (this.age == TICKS - Vfx.SHUTTER_ROLL) {
+                this.level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 1.2F, 0.6F);
+                return false;
+            }
+            if (this.age != Vfx.SHUTTER_SLAM) {
                 return true;
             }
-            drawWalls(1.1);
-            Vec3 c = this.center;
             for (LivingEntity e : this.level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(2.2, 1.8, 2.2),
                     e -> e.isAlive() && e != this.owner && !e.isSpectator())) {
                 e.hurtServer(this.level, CursedPowers.damage(this.level, CursedPowers.CURSED_TECHNIQUE, this.owner), 14.0F);
@@ -176,7 +164,7 @@ public final class HakariTechniques {
             FX.shakeAround(this.level, c, 16, 0.5F, 6);
             this.level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 2.0F, 0.8F);
             this.level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 1.4F);
-            return false;
+            return true;
         }
     }
 
