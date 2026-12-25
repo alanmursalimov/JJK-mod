@@ -5,8 +5,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** Furniture. Every room is tiled with small groups that leave paths of two blocks between them. */
-final class Rooms {
-    static final Block[] WOOL = {
+public final class Rooms {
+    public static final Block[] WOOL = {
         Blocks.WHITE_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.PINK_WOOL, Blocks.YELLOW_WOOL, Blocks.GREEN_WOOL, Blocks.PURPLE_WOOL
     };
     private static final Block[] GOODS = {
@@ -15,14 +15,14 @@ final class Rooms {
     };
 
     /** Draws one group; the 4 x 3 cells from x, z on are free. y is the first level above the floor. */
-    interface Group {
+    public interface Group {
         void draw(Pen p, int x, int y, int z, int h);
     }
 
     private Rooms() {
     }
 
-    static void furnish(Pen p, Building b, int storey, Group group, Block carpet, boolean tubes) {
+    public static void furnish(Pen p, Building b, int storey, Group group, Block carpet, boolean tubes) {
         int y = b.level(storey) + 1;
         int top = b.level(storey + 1) - 1;
         for (int z = b.z0; z <= b.z1; z++) {
@@ -62,7 +62,7 @@ final class Rooms {
         }
     }
 
-    static boolean free(Pen p, Building b, int storey, int x, int z, int w, int d) {
+    public static boolean free(Pen p, Building b, int storey, int x, int z, int w, int d) {
         for (int i = 0; i < w; i++) {
             for (int j = 0; j < d; j++) {
                 if (!b.room(x + i, z + j) || storey == 0 && p.isClear(x + i, z + j)) {
@@ -74,7 +74,7 @@ final class Rooms {
     }
 
     /** Clothes: rails, folded piles, a mirror. */
-    static void fashion(Pen p, int x, int y, int z, int h) {
+    public static void fashion(Pen p, int x, int y, int z, int h) {
         if (h % 3 == 0) {
             for (int i = 0; i < 3; i++) {
                 p.set(x + i, y, z + 1, Pen.slabTop(Blocks.SMOOTH_QUARTZ_SLAB));
@@ -98,7 +98,7 @@ final class Rooms {
     }
 
     /** Food shelves and a cold cabinet with light. */
-    static void store(Pen p, int x, int y, int z, int h) {
+    public static void store(Pen p, int x, int y, int z, int h) {
         for (int i = 0; i < 3; i++) {
             if (h % 4 == 0) {
                 p.set(x + i, y, z, Blocks.WHITE_CONCRETE);
@@ -110,7 +110,7 @@ final class Rooms {
         }
     }
 
-    static void arcade(Pen p, int x, int y, int z, int h) {
+    public static void arcade(Pen p, int x, int y, int z, int h) {
         if (h % 5 == 0) {
             // a crane game
             p.fill(x + 1, y, z, x + 2, y, z + 1, Pen.pick(h, Blocks.MAGENTA_CONCRETE, Blocks.CYAN_CONCRETE, Blocks.YELLOW_CONCRETE));
@@ -130,14 +130,14 @@ final class Rooms {
         }
     }
 
-    static void cafe(Pen p, int x, int y, int z, int h) {
+    public static void cafe(Pen p, int x, int y, int z, int h) {
         p.set(x, y, z + 1, Pen.stair(Blocks.DARK_OAK_STAIRS, Direction.WEST));
         p.set(x + 1, y, z + 1, Pen.slabTop(Blocks.BIRCH_SLAB));
         p.set(x + 2, y, z + 1, Pen.stair(Blocks.DARK_OAK_STAIRS, Direction.EAST));
         p.set(x + 1, y + 1, z + 1, h % 3 == 0 ? Blocks.POTTED_AZURE_BLUET : h % 3 == 1 ? Blocks.CAKE : Blocks.CANDLE);
     }
 
-    static void office(Pen p, int x, int y, int z, int h) {
+    public static void office(Pen p, int x, int y, int z, int h) {
         for (int i = 0; i < 3; i++) {
             p.set(x + i, y, z + 1, Pen.slabTop(i == 1 ? Blocks.SMOOTH_QUARTZ_SLAB : Blocks.SMOOTH_STONE_SLAB));
         }
@@ -153,7 +153,7 @@ final class Rooms {
         }
     }
 
-    static void books(Pen p, int x, int y, int z, int h) {
+    public static void books(Pen p, int x, int y, int z, int h) {
         p.fill(x, y, z, x + 3, y + 1, z, Blocks.BOOKSHELF);
         if (h % 3 == 0) {
             p.set(x + 1, y, z + 2, Pen.stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
@@ -161,7 +161,7 @@ final class Rooms {
     }
 
     /** A bar corner: high counter, stools, coloured light. */
-    static void bar(Pen p, int x, int y, int z, int h) {
+    public static void bar(Pen p, int x, int y, int z, int h) {
         p.fill(x, y, z, x + 3, y, z, Blocks.DARK_OAK_PLANKS);
         p.set(x, y + 1, z, Pen.pick(h, Blocks.CANDLE, Blocks.POTTED_FERN, Blocks.POTTED_RED_TULIP));
         for (int i = 0; i < 4; i += 2) {
@@ -171,7 +171,7 @@ final class Rooms {
     }
 
     /** Singing booth: sofa, low table, screen. */
-    static void booth(Pen p, int x, int y, int z, int h) {
+    public static void booth(Pen p, int x, int y, int z, int h) {
         Block wall = Pen.pick(h, Blocks.PURPLE_CONCRETE, Blocks.MAGENTA_CONCRETE, Blocks.BLUE_CONCRETE);
         p.fill(x, y, z, x + 3, y + 1, z, wall);
         p.set(x + 1, y + 1, z, Blocks.PEARLESCENT_FROGLIGHT);
@@ -179,7 +179,7 @@ final class Rooms {
         p.set(x + 2, y, z + 2, Pen.stair(Blocks.NETHER_BRICK_STAIRS, Direction.SOUTH));
     }
 
-    static void flat(Pen p, int x, int y, int z, int h) {
+    public static void flat(Pen p, int x, int y, int z, int h) {
         if (h % 2 == 0) {
             // a futon on a low frame, a chest of drawers
             p.fill(x, y, z, x + 1, y, z, Blocks.SMOOTH_QUARTZ_SLAB);

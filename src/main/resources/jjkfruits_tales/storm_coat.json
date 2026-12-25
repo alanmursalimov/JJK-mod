@@ -1,0 +1,50 @@
+{
+  "id": "storm_coat",
+  "title": "The Coat in the Storm",
+  "text": "A storm in a yellow raincoat is tearing pages out of the sky. Sora, a kite maker who cannot stand still, says it keeps asking a question and forgetting it.",
+  "after": "Sora flew the empty raincoat as a kite for one evening, then folded it away dry. Sable left without a goodbye, which Sable says is rule two. The torn pages all pointed north, to a lake that has no far side.",
+  "scenes": [
+    { "goal": "Catch up with Sora", "hint": "Sora is on the roof. They will not stand still.", "site": "shinjuku", "spot": "roof", "type": "talk", "cast": ["sora", "haru", "koyomi"],
+      "open": [["sora", "Sorry, can I walk while I talk? I'll walk. Up, down, round you."],
+        ["sora", "There's a storm that shouts. It grabbed my kite and every paper in town."],
+        ["haru", "Haru, courier. You step on wind? Do you know what that does for delivery times?"],
+        ["sora", "It yells \"What was it? WHAT WAS IT?\" and then it rains for an hour."],
+        ["koyomi", "It has lost a question. Or been relieved of one."]],
+      "close": [["sora", "Follow the flying paper. If I drift off, whistle."]]
+    },
+    { "goal": "Run through the gale", "hint": "Beat the curses blown loose by the storm.", "site": "shinjuku", "spot": "avenue", "type": "fight", "allies": ["sora", "koyomi"], "waves": [["4", "4", "4"], ["4", "4", "3", "3"], ["3", "3", "2"]],
+      "open": [["sora", "Lean into it! The wind hates being ignored."]],
+      "during": [["sora", "I'm above you. No, left. Now above again."]],
+      "close": [["sora", "These pages have writing on one side. It's people's lives, one after another."]]
+    },
+    { "goal": "Pull people from the flood", "hint": "Right-click the people clinging to things in the park.", "site": "shinjuku", "spot": "park", "type": "rescue", "allies": ["sora", "haru"], "count": 5,
+      "open": [["", "The pond has climbed over the lawn. People hang on to benches and lamp posts."]],
+      "close": [["@Man with an Umbrella", "The storm stopped to ask me something. Then it blushed and left."],
+        ["sora", "A shy tornado. That's new."]]
+    },
+    { "goal": "Meet the sword-for-hire", "hint": "Somebody in a dark red coat is waiting. Listen.", "site": "shinjuku", "spot": "roof", "type": "talk", "cast": ["sable", "sora", "yuno"],
+      "open": [["sable", "Stop there. I'm Sable. I'm paid to see that nobody calms that storm."],
+        ["sora", "Paid by who?"],
+        ["sable", "Rule one: I don't name my clients. This one has made it very easy."],
+        ["sora", "The storm is scared. Can't you see that?"],
+        ["sable", "Rule four: I don't look. It keeps the work short."],
+        ["yuno", "You have a little light in your pocket. A boy's one."],
+        ["sable", "...Put that lantern down, child. Rule three says I don't fight children, so don't push me."]],
+      "close": [["sable", "Tonight I only watch. Lose to the storm and I save myself the bother."]]
+    },
+    { "goal": "Ride out the lightning", "hint": "Stay alive until the storm tires itself out.", "site": "shinjuku", "spot": "roof", "type": "survive", "allies": ["sora", "koyomi"], "seconds": 100,
+      "open": [["@Squall", "WHO'S THERE? WHAT DID I WANT? ANSWER ME!"]],
+      "during": [["sora", "Count between flash and bang. If you can't count, jump."]],
+      "close": [["", "The clouds sag. A yellow raincoat drops onto the roof and stands up by itself."]]
+    },
+    { "goal": "Calm the storm called Squall", "hint": "Beat Squall. Watch the sky for falling bolts.", "site": "shinjuku", "spot": "roof", "type": "boss", "cast": ["sable"], "allies": ["sora", "koyomi"], "foes": ["squall"],
+      "open": [["squall", "YOU! You took it! Didn't you? What was it?"],
+        ["sora", "Your name, I think."],
+        ["squall", "THAT'S RUDE! I'M GOING TO BE SO ANGRY ABOUT... about..."]],
+      "close": [["squall", "Oh. It was \"Will somebody come inside, it's raining.\" I was... worried..."],
+        ["sora", "We're going in. Rest now."],
+        ["sable", "That was the job, and you've spoiled it. Next time I don't just watch."],
+        ["koyomi", "The pages say his servant keeps a library. Its door is under a frozen lake."]]
+    }
+  ]
+}

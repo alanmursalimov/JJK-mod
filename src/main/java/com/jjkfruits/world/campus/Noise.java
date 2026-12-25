@@ -1,12 +1,12 @@
 package com.jjkfruits.world.campus;
 
 /** Smooth random numbers from 0 to 1 that depend on nothing but the position. */
-final class Noise {
+public final class Noise {
     private Noise() {
     }
 
     /** "size" is the width of the bumps in blocks; "salt" selects another pattern. */
-    static double at(int x, int z, int size, int salt) {
+    public static double at(int x, int z, int size, int salt) {
         int gx = Math.floorDiv(x, size);
         int gz = Math.floorDiv(z, size);
         double fx = smooth((double) Math.floorMod(x, size) / size);

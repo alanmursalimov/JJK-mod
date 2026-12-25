@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Gives every block the shape it would get in a living world: the generator places states exactly as drawn. */
-final class Joiner {
+public final class Joiner {
     private static final Map<Direction, EnumProperty<WallSide>> WALL_SIDES = Map.of(Direction.NORTH, WallBlock.NORTH,
             Direction.EAST, WallBlock.EAST, Direction.SOUTH, WallBlock.SOUTH, Direction.WEST, WallBlock.WEST);
     private static final Map<Direction, VoxelShape> WALL_ARMS = Map.of(Direction.NORTH, Block.box(7, 0, 0, 9, 16, 9),
@@ -38,7 +38,7 @@ final class Joiner {
         this.c = c;
     }
 
-    static void join(Canvas c) {
+    public static void join(Canvas c) {
         Joiner j = new Joiner(c);
         // top down: a wall looks at the finished wall above it
         for (int y = c.sy - 1; y >= 0; y--) {

@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
  * Where the five streets run, the ground under them and the paint on them. The slopes are 1:2 and 1:3, so the
  * facades along them step evenly.
  */
-final class Streets {
+public final class Streets {
     static final int NORTH = 78;
     static final int SOUTH = 126;
 
@@ -97,7 +97,7 @@ final class Streets {
         pipes(p);
     }
 
-    private static Block soil(int x, int y, int z) {
+    public static Block soil(int x, int y, int z) {
         int h = Pen.hash(x, y, z) % 100;
         int patch = Pen.hash(x >> 2, y >> 1, z >> 2) % 10;
         if (y == 0) {

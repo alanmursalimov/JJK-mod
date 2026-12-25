@@ -9,15 +9,15 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -191,15 +191,17 @@ public final class ChosoTechniques {
             target.hurtServer(level, CursedPowers.damage(level, CursedPowers.CURSED_TECHNIQUE, player), damage);
             FX.burst(level, FX.dust(color, 1.2F), target.position().add(0, target.getBbHeight() * 0.6, 0), 14, 0.35, 0.15);
         }
-        FX.line(level, FX.dust(color, convergence ? 1.2F : 0.8F), eye.add(player.getLookAngle().scale(0.6)), stop, 0.25);
-        FX.burst(level, FX.dust(color, 0.9F), eye, 6, 0.2, 0.05);
+        // the stronger shot is twice as thick
+        Vec3 from = eye.add(player.getLookAngle().scale(0.9)).add(0, -0.3, 0);
+        Vfx.beam(level, from, stop, convergence ? 0.28F : 0.14F, Sorcerer.CHOSO.color, convergence ? 12 : 9);
+        FX.line(level, FX.dust(color, 0.8F), from, stop, 1.5);
         // The end of the beam: blood splashes on the block it hit, or fades into a mist at maximum range.
-        FX.explode(level, FX.dust(color, 1.3F), stop, convergence ? 30 : 18, 0.45);
+        Vfx.burst(level, stop, convergence ? 2.0F : 1.2F, Sorcerer.CHOSO.color, 8);
+        FX.explode(level, FX.dust(color, 1.3F), stop, convergence ? 14 : 8, 0.45);
         FX.burst(level, ParticleTypes.CRIMSON_SPORE, stop, 10, 0.4, 0.05);
         if (block.getType() != HitResult.Type.MISS) {
-            level.playSound(null, stop.x, stop.y, stop.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, convergence ? 0.7F : 0.4F, 1.6F);
+            FX.sound(level, stop, ModSounds.IMPACT, convergence ? 1.4F : 0.8F, 1.2F);
         }
-        level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
-            convergence ? 1.4F : 0.9F, convergence ? 0.6F : 1.6F);
+        FX.sound(level, eye, ModSounds.BLOOD, convergence ? 1.8F : 1.2F, convergence ? 0.8F : 1.2F);
     }
 }

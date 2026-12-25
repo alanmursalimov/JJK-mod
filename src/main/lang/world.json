@@ -1,13 +1,16 @@
 {
-  "message.jjkfruits.travel_locked": "Shibuya opens when you have finished chapter 1.",
+  "message.jjkfruits.travel_locked": "This place opens when you have finished chapter 1.",
   "message.jjkfruits.travel_not_now": "Not now: you can't leave in the middle of this.",
   "message.jjkfruits.veil": "You cannot go further. This is the edge of the area.",
-  "message.jjkfruits.rebuild_start": "Setsu's helpers are repairing Shibuya.",
-  "message.jjkfruits.rebuild_done": "Shibuya stands again.",
+  "message.jjkfruits.rebuild_start": "Setsu's helpers are repairing this place.",
+  "message.jjkfruits.rebuild_done": "This place stands again.",
   "guide.jjkfruits.tab.travel": "Travel",
   "guide.jjkfruits.travel.campus": "Kagaribi Academy",
   "guide.jjkfruits.travel.shibuya": "Shibuya",
+  "guide.jjkfruits.travel.school": "Night School",
+  "guide.jjkfruits.travel.shrine": "Mountain Shrine",
+  "guide.jjkfruits.travel.shinjuku": "Shinjuku",
   "guide.jjkfruits.travel.home": "Go back",
   "command.jjkfruits.rebuild.now": "Rebuilding %s damaged sections as soon as nobody fights there.",
-  "command.jjkfruits.rebuild.later": "%s damaged sections: the three days start again now."
+  "command.jjkfruits.rebuild.later": "%s damaged sections: the waiting time starts again now."
 }

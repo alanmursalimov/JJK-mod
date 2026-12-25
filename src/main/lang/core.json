@@ -14,6 +14,8 @@
   "message.jjkfruits.domain_swap_won": "Your %s (rank %s) overwrites your %s (rank %s)!",
   "message.jjkfruits.domain_swap_equal": "Equal rank (%3$s): your new %1$s replaces your %2$s!",
   "message.jjkfruits.domain_swap_lost": "Your %s (rank %s) can't overwrite your %s (rank %s): it shatters!",
+  "message.jjkfruits.no_domain": "%s has no Domain Expansion",
+  "message.jjkfruits.domain_locked": "You have not mastered %s's Domain Expansion yet",
   "message.jjkfruits.domain_released": "Domain released: %s crumbles",
   "message.jjkfruits.domain_collapses": "%s collapses: you are free!",
   "message.jjkfruits.jackpot_borrowed": "Jackpot! Limitless and Fuga borrowed",

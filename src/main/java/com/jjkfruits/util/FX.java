@@ -1,11 +1,14 @@
 package com.jjkfruits.util;
 
 import com.jjkfruits.network.ScreenFxPayload;
+import com.jjkfruits.registry.ModSounds;
 
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -107,21 +110,21 @@ public final class FX {
         }
     }
 
-    /** Black Flash: black sparks with dark red lightning-like streaks. */
+    /** Black Flash: straight pale cuts cross in the very point that was hit, over a dark burst; with its sound. */
     public static void blackFlash(ServerLevel level, Vec3 c) {
-        explode(level, dust(BLACK, 1.6F), c, 40, 0.6);
-        explode(level, dust(0x8B0000, 1.0F), c, 24, 0.9);
+        Vfx.burst(level, c, 2.2F, 0x101014, 9);
         RandomSource r = level.getRandom();
-        for (int i = 0; i < 4; i++) {
-            Vec3 dir = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-            Vec3 a = c;
-            for (int s = 0; s < 4; s++) {
-                Vec3 b = a.add(dir.scale(0.5)).add(r.nextGaussian() * 0.2, r.nextGaussian() * 0.2, r.nextGaussian() * 0.2);
-                line(level, dust(0xD00000, 0.6F), a, b, 0.12);
-                a = b;
-            }
+        for (int i = 0; i < 5; i++) {
+            Vec3 half = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(1.4 + r.nextDouble() * 0.8);
+            Vfx.cut(level, c.subtract(half), c.add(half), 0xF2DFA0, 6 + i);
         }
-        burst(level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF), c, 1, 0, 0);
+        explode(level, dust(BLACK, 1.6F), c, 14, 0.6);
+        sound(level, c, ModSounds.BLACK_FLASH, 1.8F, 1.0F);
+    }
+
+    /** One of the mod's own sounds ({@link ModSounds}), heard by everybody near. */
+    public static void sound(ServerLevel level, Vec3 at, Holder<SoundEvent> sound, float volume, float pitch) {
+        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     // ---- screen effects (client side) -----------------------------------------------------------------------

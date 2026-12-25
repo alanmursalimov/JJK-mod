@@ -4,8 +4,10 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.summons.Summons;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -14,8 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -133,8 +133,12 @@ public final class MahitoEvents {
         event.setCanceled(true);
         LivingEntity victim = event.getEntity();
         ServerLevel level = (ServerLevel) mahito.level();
-        FX.burst(level, ParticleTypes.SCULK_SOUL, victim.position().add(0, victim.getBbHeight() * 0.5, 0), 18, 0.4, 0.1);
-        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
+        // as tall as the body it takes hold of
+        Vec3 c = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+        Vfx.burst(level, c, Math.max(1.2F, victim.getBbHeight() * 0.8F), 0x101820, 12);
+        Vfx.wave(level, victim.position(), victim.getBbWidth() + 1.2F, Sorcerer.MAHITO.color, 10);
+        FX.burst(level, ParticleTypes.SCULK_SOUL, c, 12, 0.4, 0.1);
+        FX.sound(level, c, ModSounds.SOUL, 1.6F, 0.8F);
 
         if (isTransfigurable(victim) && Summons.transfigure(mahito, victim)) {
             return;

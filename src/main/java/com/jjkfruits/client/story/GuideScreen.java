@@ -25,6 +25,7 @@ import com.jjkfruits.quest.QuestData;
 import com.jjkfruits.quest.QuestEngine;
 import com.jjkfruits.quest.Quests;
 import com.jjkfruits.relic.RelicItem;
+import com.jjkfruits.story.Tale;
 import com.jjkfruits.world.Site;
 
 import net.minecraft.client.KeyMapping;
@@ -51,7 +52,7 @@ import net.minecraft.util.Util;
  */
 public final class GuideScreen extends Screen {
     private enum Tab {
-        STORY(0), TRAVEL(7), POWERS(1), CURSES(2), DUO(3), CONTROLS(4);
+        STORY(0), TALES(8), TRAVEL(7), POWERS(1), CURSES(2), DUO(3), CONTROLS(4);
 
         final int icon;
 
@@ -304,6 +305,7 @@ public final class GuideScreen extends Screen {
         } else {
             switch (tab) {
                 case STORY -> writeStory(f, QuestData.get(player));
+                case TALES -> writeTales(f, CursedData.get(player), QuestData.get(player));
                 case TRAVEL -> writeTravel(f, QuestData.get(player));
                 case POWERS -> {
                     if (open == null) {
@@ -483,7 +485,7 @@ public final class GuideScreen extends Screen {
             f.gap(4);
             objectives(f, q, true, false);
         }
-        List<Quest> paths = Quests.all().stream().filter(q -> !q.isStory() && quests.active.containsKey(q.id())).toList();
+        List<Quest> paths = Quests.all().stream().filter(q -> q.power() != null && quests.active.containsKey(q.id())).toList();
         if (!paths.isEmpty()) {
             f.gap(4);
             f.heading(tr("story.paths"), StoryArt.INK);
@@ -521,6 +523,69 @@ public final class GuideScreen extends Screen {
                 f.withIcon(StoryArt.ICON_LOCK, tr("story.unwritten"), StoryArt.FADED);
             }
             f.gap(5);
+        }
+    }
+
+    private StoryButton giveUp(Quest q) {
+        StoryButton b = button("abandon_" + q.id(), tr("quest.give_up"), () -> ask("abandon", q.id())).asking(tr("quest.give_up_sure"));
+        b.setWidth(Math.max(b.getWidth(), StoryButton.widthFor(this.font, tr("quest.give_up_sure"))));
+        return b;
+    }
+
+    /** The archive's long story, then hunts and errands. */
+    private void writeTales(Flow f, CursedData data, QuestData quests) {
+        f.title(tr("tab.tales"), StoryArt.INK);
+        f.text(tr("tales.intro"), StoryArt.INK);
+        int chapter = 0;
+        int number = 0;
+        for (Quest q : Quests.all()) {
+            if (!q.isOptional()) {
+                continue;
+            }
+            if (q.chapter() != chapter) {
+                chapter = q.chapter();
+                if (chapter != Quests.TALES) {
+                    f.newPage();
+                    f.title(tr("tales." + chapter), StoryArt.INK);
+                    f.text(tr("tales." + chapter + ".text"), StoryArt.INK);
+                }
+            }
+            boolean story = chapter == Quests.TALES;
+            Component title = story ? tr("tales.number", ++number, q.title()) : q.title();
+            boolean active = quests.active.containsKey(q.id());
+            boolean done = quests.done.contains(q.id());
+            f.gap(4);
+            if (!active && !quests.unlocked(q)) {
+                f.withIcon(StoryArt.ICON_LOCK, story ? tr("story.unwritten") : title, StoryArt.FADED);
+                continue;
+            }
+            f.need(50);
+            f.withIcon(done && !active ? StoryArt.ICON_DONE : Tab.TALES.icon, title, active ? StoryArt.RED : StoryArt.INK);
+            f.text(q.text(), done && !active ? StoryArt.FADED : StoryArt.INK);
+            Tale tale = Tale.of(q.id());
+            if (active) {
+                f.gap(3);
+                objectives(f, q, true, false);
+                List<StoryButton> row = new ArrayList<>();
+                if (tale != null) {
+                    row.add(button("enter_" + q.id(), tr("tales.enter"), () -> {
+                        ask("enter", "");
+                        onClose();
+                    }));
+                }
+                row.add(giveUp(q));
+                f.buttons(row.toArray(StoryButton[]::new));
+                continue;
+            }
+            if (done && tale != null) {
+                f.text(Component.literal(tale.after()), StoryArt.INK);
+            }
+            Component why = whyNot(q, data, quests);
+            if (why != null) {
+                f.text(why, StoryArt.FADED);
+            } else {
+                f.buttons(button("start_" + q.id(), tr(done ? "tales.again" : "quest.start"), () -> ask("start", q.id())));
+            }
         }
     }
 
@@ -592,7 +657,9 @@ public final class GuideScreen extends Screen {
         }
         Sorcerer s = q.power();
         if (s == null) {
-            return null;
+            boolean errand = q.chapter() == Quests.ERRANDS;
+            long same = quests.active.keySet().stream().map(Quests::get).filter(a -> a != null && a.isOptional() && a.chapter() == Quests.ERRANDS == errand).count();
+            return same < (errand ? QuestEngine.MAX_ERRANDS : 1) ? null : errand ? tr("tales.errands_full", QuestEngine.MAX_ERRANDS) : tr("tales.one");
         }
         if (data.has(s)) {
             if (data.tier(s) >= Math.max(1, q.tier())) {
@@ -605,7 +672,7 @@ public final class GuideScreen extends Screen {
         } else if (data.owned().size() >= JJKConfig.MAX_POWERS.get()) {
             return tr("quest.limit", JJKConfig.MAX_POWERS.get());
         }
-        long running = quests.active.keySet().stream().map(Quests::get).filter(a -> a != null && !a.isStory()).count();
+        long running = quests.active.keySet().stream().map(Quests::get).filter(a -> a != null && a.power() != null).count();
         return running >= QuestEngine.MAX_POWER_QUESTS ? tr("quest.too_many", QuestEngine.MAX_POWER_QUESTS) : null;
     }
 
@@ -638,12 +705,10 @@ public final class GuideScreen extends Screen {
                 f.withIcon(StoryArt.ICON_DONE, tr("quest.done"), 0xFF3F6B38);
             } else if (active) {
                 List<StoryButton> row = new ArrayList<>();
-                StoryButton giveUp = button("abandon_" + q.id(), tr("quest.give_up"), () -> ask("abandon", q.id())).asking(tr("quest.give_up_sure"));
-                giveUp.setWidth(Math.max(giveUp.getWidth(), StoryButton.widthFor(this.font, tr("quest.give_up_sure"))));
                 if (q.id().equals("hakari_1") || q.id().equals("hakari_2")) {
                     row.add(button("wager", tr("quest.wager"), () -> ask("wager", "")));
                 }
-                row.add(giveUp);
+                row.add(giveUp(q));
                 f.buttons(row.toArray(StoryButton[]::new));
             } else {
                 Component why = whyNot(q, data, quests);

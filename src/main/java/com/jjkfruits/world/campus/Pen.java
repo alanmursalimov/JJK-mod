@@ -20,58 +20,58 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** The small parts everything on the campus is made of. "y" is always the lowest block of the part. */
-final class Pen {
-    static final Direction N = Direction.NORTH;
-    static final Direction S = Direction.SOUTH;
-    static final Direction W = Direction.WEST;
-    static final Direction E = Direction.EAST;
-    static final Direction[] SIDES = {N, E, S, W};
+public final class Pen {
+    public static final Direction N = Direction.NORTH;
+    public static final Direction S = Direction.SOUTH;
+    public static final Direction W = Direction.WEST;
+    public static final Direction E = Direction.EAST;
+    public static final Direction[] SIDES = {N, E, S, W};
 
-    enum Wall { PLASTER, SHOJI }
+    public enum Wall { PLASTER, SHOJI }
 
-    final Canvas c;
+    public final Canvas c;
 
-    Pen(Canvas c) {
+    public Pen(Canvas c) {
         this.c = c;
     }
 
-    void box(int x0, int y0, int z0, int x1, int y1, int z1, Block b) {
+    public void box(int x0, int y0, int z0, int x1, int y1, int z1, Block b) {
         this.c.fill(x0, y0, z0, x1, y1, z1, b);
     }
 
-    void ifAir(int x, int y, int z, Block b) {
+    public void ifAir(int x, int y, int z, Block b) {
         if (this.c.get(x, y, z).isAir()) {
             this.c.set(x, y, z, b);
         }
     }
 
     /** The high side of the step points to "up". */
-    void stair(int x, int y, int z, Block b, Direction up) {
+    public void stair(int x, int y, int z, Block b, Direction up) {
         this.c.set(x, y, z, b.defaultBlockState().setValue(StairBlock.FACING, up));
     }
 
     /** An upside down step, its full side to "back": a bracket. */
-    void bracket(int x, int y, int z, Block b, Direction back) {
+    public void bracket(int x, int y, int z, Block b, Direction back) {
         this.c.set(x, y, z, b.defaultBlockState().setValue(StairBlock.FACING, back).setValue(StairBlock.HALF, Half.TOP));
     }
 
-    void slabTop(int x, int y, int z, Block b) {
+    public void slabTop(int x, int y, int z, Block b) {
         this.c.set(x, y, z, b.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
     }
 
-    static BlockState log(Block b, Direction.Axis axis) {
+    public static BlockState log(Block b, Direction.Axis axis) {
         return b.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 
-    void beamX(int x0, int x1, int y, int z, Block b) {
+    public void beamX(int x0, int x1, int y, int z, Block b) {
         this.c.fill(x0, y, z, x1, y, z, log(b, Direction.Axis.X));
     }
 
-    void beamZ(int z0, int z1, int y, int x, Block b) {
+    public void beamZ(int z0, int z1, int y, int x, Block b) {
         this.c.fill(x, y, z0, x, y, z1, log(b, Direction.Axis.Z));
     }
 
-    void door(int x, int y, int z, Block b, Direction facing, boolean hingeRight) {
+    public void door(int x, int y, int z, Block b, Direction facing, boolean hingeRight) {
         BlockState s = b.defaultBlockState().setValue(DoorBlock.FACING, facing)
                 .setValue(DoorBlock.HINGE, hingeRight ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);
         this.c.set(x, y, z, s);
@@ -79,24 +79,24 @@ final class Pen {
     }
 
     /** Two leaves side by side; x, z is the leaf on the left of someone looking to "facing". */
-    void doubleDoor(int x, int y, int z, Block b, Direction facing) {
+    public void doubleDoor(int x, int y, int z, Block b, Direction facing) {
         Direction right = facing.getClockWise();
         door(x, y, z, b, facing, false);
         door(x + right.getStepX(), y, z + right.getStepZ(), b, facing, true);
     }
 
     /** Open: a panel standing against the block behind it, which lies opposite to "facing". Closed: a thin plate. */
-    void trapdoor(int x, int y, int z, Block b, Direction facing, boolean open, boolean top) {
+    public void trapdoor(int x, int y, int z, Block b, Direction facing, boolean open, boolean top) {
         this.c.set(x, y, z, b.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, open)
                 .setValue(TrapDoorBlock.HALF, top ? Half.TOP : Half.BOTTOM));
     }
 
-    void candles(int x, int y, int z, int count) {
+    public void candles(int x, int y, int z, int count) {
         this.c.set(x, y, z, Blocks.ORANGE_CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true).setValue(CandleBlock.CANDLES, count));
     }
 
     /** A lantern hanging below the block at y, with "chain" links in between. */
-    void hang(int x, int y, int z, int chain) {
+    public void hang(int x, int y, int z, int chain) {
         for (int i = 1; i <= chain; i++) {
             this.c.set(x, y - i, z, Blocks.IRON_CHAIN);
         }
@@ -104,7 +104,7 @@ final class Pen {
     }
 
     /** The school's sign: a tall iron fire basket. */
-    void basket(int x, int y, int z, int pole) {
+    public void basket(int x, int y, int z, int pole) {
         this.c.set(x, y, z, Blocks.POLISHED_DEEPSLATE);
         box(x, y + 1, z, x, y + pole, z, Blocks.POLISHED_BLACKSTONE_WALL);
         int top = y + pole + 1;
@@ -118,20 +118,20 @@ final class Pen {
     }
 
     /** The one-block version for paths. */
-    void brazier(int x, int y, int z) {
+    public void brazier(int x, int y, int z) {
         this.c.set(x, y, z, Blocks.POLISHED_BLACKSTONE_WALL);
         this.c.set(x, y + 1, z, Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true));
         candles(x, y + 2, z, 3);
     }
 
-    void stoneLantern(int x, int y, int z) {
+    public void stoneLantern(int x, int y, int z) {
         this.c.set(x, y, z, Blocks.STONE_BRICK_WALL);
         this.c.set(x, y + 1, z, Blocks.LANTERN);
         this.c.set(x, y + 2, z, Blocks.STONE_BRICK_SLAB);
     }
 
     /** A timber frame wall: posts every "bay" blocks, a beam on top, plaster or paper windows in between. */
-    void wall(int x0, int z0, int x1, int z1, int y, int h, int bay, Wall kind) {
+    public void wall(int x0, int z0, int x1, int z1, int y, int h, int bay, Wall kind) {
         boolean alongX = z0 == z1;
         int len = alongX ? x1 - x0 : z1 - z0;
         for (int i = 0; i <= len; i++) {
@@ -151,7 +151,7 @@ final class Pen {
     }
 
     /** Straw mats, laid in turns of direction. */
-    void tatami(int x0, int z0, int x1, int z1, int y) {
+    public void tatami(int x0, int z0, int x1, int z1, int y) {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 boolean turn = ((x - x0) / 2 + (z - z0) / 2) % 2 == 0;
@@ -160,12 +160,12 @@ final class Pen {
         }
     }
 
-    void table(int x, int y, int z) {
+    public void table(int x, int y, int z) {
         trapdoor(x, y, z, Blocks.SPRUCE_TRAPDOOR, N, false, true);
     }
 
     /** A flight of steps going to "up"; each step is "width" wide to the right of someone climbing it. */
-    void flight(int x, int y, int z, Direction up, int steps, int width, Block b, Block below) {
+    public void flight(int x, int y, int z, Direction up, int steps, int width, Block b, Block below) {
         Direction right = up.getClockWise();
         for (int i = 0; i < steps; i++) {
             for (int w = 0; w < width; w++) {

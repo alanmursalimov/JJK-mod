@@ -1,0 +1,53 @@
+{
+  "id": "canal",
+  "title": "What the Canal Keeps",
+  "text": "Things are sliding into the canal: shoes, trolleys, memories. Nagi, a salvage diver, has seen something down there that sorts them.",
+  "after": "Nagi brought up three hundred and twelve objects and returned most of them to people who did not know why they were crying. The canal was drained for one afternoon. At the bottom lay a mirror that reflected nobody.",
+  "scenes": [
+    { "goal": "Meet the diver", "hint": "Speak with Nagi on the riverbank.", "site": "school", "spot": "bridge", "type": "talk", "cast": ["nagi", "beni", "haru"],
+      "open": [["nagi", "I dive. I bring things up. Lately they bring things down."],
+        ["beni", "Who's they? Use more words, I'm begging you."],
+        ["nagi", "Mud. With arms."],
+        ["nagi", "A name is down there too. I saw it glowing in a rubber boot."],
+        ["haru", "That counts as lost mail. I'm in."]],
+      "close": [["nagi", "Stay out of the deep part. It likes what people drop."]]
+    },
+    { "goal": "Clear the riverbank", "hint": "Beat the curses crawling out of the mud.", "site": "school", "spot": "bridge", "type": "fight", "allies": ["nagi", "beni"], "waves": [["4", "4", "4"], ["4", "4", "3"], ["3", "3", "3"]],
+      "open": [["", "The water bubbles like soup left on the stove."]],
+      "during": [["nagi", "Behind the pillar. Two."]],
+      "close": [["nagi", "They were looking for something. Not us."]]
+    },
+    { "goal": "Cover Nagi's dive", "hint": "Stay alive while Nagi searches the pond.", "site": "shinjuku", "spot": "park", "type": "survive", "seconds": 80,
+      "open": [["@Nagi", "The canal runs into this pond. I go down. You keep the rope dry."],
+        ["", "The rope pays out. And out. The pond is not supposed to be that deep."]],
+      "during": [["@Nagi", "Two tugs means I'm fine. One tug means pull. That was one and a half."]],
+      "close": [["@Nagi", "I found a room of lost things. Keys, gloves, one wedding cake."],
+        ["@Nagi", "And a man's face in the water with no face on it. He was waiting for delivery."]]
+    },
+    { "goal": "Sort what came up", "hint": "Look at Nagi's finds with Yuno.", "site": "school", "spot": "cellar", "type": "talk", "cast": ["nagi", "yuno", "beni"],
+      "open": [["yuno", "This boot is humming. Can I open it?"],
+        ["nagi", "Yes. Slowly."],
+        ["yuno", "It's a name. It's warm, like a bird."],
+        ["nagi", "When I was six my father's boat went down. I kept his name. Only that came back."],
+        ["beni", "Oh, Nagi."],
+        ["nagi", "So I don't let them take names. That is all."]],
+      "close": [["", "Yuno's lantern swallows the little light and keeps it safe behind the glass."],
+        ["yuno", "My lantern can carry them! Nobody told me it could do that."]]
+    },
+    { "goal": "Chase the trolley tracks", "hint": "Follow the muddy wheel marks and beat the curses.", "site": "shinjuku", "spot": "avenue", "type": "fight", "allies": ["nagi", "haru"], "waves": [["4", "4", "3"], ["4", "4", "3"], ["3", "3"]],
+      "open": [["haru", "Wheel tracks, going uphill. Since when does mud go uphill?"],
+        ["nagi", "Since somebody is paying."]],
+      "during": [["nagi", "Hook out. Duck."]],
+      "close": [["haru", "The tracks dive back into the drain by the bridge. He's gone home with the lot."]]
+    },
+    { "goal": "Haul Silt out of the canal", "hint": "Beat Silt, the slow curse of canal mud.", "site": "school", "spot": "bridge", "type": "boss", "cast": ["yuno"], "allies": ["nagi", "beni"], "foes": ["silt"],
+      "open": [["silt", "Finders... keepers. You dropped it. All of you dropped it."],
+        ["nagi", "Dropped is not given."],
+        ["silt", "The quiet king gives me a whole shelf for every bag of names."]],
+      "close": [["silt", "Nobody ever... came back... for any of it..."],
+        ["nagi", "I came back."],
+        ["", "The names float up like corks. Some sink again, pulled by something far below."],
+        ["yuno", "I caught seven. I'm sorry about the others."]]
+    }
+  ]
+}

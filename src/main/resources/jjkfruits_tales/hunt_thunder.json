@@ -1,0 +1,21 @@
+{
+  "id": "hunt_thunder",
+  "title": "The Kite Thief",
+  "text": "Squall has snatched Sora's best kite and cannot remember why. Sora cannot sit and wait, or sit at all.",
+  "after": "The kite has a new tail and a scorch mark. Sora says the scorch mark is the best part.",
+  "side": true,
+  "scenes": [
+    { "goal": "Climb after the kite", "hint": "Beat the curses whirling up the mountain.", "site": "shrine", "spot": "court", "type": "fight", "cast": ["sora"], "waves": [["4", "4", "4"], ["4", "3", "3"], ["4", "4"]],
+      "open": [["sora", "Red diamond, long tail, took me a month. Have you seen it? Don't answer, run."]],
+      "close": [["sora", "There! Snagged on the temple roof, next to one furious raincoat."]]
+    },
+    { "goal": "Win back the kite", "hint": "Beat Squall and mind the lightning.", "site": "shrine", "spot": "court", "type": "boss", "allies": ["sora"], "foes": ["squall"],
+      "open": [["squall", "FINDERS SHOUTERS! I found it, so I shout about it!"],
+        ["sora", "That isn't a rule."],
+        ["squall", "IT IS IF YOU'RE LOUD!"]],
+      "close": [["squall", "Fine! Take your flappy thing! ...What was I doing again?"],
+        ["sora", "Saying sorry."],
+        ["squall", "Was I? SORRY!"]]
+    }
+  ]
+}

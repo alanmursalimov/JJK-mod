@@ -1,0 +1,53 @@
+{
+  "id": "silent_drum",
+  "title": "The Silent Drum",
+  "text": "A summer festival has gone completely quiet. Beni's drum makes no sound, and the children are calling something with grey wings their mother.",
+  "after": "The festival started again a day late and twice as loud. Parents had to learn their children's names from photographs. Beni drummed through the whole night, partly from joy and partly so nobody could hear her shake.",
+  "scenes": [
+    { "goal": "Find the quiet festival", "hint": "Listen to Beni in the temple courtyard.", "site": "shrine", "spot": "court", "type": "talk", "cast": ["beni", "tetsu", "yuno"],
+      "open": [["beni", "HELLO! Sorry. It's too quiet. When it's quiet I shout."],
+        ["beni", "I hit my drum and nothing came out. Nothing! Do you know how that feels?"],
+        ["yuno", "Like the night is holding its breath."],
+        ["beni", "Stop it, that's worse!"],
+        ["tetsu", "Have a dumpling. Then tell us where the children went."]],
+      "close": [["beni", "They followed the porch lights up the mountain. Grown-ups forgot to stop them."],
+        ["beni", "Forgot their names, forgot to look. Come on. I'll hum the whole way."]]
+    },
+    { "goal": "Climb through the moth woods", "hint": "Beat the curses between the trees.", "site": "shrine", "spot": "forest", "type": "fight", "allies": ["beni", "tetsu"], "waves": [["4", "4", "4"], ["4", "3", "3"], ["4", "4", "3"]],
+      "open": [["beni", "Step, step, BOOM. If my drum won't talk, my sticks will."]],
+      "during": [["beni", "Keep making noise! It helps me aim!"]],
+      "close": [["beni", "Hear that? A tiny thump. The sound is coming back the closer we get to them."]]
+    },
+    { "goal": "Find the lost children", "hint": "Right-click the children hiding around the temple.", "site": "shrine", "spot": "court", "type": "rescue", "allies": ["beni"], "count": 5,
+      "open": [["", "Children sit in the dark corners, very still, waiting to be tucked in."],
+        ["beni", "Don't whisper. Clap! Call them silly things. Anything but quiet."]],
+      "close": [["@Boy with a Fan", "Mother said names are too heavy to sleep with. She put mine away."],
+        ["beni", "She is not your mother. And I'm getting that name back."]]
+    },
+    { "goal": "Listen under the old tree", "hint": "Speak with Beni by the giant roots.", "site": "shrine", "spot": "tomb", "type": "talk", "cast": ["beni", "yuno"],
+      "open": [["beni", "Can I tell you something? If you laugh, I'll drum on your head."],
+        ["beni", "I used to drum so my grandpa could find me in a crowd. He couldn't see well."],
+        ["yuno", "Is he gone now?"],
+        ["beni", "Yes. And when it's quiet, I hear that nobody's looking for me."],
+        ["yuno", "I'm looking for you. I have a very good lantern."]],
+      "close": [["", "Deep in the roots, a voice speaks without any echo at all."],
+        ["@A Low Voice", "The little drummer. What a loud name. I will enjoy wearing it."],
+        ["beni", "...Did you hear that? Right. Now I'm angry, which is better than scared."]]
+    },
+    { "goal": "Guard the drum until it wakes", "hint": "Survive while Beni finds her rhythm again.", "site": "shrine", "spot": "forest", "type": "survive", "cast": ["beni"], "seconds": 90,
+      "open": [["beni", "Give me one minute and a half. Or so. I count badly when things bite."]],
+      "during": [["beni", "Almost got it! Don't let them near the skin of the drum!"]],
+      "close": [["", "The drum booms. Every porch light on the mountain flickers."],
+        ["beni", "THERE she is!"]]
+    },
+    { "goal": "Face the Moth Mother", "hint": "Beat her. Her heart is a lamp, and her wings block the sky.", "site": "shrine", "spot": "court", "type": "boss", "allies": ["beni", "tetsu"], "foes": ["moth_mother"],
+      "open": [["moth_mother", "Hush, my children. It is far past your bedtime."],
+        ["beni", "Nobody is hushing me ever again!"],
+        ["moth_mother", "Such a cross little one. Come under the wing."]],
+      "close": [["moth_mother", "Who will leave the light on for my little ones now?"],
+        ["tetsu", "Their own families. That's whose job it was."],
+        ["moth_mother", "He promised that if I gave him the names, they could never leave me."],
+        ["beni", "He lied. Keep quiet now. It's your turn."]]
+    }
+  ]
+}

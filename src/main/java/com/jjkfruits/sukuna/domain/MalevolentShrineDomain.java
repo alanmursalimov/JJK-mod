@@ -256,7 +256,7 @@ public class MalevolentShrineDomain extends Domain {
             return;
         }
         Vec3 mid = pos.add(0, victim.getBbHeight() * 0.55, 0);
-        SukunaFX.slashGrid(this.level, mid, mid.subtract(this.centerVec), 3, 1.3);
+        SukunaFX.slashComb(this.level, mid, mid.subtract(this.centerVec), 3, 1.3);
         SukunaFX.sound(this.level, mid, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.8F + this.level.getRandom().nextFloat() * 0.5F);
         SukunaFX.sound(this.level, mid, SoundEvents.PLAYER_ATTACK_CRIT, 0.7F, 1.3F);
         victim.hurtServer(this.level, CursedPowers.damage(this.level, CursedPowers.DOMAIN, caster), this.slashDamage);

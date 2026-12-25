@@ -7,14 +7,14 @@ import java.util.UUID;
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -102,15 +102,17 @@ public final class NanamiRatio {
         ServerLevel level = (ServerLevel) attacker.level();
         AABB box = target.getBoundingBox();
         double y = NanamiAim.weakY(box);
-        for (Vec3 p : NanamiAim.ring(box, y, 0.1)) {
-            FX.point(level, FX.dust(0xFFFFFF, 1.2F), p);
+        for (Vec3 p : NanamiAim.ring(box, y, 0.25)) {
+            FX.point(level, FX.dust(WEAK_POINT_COLOR, 1.2F), p);
         }
-        for (Vec3 p : NanamiAim.ring(box, y, 0.2)) {
-            FX.point(level, FX.dust(WEAK_POINT_COLOR, 1.4F), p.add(0, 0.04, 0));
-            FX.point(level, FX.dust(WEAK_POINT_COLOR, 1.4F), p.add(0, -0.04, 0));
-        }
-        FX.burst(level, ParticleTypes.CRIT, new Vec3(target.getX(), y, target.getZ()), 10, 0.3, 0.12);
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.4F);
+        // the cut lies on the weak line itself, a little wider than the body
+        Vec3 at = new Vec3(target.getX(), y, target.getZ());
+        Vec3 side = Vec3.directionFromRotation(0, attacker.getYRot() + 90).scale(box.getXsize() * 0.5 + 0.9);
+        Vfx.cut(level, at.subtract(side), at.add(side), WEAK_POINT_COLOR, 9);
+        Vfx.burst(level, at, 1.1F, WEAK_POINT_COLOR, 6);
+        FX.burst(level, ParticleTypes.CRIT, at, 6, 0.3, 0.12);
+        FX.sound(level, at, ModSounds.SLASH, 1.1F, 0.9F);
+        FX.sound(level, at, ModSounds.IMPACT, 0.9F, 1.3F);
         CursedData data = CursedData.get(attacker);
         data.setVar(VAR_FLASH_TIME, level.getGameTime());
         data.setVar(VAR_FLASH_TARGET, target.getId());

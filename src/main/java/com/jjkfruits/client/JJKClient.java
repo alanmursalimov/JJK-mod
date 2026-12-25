@@ -125,47 +125,27 @@ public final class JJKClient {
     }
 
     /**
-     * Which domain the domain key casts: the domain of the selected character (ring) if it has one and it is usable;
-     * otherwise the domain the player has open (so V dismisses it); otherwise a borrowed domain first (Hakari's jackpot:
-     * Unlimited Void), then the domain of the fruit whose technique is selected, then the first usable domain of an
-     * owned fruit. The server decides what the press does: the open domain of that character is dismissed, another
-     * one is cast (over an own open domain of another character: a clash by rank).
+     * What the domain key does: dismisses the domain the player has open, otherwise casts the domain of the selected
+     * character and no other. Says so when that character has none or it is not mastered yet.
      */
-    private static Technique domainToCast(CursedData data) {
+    private static void castDomain(LocalPlayer player, CursedData data) {
         Sorcerer chosen = CharacterSelection.current(data);
-        if (chosen != null) {
-            Technique d = Techniques.domainOf(chosen);
-            if (d != null && Techniques.canUse(data, d)) {
-                return d;
-            }
+        if (chosen == null) {
+            return;
         }
+        Technique domain = Techniques.domainOf(chosen);
+        boolean usable = domain != null && Techniques.canUse(data, domain);
         Sorcerer open = com.jjkfruits.domain.DomainManager.openDomainOwner(data);
-        if (open != null) {
-            Technique d = Techniques.domainOf(open);
-            if (d != null && Techniques.canUse(data, d)) {
-                return d;
-            }
+        if (open != null && !usable) {
+            domain = Techniques.domainOf(open);
+            usable = domain != null && Techniques.canUse(data, domain);
         }
-        for (Sorcerer s : data.borrowed()) {
-            Technique d = Techniques.domainOf(s);
-            if (d != null && Techniques.canUse(data, d)) {
-                return d;
-            }
+        if (usable) {
+            ClientPacketDistributor.sendToServer(new UseTechniquePayload(domain.id));
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits." + (Techniques.domainOf(chosen) == null ? "no_domain" : "domain_locked"),
+                Component.translatable("ring.jjkfruits.name." + chosen.key())).withStyle(net.minecraft.ChatFormatting.RED));
         }
-        Technique sel = selectedTechnique(data);
-        if (sel != null && sel.owner != Sorcerer.SHARED) {
-            Technique d = Techniques.domainOf(sel.owner);
-            if (d != null && Techniques.canUse(data, d)) {
-                return d;
-            }
-        }
-        for (Sorcerer s : data.owned()) {
-            Technique d = Techniques.domainOf(s);
-            if (d != null && Techniques.canUse(data, d)) {
-                return d;
-            }
-        }
-        return null;
     }
 
     private static void onClientTick() {
@@ -185,10 +165,7 @@ public final class JJKClient {
         }
         tickUseKey(mc, player, data);
         while (DOMAIN.consumeClick()) {
-            Technique domain = domainToCast(data);
-            if (domain != null) {
-                ClientPacketDistributor.sendToServer(new UseTechniquePayload(domain.id));
-            }
+            castDomain(player, data);
         }
         while (INFINITY.consumeClick()) {
             Technique inf = Techniques.get("infinity");

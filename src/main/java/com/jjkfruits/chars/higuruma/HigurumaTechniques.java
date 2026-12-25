@@ -8,7 +8,9 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.gojo.Aim;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -110,8 +112,8 @@ public final class HigurumaTechniques {
             level.addFreshEntity(smash);
             // it rears up: a puff of wood dust where it appears and a heavy whoosh
             FX.burst(level, FX.dust(WOOD, 1.6F), hit.add(0, 3.0, 0), 30, 1.0, 0.05);
-            level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 2.0F, 0.5F);
-            level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.8F, 0.5F);
+            Vfx.mark(level, hit, 2.8F, Sorcerer.HIGURUMA.color, GavelSmash.IMPACT_TICK); // full when it lands
+            FX.sound(level, hit, ModSounds.WHOOSH, 1.8F, 0.6F);
             return true;
         }
     });
@@ -126,19 +128,17 @@ public final class HigurumaTechniques {
         }
         Vec3 ground = (target != null ? target.position() : at).add(0, 0.2, 0);
         Vec3 hit = target != null ? target.position().add(0, target.getBbHeight() * 0.8, 0) : ground.add(0, 0.6, 0);
-        FX.explode(level, FX.dust(WOOD, 1.6F), hit, 70, 0.9);
-        FX.burst(level, ParticleTypes.CRIT, hit, 30, 0.6, 0.3);
-        FX.burst(level, ParticleTypes.CLOUD, ground, 20, 0.8, 0.05);
-        FX.ring(level, FX.dust(0xD8B070, 1.4F), ground, 1.6, 20);
-        FX.ring(level, FX.dust(WOOD, 1.2F), ground, 2.6, 30);
+        FX.explode(level, FX.dust(WOOD, 1.6F), hit, 24, 0.9);
+        FX.burst(level, ParticleTypes.CLOUD, ground, 14, 0.8, 0.05);
+        Vfx.burst(level, hit, 1.6F, Sorcerer.HIGURUMA.color, 8);
+        Vfx.wave(level, ground.add(0, -0.2, 0), 2.8F, Sorcerer.HIGURUMA.color, 11); // as wide as it hits
         BlockPos below = BlockPos.containing(ground.add(0, -0.4, 0));
         BlockState state = level.getBlockState(below);
         if (!state.isAir()) {
             FX.burst(level, new BlockParticleOption(ParticleTypes.BLOCK, state), ground, 40, 0.9, 0.2);
         }
         FX.shakeAround(level, ground, 20, 0.6F, 8);
-        level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 2.0F, 0.5F);
-        level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.5F, 0.8F);
+        FX.sound(level, hit, ModSounds.IMPACT_HEAVY, 2.2F, 0.9F);
         level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.PLAYERS, 1.5F, 0.6F);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(ground, ground).inflate(2.5, 2.5, 2.5),
                 e -> e.isAlive() && e != player && !e.isSpectator())) {

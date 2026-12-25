@@ -6,8 +6,10 @@ import java.util.function.Predicate;
 
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.sukuna.boss.SukunaShadow;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -113,13 +115,16 @@ final class InumakiVoice {
         FX.shake(speaker, 0.3F, 8);
         FX.shakeAround(level, mouth, 20, 0.35F, 8);
 
-        // The voice: two horns a hair apart (a beating, distorted tone) over a low roar and a sonic thud.
+        // The voice: two horns a hair apart (a beating, distorted tone) over a deep voice and a thud.
         level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(0).value(), SoundSource.PLAYERS, 3.0F, 0.5F);
         level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(3).value(), SoundSource.PLAYERS, 2.5F, 0.53F);
-        level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.4F, 0.5F);
-        level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.6F, 1.5F);
+        FX.sound(level, mouth, ModSounds.VOICE_LOW, 2.5F, 0.6F);
+        FX.sound(level, mouth, ModSounds.BURST, 1.0F, 0.7F);
+        if (around) { // everyone this far away hears it
+            Vfx.wave(level, speaker.position(), (float) AROUND_RANGE, color, 12);
+        }
 
-        FX.burst(level, ParticleTypes.ENCHANT, mouth.add(speaker.getLookAngle().scale(0.8)), 30, 0.5, 0.6);
+        FX.burst(level, ParticleTypes.ENCHANT, mouth.add(speaker.getLookAngle().scale(0.8)), 20, 0.5, 0.6);
         FX.burst(level, ParticleTypes.END_ROD, mouth.add(speaker.getLookAngle().scale(1.2)), 8, 0.3, 0.1);
         InumakiTasks.add(new InumakiTasks.Wave(level, mouth, speaker.getLookAngle(), around));
     }
@@ -133,8 +138,7 @@ final class InumakiVoice {
     static void mark(ServerLevel level, LivingEntity v) {
         Vec3 c = v.position().add(0, v.getBbHeight() * 0.5, 0);
         FX.burst(level, ParticleTypes.ENCHANT, c, 26, Math.max(0.5, v.getBbWidth() * 0.6), 0.5);
-        FX.explode(level, FX.dust(VOICE_PURPLE, 1.2F), c, 14, 0.35);
-        FX.explode(level, FX.dust(VOICE_DARK, 1.5F), c, 10, 0.25);
+        Vfx.burst(level, c, Math.max(1.2F, v.getBbHeight() * 0.8F), Sorcerer.INUMAKI.color, 10);
     }
 
     /** Adds throat strain. At 100 Inumaki coughs blood (6 damage) and cannot speak for 20 seconds. */

@@ -1,0 +1,19 @@
+{
+  "id": "hunt_wax",
+  "title": "Many Happy Returns",
+  "text": "Tallow is throwing himself a birthday party. The guests are not allowed to leave, or to blow out anything.",
+  "after": "The cake went to Tetsu's shop window. Nobody has dared to ask how old it is.",
+  "side": true,
+  "scenes": [
+    { "goal": "Gatecrash the party", "hint": "Beat the curses guarding the party.", "site": "shinjuku", "spot": "theatre", "type": "fight", "cast": ["beni"], "waves": [["4", "4", "4"], ["4", "4", "3"]],
+      "open": [["beni", "A party with no music? That's just people standing near cake!"]],
+      "close": [["beni", "The doormen are down. Somebody hide the matches."]]
+    },
+    { "goal": "Spoil the birthday", "hint": "Beat Tallow. Do not mention candles. Or do.", "site": "shinjuku", "spot": "theatre", "type": "boss", "allies": ["beni"], "foes": ["tallow"],
+      "open": [["tallow", "Darlings! You brought no present. How brave of you."],
+        ["beni", "HAPPY BIRTHDAY, YOU MELTING MENACE!"]],
+      "close": [["tallow", "I only wanted... one person... to sing..."],
+        ["beni", "Ugh. Fine. One verse. A short one."]]
+    }
+  ]
+}

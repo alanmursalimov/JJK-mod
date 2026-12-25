@@ -14,10 +14,17 @@ public final class JJKConfig {
     public static final ModConfigSpec.IntValue MAX_POWERS = B
         .comment("How many powers one player can earn through quests. Operator commands ignore this.")
         .defineInRange("maxPowers", 3, 1, 14);
+    public static final ModConfigSpec.BooleanValue TEST_COMMANDS = B
+        .comment("Operators may use /jjk give, remove, energy and cooldowns. Turn it off for a real game")
+        .define("testCommands", true);
 
     private static final ModConfigSpec SPEC = B.build();
 
     private JJKConfig() {
+    }
+
+    public static boolean testCommands() {
+        return SPEC.isLoaded() && TEST_COMMANDS.get();
     }
 
     public static void register(ModContainer container) {

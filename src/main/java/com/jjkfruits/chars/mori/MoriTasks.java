@@ -10,7 +10,9 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.curse.Bond;
 import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.quest.QuestTrackers;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
@@ -59,6 +61,8 @@ public final class MoriTasks {
     }
 
     private static final List<Task> TASKS = new ArrayList<>();
+    /** Dark enough for Vfx to draw it as ink. */
+    private static final int INK_BLACK = 0x101014;
 
     private MoriTasks() {
     }
@@ -124,7 +128,9 @@ public final class MoriTasks {
             ExperienceOrb.award(level, this.curse.position(), this.curse.getExperienceReward(level, this.player));
             this.player.sendOverlayMessage(Component.translatable("message.jjkfruits.mori.sealed", this.curse.getType().getDescription(),
                 scrolls.list.size(), Scrolls.MAX).withStyle(ChatFormatting.GRAY));
-            level.playSound(null, this.curse.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.8F, 1.3F); // the stamp
+            FX.sound(level, this.curse.position(), ModSounds.IMPACT, 1.4F, 0.8F); // the stamp
+            Vfx.wave(level, this.curse.position(), this.curse.getBbWidth() + 2.0F, INK_BLACK, 12);
+            Vfx.burst(level, this.curse.getBoundingBox().getCenter(), this.curse.getBbHeight() * 0.9F, INK_BLACK, 10);
             level.playSound(null, this.curse.blockPosition(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1.5F, 0.6F);
             this.curse.discard();
             return false;
@@ -204,7 +210,7 @@ public final class MoriTasks {
             this.curses = scrolls.stream().map(s -> s.curse).toList();
             this.damage = damage;
             InkFxPayload.send(this.level, InkFxPayload.Kind.GATHER, player, player, player.position(), Vec3.ZERO, this.curses);
-            this.level.playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.7F, 0.6F);
+            FX.sound(this.level, player.position(), ModSounds.SHADOW, 1.4F, 0.6F);
         }
 
         @Override
@@ -234,7 +240,8 @@ public final class MoriTasks {
             Vec3 from = this.player.position();
             this.lanes.addAll(lanes(this.level, from, this.dir));
             InkFxPayload.send(this.level, InkFxPayload.Kind.TIDE, null, this.player, from, this.dir, this.curses);
-            this.level.playSound(null, this.player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 0.6F);
+            FX.sound(this.level, from, ModSounds.IMPACT_HEAVY, 2.0F, 0.7F);
+            Vfx.wave(this.level, from, 4.0F, INK_BLACK, 14);
             this.level.playSound(null, this.player.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 2.0F, 0.5F);
             FX.shakeAround(this.level, from, 24.0, 0.8F, 14);
         }

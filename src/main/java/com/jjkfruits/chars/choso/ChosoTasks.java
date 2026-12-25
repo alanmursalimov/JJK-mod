@@ -6,13 +6,14 @@ import java.util.List;
 import java.util.Set;
 
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -76,7 +77,11 @@ public final class ChosoTasks {
                 return false;
             }
             Vec3 hand = this.caster.getEyePosition().add(this.caster.getLookAngle().scale(0.9));
-            FX.implode(this.level, FX.dust(BRIGHT_RED, 1.0F), hand, 2.2, 10);
+            if (this.age == 0) {
+                FX.sound(this.level, hand, ModSounds.CHARGE, 1.2F, 2.0F); // two seconds of sound in one
+            }
+            Vfx.orb(this.level, hand.add(0, -0.3, 0), Vec3.ZERO, 0.08F + 0.012F * this.age, Sorcerer.CHOSO.color, 4);
+            FX.implode(this.level, FX.dust(RED_DUST, 1.0F), hand, 2.2, 6);
             this.age++;
             if (this.age >= TICKS) {
                 ChosoTechniques.fireBeam(this.level, this.caster, true);
@@ -109,7 +114,7 @@ public final class ChosoTasks {
                 this.pos.add(center.add(dir.scale(1.6)));
                 this.vel.add(dir.scale(SPEED));
             }
-            level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 1.8F);
+            FX.sound(level, center, ModSounds.BLOOD, 1.4F, 0.8F);
         }
 
         @Override
@@ -121,7 +126,7 @@ public final class ChosoTasks {
             for (int i = this.pos.size() - 1; i >= 0; i--) {
                 Vec3 next = this.pos.get(i).add(this.vel.get(i));
                 this.pos.set(i, next);
-                FX.point(this.level, FX.dust(RED_DUST, 0.8F), next);
+                Vfx.orb(this.level, next, this.vel.get(i), 0.25F, Sorcerer.CHOSO.color, 3);
                 LivingEntity victim = null;
                 for (LivingEntity e : this.level.getEntitiesOfClass(LivingEntity.class, new AABB(next, next).inflate(0.9),
                         t -> t != this.caster && t.isAlive() && !t.isSpectator())) {
@@ -130,7 +135,8 @@ public final class ChosoTasks {
                 }
                 if (victim != null) {
                     victim.hurtServer(this.level, CursedPowers.damage(this.level, CursedPowers.CURSED_TECHNIQUE, this.caster), DAMAGE);
-                    FX.explode(this.level, FX.dust(BRIGHT_RED, 1.2F), next, 16, 0.4);
+                    Vfx.burst(this.level, next, 1.2F, Sorcerer.CHOSO.color, 7);
+                    FX.sound(this.level, next, ModSounds.IMPACT, 0.7F, 1.3F);
                     this.pos.remove(i);
                     this.vel.remove(i);
                 }

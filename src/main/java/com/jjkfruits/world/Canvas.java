@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -67,6 +68,18 @@ public final class Canvas {
             for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
                 for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
                     set(x, y, z, state);
+                }
+            }
+        }
+    }
+
+    /** Light without a lamp over a fighting ground, so that everybody sees their enemies. y is the level of the feet. */
+    public void glow(int cx, int y, int cz, int radius, int level) {
+        BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, level);
+        for (int z = cz - radius / 5 * 5; z <= cz + radius; z += 5) {
+            for (int x = cx - radius / 5 * 5; x <= cx + radius; x += 5) {
+                if (get(x, y + 3, z).isAir()) {
+                    set(x, y + 3, z, light);
                 }
             }
         }

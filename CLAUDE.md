@@ -26,6 +26,9 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
   from the blueprint; SiteTravel = guide book journeys. Changing a blueprint reaches chunks not generated yet; `/jjk rebuild now` updates the rest.
 - `story/`: Dialogue (server-side conversations), Talks (all lines and choices), Missions (exam, Shibuya stages, boss fights,
   endings), StoryPerson (people at the academy), Speech (subtitles). `boss/`: TalkingBoss, Suzugama, Nui. Texts: lang/chapters.json.
+  Tale = the archive's chapters, hunts and errands, read from resources/jjkfruits_tales/*.json (rules: tools/tales/SPEC.md,
+  check: tools/tales/check.py), TaleRunner plays them (one per Site, never together with a mission). Its cast is `boss/Role`,
+  all original people of this mod: one entity `Duelist` with the moves of `Move`; lines in lang/roles.json. Tale texts are literal, not in lang.
   A curse can obey a player (CurseBase.bindTo, Bond); area attacks of curses ask `isPrey`, never look for players.
 - `gojo/`: GojoTechniques (Blue toggle, Red/Max Red, Purple/200% Purple, Infinity, Blink, Float, Unlimited Void),
   GojoEvents (Infinity drain, Float timer, Six Eyes), `tech/` tasks.

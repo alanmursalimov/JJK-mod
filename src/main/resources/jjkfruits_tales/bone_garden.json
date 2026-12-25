@@ -1,0 +1,52 @@
+{
+  "id": "bone_garden",
+  "title": "The Bone Garden",
+  "text": "White roses are growing where no seed was sown, and each has a blank label. Koyomi, who makes calendars, says a whole day has been cut out of history.",
+  "after": "Koyomi wrote the missing day back in as a square with a question mark, which offended their sense of order for weeks. The roses died politely. Itsuki found the same crown drawn in the margin of a very old book.",
+  "scenes": [
+    { "goal": "Speak with Koyomi", "hint": "Koyomi is waiting at the ring with their calendars.", "site": "campus", "spot": "ring", "type": "talk", "cast": ["koyomi", "haru", "nagi"],
+      "open": [["koyomi", "Today is the fourteenth. Yesterday was the twelfth. Do you see the difficulty?"],
+        ["haru", "Maybe you skipped a page?"],
+        ["koyomi", "I have never skipped a page. Somebody removed a day. From every calendar at once."],
+        ["nagi", "And the roses?"],
+        ["koyomi", "They appeared on the day that isn't. I intend to lodge a complaint."]],
+      "close": [["koyomi", "My leaves can pin a moment so it cannot slip away. You may find that useful."]]
+    },
+    { "goal": "Weed the flower beds", "hint": "Beat the curses growing among the roses.", "site": "shinjuku", "spot": "park", "type": "fight", "allies": ["koyomi", "nagi"], "waves": [["4", "4", "4"], ["4", "4", "4", "3"], ["3", "3", "3"]],
+      "open": [["koyomi", "Kindly do not touch the flowers. They are touching back."]],
+      "during": [["koyomi", "Pinned it. You have four seconds. Three now."]],
+      "close": [["koyomi", "Twenty-one curses. I counted. One of you counted wrong, out loud."]]
+    },
+    { "goal": "Hear the gardener out", "hint": "Talk to Marrow by the pond.", "site": "shinjuku", "spot": "park", "type": "talk", "cast": ["marrow", "koyomi"],
+      "open": [["marrow", "Oho, visitors! Watch the seedlings. Lovely bit of shin under that one."],
+        ["koyomi", "You will return the missing day."],
+        ["marrow", "Can't, petal. Sold it. Gent in black wanted it buried deep."],
+        ["marrow", "Something was said that day, see. A word he didn't care to have remembered."],
+        ["koyomi", "Or a name."],
+        ["marrow", "Now then. Clever ones make such good compost."]],
+      "close": [["", "Marrow trundles off into the mist, whistling through no lips at all."],
+        ["koyomi", "He knows where the day is buried. We follow."]]
+    },
+    { "goal": "Dig out the planted people", "hint": "Right-click the people planted up to their necks.", "site": "shrine", "spot": "forest", "type": "rescue", "allies": ["koyomi"], "count": 4,
+      "open": [["", "Heads poke out of the soil in tidy rows. Each wears a little paper label."],
+        ["koyomi", "The labels are blank. Water on them, soil up to here. Disgraceful."]],
+      "close": [["@Planted Man", "He said I'd bloom by spring. I'm an accountant. I don't bloom."],
+        ["koyomi", "Nobody at the tax office will argue with that."]]
+    },
+    { "goal": "Protect Koyomi while they dig", "hint": "Survive as Koyomi digs up the lost day.", "site": "shrine", "spot": "tomb", "type": "survive", "cast": ["koyomi"], "seconds": 85,
+      "open": [["koyomi", "It is under these roots. Digging a day takes care. Please keep the teeth off me."]],
+      "during": [["koyomi", "If I lose my glasses, we lose the whole week."]],
+      "close": [["koyomi", "Here. One square of paper. Most of it has rotted."],
+        ["koyomi", "It reads: \"On this day we all agreed to forget\". Then a drawing of a crown."]]
+    },
+    { "goal": "Uproot Marrow", "hint": "Beat Marrow before the bone roses take over.", "site": "shinjuku", "spot": "park", "type": "boss", "allies": ["koyomi", "nagi"], "foes": ["marrow"],
+      "open": [["marrow", "You dug up my beds! My roses! My prize beds!"],
+        ["koyomi", "You planted an accountant."],
+        ["marrow", "He was coming along NICELY."]],
+      "close": [["marrow", "Water them for me... not too much... they sulk..."],
+        ["", "Marrow folds up like an empty wheelbarrow. The roses lose their petals."],
+        ["koyomi", "Everybody agreed to forget somebody. I would like to know who was that bad."],
+        ["nagi", "I would not."]]
+    }
+  ]
+}

@@ -11,7 +11,9 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -21,8 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -82,8 +82,8 @@ public final class NanamiTechniques {
 
             // Aim line from the hands and the impact outline, so everyone sees where it struck.
             Vec3 hands = player.getEyePosition().add(look.scale(0.8)).add(0, -0.3, 0);
-            FX.line(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 0.9F), hands, at, 0.4);
-            for (Vec3 p : NanamiAim.collapseOutline(aim, look, 0.3)) {
+            Vfx.cut(level, hands, at, NanamiRatio.WEAK_POINT_COLOR, 8);
+            for (Vec3 p : NanamiAim.collapseOutline(aim, look, 0.5)) {
                 FX.point(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 1.0F), p);
             }
 
@@ -108,10 +108,9 @@ public final class NanamiTechniques {
                 e.knockback(0.6, toImpact.x, toImpact.z);
             }
 
-            FX.burst(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 1.4F), at, 30, 1.2, 0.15);
-            FX.burst(level, ParticleTypes.EXPLOSION, at, 2, 0.4, 0.0);
+            Vfx.burst(level, at, (float) NanamiAim.COLLAPSE_RADIUS, NanamiRatio.WEAK_POINT_COLOR, 9); // as wide as it hurts
             FX.burst(level, ParticleTypes.POOF, at, 12, 0.8, 0.08);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 1.5F);
+            FX.sound(level, at, ModSounds.IMPACT_HEAVY, 1.6F, 1.1F);
             if (aim.block() != null && broken == 0) {
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.nanami.collapse_protected").withStyle(ChatFormatting.GRAY));
             }
@@ -189,13 +188,11 @@ public final class NanamiTechniques {
             targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
             // The cone is drawn when the blade swings, hit or miss: edges, arc and a sweeping slash.
             Vec3 arc = origin.add(0, player.getBbHeight() * 0.62, 0).add(flat.scale(1.8));
-            FX.burst(level, ParticleTypes.SWEEP_ATTACK, arc, 1, 0.0, 0.0);
-            for (Vec3 p : NanamiAim.slashOutline(player, flat, 0.25)) {
+            Vfx.arc(level, arc.subtract(flat.scale(1.8)), flat, 12.0F, (float) SLASH_REACH, NanamiRatio.WEAK_POINT_COLOR, 7);
+            for (Vec3 p : NanamiAim.slashOutline(player, flat, 0.6)) {
                 FX.point(level, FX.dust(NanamiRatio.WEAK_POINT_COLOR, 0.9F), p);
             }
-            FX.line(level, FX.dust(0xFFFFFF, 1.1F), arc.add(flat.z * -1.6, -0.6, flat.x * 1.6),
-                arc.add(flat.z * 1.6, 0.6, flat.x * -1.6), 0.15);
-            level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 0.8F);
+            FX.sound(level, origin, ModSounds.SLASH, 1.3F, 0.8F);
             boolean first = true;
             for (LivingEntity target : targets) {
                 float amount = first ? DAMAGE * 2.0F : DAMAGE;

@@ -1,0 +1,20 @@
+{
+  "id": "hunt_mud",
+  "title": "Left Boots Only",
+  "text": "Every left boot on the riverbank has disappeared. The right ones are worried.",
+  "after": "Nagi returned sixty-one boots. One owner insists none of them is theirs and has taken up hopping.",
+  "side": true,
+  "scenes": [
+    { "goal": "Search the mudbank", "hint": "Beat the curses rooting through the mud.", "site": "school", "spot": "bridge", "type": "fight", "cast": ["nagi"], "waves": [["4", "4", "4", "4"], ["4", "4", "3"]],
+      "open": [["nagi", "Sixty boots missing. All left."],
+        ["@Fisher in One Boot", "My sock is ruined. Do something."]],
+      "close": [["nagi", "Trolley marks. He has a cart now."]]
+    },
+    { "goal": "Reclaim the boots", "hint": "Beat Silt. He does not want to share.", "site": "school", "spot": "bridge", "type": "boss", "allies": ["nagi"], "foes": ["silt"],
+      "open": [["silt", "Collecting. It's a hobby. You said I needed one."],
+        ["nagi", "I said no such thing."]],
+      "close": [["silt", "Keep them... I was starting... on hats anyway..."],
+        ["nagi", "Please don't."]]
+    }
+  ]
+}

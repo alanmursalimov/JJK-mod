@@ -82,8 +82,6 @@ public final class TojiTechniques {
                     dir = new Vec3(0, 0, 1);
                 }
                 TojiTasks.add(new TojiTasks.DashTask(player, dir.normalize()));
-                ServerLevel level = (ServerLevel) player.level();
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_IDLE_AIR, SoundSource.PLAYERS, 1.0F, 1.6F);
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.toji_dash").withStyle(ChatFormatting.GRAY));
                 return true;
             }

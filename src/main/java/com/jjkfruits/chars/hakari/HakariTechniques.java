@@ -13,7 +13,9 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.gojo.Aim;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -234,6 +236,7 @@ public final class HakariTechniques {
                 (b.level.getRandom().nextDouble() - 0.5) * jitter).normalize();
             Vec3 origin = b.owner.getEyePosition().add(dir.scale(0.8));
             BALLS.add(new Ball(b.level, b.owner, origin, dir));
+            FX.sound(b.level, origin, ModSounds.WHOOSH, 0.5F, 1.7F);
             b.level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.6F + b.shotsLeft * 0.05F);
             b.shotsLeft--;
             b.wait = 2;
@@ -261,13 +264,13 @@ public final class HakariTechniques {
     private static boolean stepBall(Ball ball) {
         ball.life++;
         ball.pos = ball.pos.add(ball.dir.scale(1.4));
-        FX.point(ball.level, FX.dust(ball.life % 2 == 0 ? GOLD : GREEN, 0.8F), ball.pos);
+        Vfx.orb(ball.level, ball.pos, ball.dir.scale(1.4), 0.25F, GREEN, 3);
         if (ball.life > 30) {
             return false;
         }
         BlockPos bp = BlockPos.containing(ball.pos);
         if (!ball.level.getBlockState(bp).getCollisionShape(ball.level, bp).isEmpty()) {
-            FX.burst(ball.level, FX.dust(GOLD, 0.6F), ball.pos, 6, 0.2, 0.05);
+            Vfx.burst(ball.level, ball.pos.subtract(ball.dir.scale(0.7)), 0.7F, GREEN, 5);
             return false;
         }
         AABB box = new AABB(ball.pos, ball.pos).inflate(0.6);
@@ -278,7 +281,8 @@ public final class HakariTechniques {
             e.hurtServer(ball.level, CursedPowers.damage(ball.level, CursedPowers.CURSED_TECHNIQUE, ball.owner), 3.0F);
             e.knockback(0.5, -ball.dir.x, -ball.dir.z);
             e.hurtMarked = true;
-            FX.burst(ball.level, FX.dust(GOLD, 0.8F), e.position().add(0, 1, 0), 8, 0.3, 0.1);
+            Vfx.burst(ball.level, e.position().add(0, 1, 0), 1.0F, GREEN, 6);
+            FX.sound(ball.level, e.position(), ModSounds.IMPACT, 0.7F, 1.5F);
             ball.level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.8F);
             return false;
         }

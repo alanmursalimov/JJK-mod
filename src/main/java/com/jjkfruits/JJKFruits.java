@@ -39,6 +39,7 @@ public class JJKFruits {
         com.jjkfruits.core.JJKConfig.register(container);
         ModAttachments.register(modBus);
         ModBlocks.register(modBus);
+        com.jjkfruits.registry.ModSounds.SOUNDS.register(modBus);
         modBus.addListener(ModNetwork::register);
 
         SharedTechniques.init();

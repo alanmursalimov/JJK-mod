@@ -30,13 +30,22 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
 - **Missions** in Shibuya start when you arrive at the right place with the quest. Everybody within about 110 blocks who has
   the quest takes part and gets the credit; bosses get stronger with more players. One mission runs per place at a time. If
   nobody is left for 30 seconds it breaks off; finished objectives stay finished. Peaceful difficulty pauses the story.
+- **Tales** (their own tab in the guide book, after your first power): Itsuki's archive keeps books you can walk into. One long
+  story of eleven chapters with its own cast, from a letter nobody will open to the fight against the **Hollow King**, plus ten
+  short **hunts** with one boss each and twelve **errands** in your own world. Press *Start*, then *Enter the page*. Every scene
+  is played where it happens: people talk (Sneak skips a line), then you fight, hold out, rescue or face a boss, often with
+  friends from the story at your side, and the next scene follows by itself.
+  - Party members on the same tale play it together; whoever starts it later joins at the furthest scene. Bosses and waves
+    grow with the number of players. Dying throws you out of the scene, but if the others win it, you get the credit.
+  - One tale or hunt at a time and up to three errands. All of them can be played again. Chapters give 800 XP and, the first
+    time, one of Sukuna's fingers; hunts give 300 XP and sometimes a finger.
 - **Choices** that change something: telling Itsuki about the voice (a ward against Nui) or not (her bargain stays open: an
   easier fight now, a price later), burning or eating the fingers, and the ending.
 - **Talking:** right click one of the people at the academy. Answer with the number keys, arrows and Enter, or the mouse.
   Space or a click shows the whole line at once. Esc or walking away ends the talk.
 - **Earning a power:** trial (first techniques), mastery (the rest), then the domain for powers that have one. Each trial is
   different; the guide book says exactly what to do.
-- **Limits:** up to 3 powers per player, and one holder per power in the world (server config `exclusivePowers`, `maxPowers`
+- **Limits:** up to 3 powers per player, and one holder per power in the world (server config `exclusivePowers`, `maxPowers`, `testCommands`
   in `serverconfig/jjkfruits-server.toml`).
 - **Sukuna's power:** cursed spirits killed by a player sometimes drop **Sukuna's fingers** (12% from grade 4, 40% from grade 3 and stronger). There are 20. **Every finger
   you eat starts a fight against him** in the mindscape: 30 HP and slow at the first, 400 HP at the twentieth, with new
@@ -58,8 +67,12 @@ Install the newest `jjkfruits-<version>.jar` (remove older versions) on the **se
   **Shibuya**, where everything can, even with mob griefing off. Shibuya is rebuilt from the ground up 3 in-game days
   (1 hour of real time) after the first damage, once nobody fights there. Nothing can be built or looted in either place.
   Cursed spirits roam Shibuya at night. *Go back* returns you to where you left.
+  Three more places belong to the tales and can be visited too: the **Night School**, the **Mountain Shrine** and **Shinjuku**.
+  They are whole again one in-game day after the damage.
+- **Music** changes with what happens: academy, night, fights, bosses, the last bosses and sad scenes (Music volume slider).
 - **Old worlds:** powers you already had stay, fully mastered. Old fruits are only keepsakes now.
-- **Operators:** `/jjk give|remove <power|all> [players]`, `/jjk energy [amount]`, `/jjk cooldowns`, `/jjk list`,
+- **Operators:** `/jjk give|remove <power|all> [players]`, `/jjk energy [amount]`, `/jjk cooldowns` (these four can be switched
+  off with `testCommands`), `/jjk list`,
   `/jjk quest finish <player> <quest>`, `/jjk quest reset <player>` (back to the start screen), `/jjk free <power>` (when its
   holder no longer plays), `/jjk rebuild now|later` (Shibuya).
 - **`/removepowers [power]`** gives up all of your own powers, or one.
@@ -81,8 +94,8 @@ J = Open Weapon Worm (Toji) · K = Guide book · I = Quest marker: next / off
   segment and release R (or click) to select it; Esc closes it without changing anything. A short press of R uses the
   selected technique when you release the key.
 - **G / H only cycle through the selected character's techniques** (plus the shared ones, Reverse Cursed Technique and
-  Cursed Energy Infusion, at the end of the list). **V** opens the selected character's domain. If you already have a domain open and the selected character has none, V
-  closes the open one.
+  Cursed Energy Infusion, at the end of the list). **V** opens the selected character's domain, or tells you that they have
+  none (or that you have not mastered it yet). If you have a domain open and the selected character has none, V closes it.
 The cursed energy bar, the selected technique and the selected character's name are at the bottom right of the screen.
 Max cursed energy: 5000 (regenerates 60 per second).
 

@@ -7,19 +7,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 
 /** One building: a rectangle, often cut by a slanted street, with a facade, floors, a stair well and rooms. */
-final class Building {
-    interface Cut {
+public final class Building {
+    public interface Cut {
         boolean in(int x, int z);
     }
 
-    final int x0;
-    final int z0;
-    final int x1;
-    final int z1;
-    final int ground;
-    final int height;
-    final int floors;
-    final int seed;
+    public final int x0;
+    public final int z0;
+    public final int x1;
+    public final int z1;
+    public final int ground;
+    public final int height;
+    public final int floors;
+    public final int seed;
     private final Cut cut;
     private final Facades.Style style;
     // stair well: runs along z (or x), "a" is the coordinate along it and "b" across it
@@ -33,7 +33,7 @@ final class Building {
     private int ladderX;
     private int ladderZ;
 
-    Building(int x0, int z0, int x1, int z1, int ground, int height, int floors, Facades.Style style, Cut cut) {
+    public Building(int x0, int z0, int x1, int z1, int ground, int height, int floors, Facades.Style style, Cut cut) {
         this.x0 = x0;
         this.z0 = z0;
         this.x1 = x1;
@@ -47,7 +47,7 @@ final class Building {
     }
 
     /** A stair well with two flights of the given width; "a" is where the flights begin. */
-    Building stairs(boolean alongZ, int a0, int b0, int lane, Block step) {
+    public Building stairs(boolean alongZ, int a0, int b0, int lane, Block step) {
         this.stairs = true;
         this.alongZ = alongZ;
         this.a0 = a0;
@@ -58,18 +58,18 @@ final class Building {
     }
 
     /** Small houses have a ladder to the roof instead; the wall behind it is on the side away from "out". */
-    Building ladder(int x, int z, Direction out) {
+    public Building ladder(int x, int z, Direction out) {
         this.ladder = out;
         this.ladderX = x;
         this.ladderZ = z;
         return this;
     }
 
-    boolean contains(int x, int z) {
+    public boolean contains(int x, int z) {
         return x >= this.x0 && x <= this.x1 && z >= this.z0 && z <= this.z1 && this.cut.in(x, z);
     }
 
-    boolean edge(int x, int z) {
+    public boolean edge(int x, int z) {
         return contains(x, z) && !(contains(x + 1, z) && contains(x - 1, z) && contains(x, z + 1) && contains(x, z - 1));
     }
 
@@ -86,11 +86,11 @@ final class Building {
     }
 
     /** Open for furniture. */
-    boolean room(int x, int z) {
+    public boolean room(int x, int z) {
         return contains(x, z) && !edge(x, z) && !(this.style.deep() && secondRing(x, z)) && !nearStairs(x, z);
     }
 
-    boolean interior(int x, int z) {
+    public boolean interior(int x, int z) {
         return contains(x, z) && !edge(x, z) && !(this.style.deep() && secondRing(x, z));
     }
 
@@ -111,19 +111,19 @@ final class Building {
     }
 
     /** The floor block level of a storey; the level after the last one is the roof. */
-    int level(int storey) {
+    public int level(int storey) {
         return Pen.STREET + (storey == 0 ? 0 : this.ground + (storey - 1) * this.height);
     }
 
-    BlockState pillar() {
+    public BlockState pillar() {
         return this.style.core();
     }
 
-    int roof() {
+    public int roof() {
         return level(this.floors);
     }
 
-    void draw(Pen p) {
+    public void draw(Pen p) {
         int roof = roof();
         for (int z = this.z0; z <= this.z1; z++) {
             for (int x = this.x0; x <= this.x1; x++) {
@@ -170,7 +170,7 @@ final class Building {
     }
 
     /** Set a block beside the facade, one cell outside, where no other building stands. */
-    void ledge(Pen p, int y, BlockState s) {
+    public void ledge(Pen p, int y, BlockState s) {
         for (int z = this.z0 - 1; z <= this.z1 + 1; z++) {
             for (int x = this.x0 - 1; x <= this.x1 + 1; x++) {
                 if (outside(p, x, z, 1)) {
@@ -181,7 +181,7 @@ final class Building {
     }
 
     /** Not in any building but within d of this one. */
-    boolean outside(Pen p, int x, int z, int d) {
+    public boolean outside(Pen p, int x, int z, int d) {
         if (p.built(x, z)) {
             return false;
         }
@@ -271,7 +271,7 @@ final class Building {
      * An opening in the street wall, "out" is the way out of the building and t the first cell along the wall.
      * A null door block leaves a wide open shop front.
      */
-    Building entrance(Pen p, Direction out, int t, int width, Block door) {
+    public Building entrance(Pen p, Direction out, int t, int width, Block door) {
         boolean alongX = out.getAxis() == Direction.Axis.Z;
         for (int w = 0; w < width; w++) {
             int x = alongX ? t + w : out == Direction.EAST ? this.x1 : this.x0;

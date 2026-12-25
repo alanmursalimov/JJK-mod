@@ -1,0 +1,52 @@
+{
+  "id": "last_train",
+  "title": "The Last Train",
+  "text": "A train that never arrived is stopping at Shibuya every night, taking people without names. Roku, a retired ferryman, says he has crossed worse water.",
+  "after": "Roku took the passengers home by river because he did not trust rails. He still owes everybody the story of his real name, and says he will tell it when the whole business is done. The ticket said: one way, to the Throne.",
+  "scenes": [
+    { "goal": "Meet the old ferryman", "hint": "Speak with Roku in the ticket hall.", "site": "shibuya", "spot": "hall", "type": "talk", "cast": ["roku", "haru", "beni"],
+      "open": [["roku", "Why did the eel cross twice? Because the toll was one-and-a-half eels!"],
+        ["haru", "..."],
+        ["beni", "Was that a joke? Should I clap? I'll clap, it's too quiet."],
+        ["roku", "Forty years ago that one brought the house down. Small house. Bad beams."],
+        ["roku", "A lady I rowed across every morning got on the night train. She didn't know me."]],
+      "close": [["roku", "I'm too old to chase trains. So you chase, and I'll hit what you catch."]]
+    },
+    { "goal": "Cross to the night entrance", "hint": "Beat the curses at the great crossing.", "site": "shibuya", "spot": "crossing", "type": "fight", "allies": ["roku", "haru"], "waves": [["4", "4", "4"], ["4", "3", "3"], ["3", "3", "3"]],
+      "open": [["roku", "Busy water, this. Mind the current."],
+        ["haru", "It's a road, grandpa."]],
+      "during": [["roku", "Heads down, the oar is coming round!"]],
+      "close": [["roku", "Still got it. Whatever it is. I've forgotten where I keep it."]]
+    },
+    { "goal": "Wait for the train", "hint": "Stay with Roku and Yuno on the night shift.", "site": "shibuya", "spot": "hall", "type": "talk", "cast": ["roku", "yuno"],
+      "open": [["roku", "Sit, little lamp. Nothing runs on time but the river."],
+        ["yuno", "Why do people call you Roku? It means six."],
+        ["roku", "Painted on my boat. Boat number six. It stuck."],
+        ["yuno", "Then what's your real name?"],
+        ["roku", "Ah. My wife chose what to call me, and she's gone, so I'm careful with it."],
+        ["roku", "When all this is finished I'll tell you. You can keep it in your lantern."]],
+      "close": [["yuno", "Promise?"],
+        ["roku", "Ferryman's promise. That's the kind that floats."]]
+    },
+    { "goal": "Hold the platform", "hint": "Survive until the night train pulls in.", "site": "shibuya", "spot": "hall", "type": "survive", "allies": ["roku", "beni"], "seconds": 90,
+      "open": [["", "The clocks in the hall all jump to a minute past midnight and stay there."]],
+      "during": [["@The Railman", "The next train is delayed. Please continue being attacked."]],
+      "close": [["", "A train with no driver stops without a sound. Its doors open on purple dark."],
+        ["@The Railman", "Service for the Throne is now boarding. Nameless passengers only."]]
+    },
+    { "goal": "Get the passengers off", "hint": "Right-click the passengers before the doors close.", "site": "shibuya", "spot": "crossing", "type": "rescue", "cast": ["roku"], "allies": ["beni"], "count": 4,
+      "open": [["beni", "There are people in the windows! Bang on the glass! Make them look!"]],
+      "close": [["@Woman with a Basket", "Ferryman? Why do I know your hat?"],
+        ["roku", "Because you complained about it every morning for eight years."]]
+    },
+    { "goal": "Stop the Railman", "hint": "Beat the conductor. He is fast, so be ready to dodge.", "site": "shibuya", "spot": "hall", "type": "boss", "allies": ["roku", "haru"], "foes": ["railman"],
+      "open": [["railman", "Tickets. All tickets. You have removed my passengers without tickets."],
+        ["roku", "I've ferried three generations and never once asked a drowning man for a ticket."],
+        ["railman", "Then you have been running an illegal service."]],
+      "close": [["railman", "This service... has never... reached... its destination..."],
+        ["roku", "No shame in that, lad. You can stop now."],
+        ["", "A golden ticket slides from his sleeve. It has a crown printed where the price goes."],
+        ["haru", "One way. No passenger name. Departs when the King is remembered."]]
+    }
+  ]
+}

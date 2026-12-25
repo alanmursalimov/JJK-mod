@@ -1,0 +1,22 @@
+{
+  "id": "hunt_duel",
+  "title": "A Matter of Rules",
+  "text": "Sable wants a rematch, with rules. There are fourteen pages of them, and a lunch break.",
+  "after": "Sable declared the result inside the rules and unsatisfactory. The next match is pencilled in.",
+  "side": true,
+  "scenes": [
+    { "goal": "Agree on the rules", "hint": "Hear Sable's terms in the gym.", "site": "school", "spot": "gym", "type": "talk", "cast": ["sable", "haru"],
+      "open": [["sable", "Rule one: no biting. Rule two: no crying. Rule nine concerns sandwiches."],
+        ["haru", "Do we have to read all of this?"],
+        ["sable", "Rule twelve: yes."]],
+      "close": [["haru", "I signed it. I think I promised to water a cactus."]]
+    },
+    { "goal": "Win the duel", "hint": "Beat Sable fair and square.", "site": "school", "spot": "gym", "type": "boss", "cast": ["beni"], "foes": ["sable"],
+      "open": [["sable", "Bow. Lower. Good. Now lose politely."],
+        ["beni", "I brought a drum for the victory noise!"]],
+      "close": [["sable", "Hm. You broke no rule. That's the annoying part."],
+        ["beni", "Rematch? Say rematch!"],
+        ["sable", "Bring the sandwiches this time."]]
+    }
+  ]
+}

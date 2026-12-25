@@ -1,0 +1,14 @@
+[
+  {"id": "errand_patrol", "title": "Night Patrol", "text": "Daigo: \"The dark is when they get brave. Get braver. Put down fifteen curses at night.\"", "objectives": [["kill_night", 15]], "xp": 200},
+  {"id": "errand_rain", "title": "Wet Socks", "text": "Mio: \"Curses love bad weather. I love staying dry. Could you beat ten in the rain for me?\"", "objectives": [["kill_rain", 10]], "xp": 250},
+  {"id": "errand_dusk", "title": "Before Supper", "text": "Tetsu: \"The evening ones spoil appetites. Clear ten at dusk and I'll keep your plate warm.\"", "objectives": [["kill_evening", 10]], "xp": 150},
+  {"id": "errand_clean", "title": "Not a Scratch", "text": "Sable: \"Anyone can win while bleeding. Beat ten without being touched. Then we'll talk.\"", "objectives": [["kill_flawless", 10]], "xp": 300},
+  {"id": "errand_tools", "title": "Full Charge", "text": "Itsuki: \"For my records, fill a weapon with cursed energy and fell twenty foes with it.\"", "objectives": [["kill_infused", 20]], "xp": 200},
+  {"id": "errand_bare", "title": "Plain Steel", "text": "Roku: \"My oar never needed sparkles. Fifteen down without cursed energy, if you please.\"", "objectives": [["kill_plain", 15]], "xp": 250},
+  {"id": "errand_strong", "title": "Big Ones", "text": "Setsu: \"The strong curses are yours today. Eight of third grade or worse. Come back whole.\"", "objectives": [["kill_curse_g3", 8]], "xp": 350},
+  {"id": "errand_raiders", "title": "Uninvited", "text": "Haru: \"Raiders AND curses on my delivery route! Eight of each, please, I've got parcels waiting.\"", "objectives": [["kill_illager", 8], ["kill_curse", 8]], "xp": 300},
+  {"id": "errand_watch", "title": "Somebody to Watch Over", "text": "Yuno: \"Some people can't sleep at night. Stand next to a villager or a pet so they're not alone.\"", "objectives": [["guard", 420]], "xp": 200},
+  {"id": "errand_breathe", "title": "Sit Like a Stone", "text": "Nagi: \"Sneak. Stay still. Breathe. Six minutes of it in all.\"", "objectives": [["meditate", 360]], "xp": 100},
+  {"id": "errand_together", "title": "Buddy System", "text": "Beni: \"Fighting alone is too quiet! Beat twenty with a friend or a pet at your side!\"", "objectives": [["kill_together", 20]], "xp": 250},
+  {"id": "errand_edge", "title": "On the Edge", "text": "Koyomi: \"Data needed. Six foes beaten while badly hurt, fifteen curses in total. Do not die.\"", "objectives": [["kill_wounded", 6], ["kill_curse", 15]], "xp": 400}
+]

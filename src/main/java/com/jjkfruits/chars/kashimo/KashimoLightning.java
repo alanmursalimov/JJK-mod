@@ -9,20 +9,19 @@ import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.gojo.Aim;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -32,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Shared lightning helpers: aiming, the visual bolt (never damages anyone) and the charge bonus. */
 public final class KashimoLightning {
+    private static final int BOLT = Sorcerer.KASHIMO.color;
     /** Entity tag put on a target by Kashimo's melee hits; his next lightning on it deals double damage. */
     public static final String CHARGED = "kashimo_charged";
 
@@ -69,18 +69,17 @@ public final class KashimoLightning {
         float damage = charged ? base * 2.0F : base;
         showBolt(level, target.position());
         target.hurtServer(level, CursedPowers.damage(level, LIGHTNING, caster), damage);
-        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, target.position().add(0, target.getBbHeight() / 2, 0), charged ? 30 : 16, 0.4, 0.3);
+        // a charged target takes double damage: the burst is bigger
+        Vec3 c = target.position().add(0, target.getBbHeight() / 2, 0);
+        Vfx.burst(level, c, charged ? 2.6F : 1.4F, BOLT, 7);
+        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, c, charged ? 16 : 8, 0.4, 0.3);
     }
 
     /** A purely visual lightning bolt: no damage, no fire, no block changes. */
     public static void showBolt(ServerLevel level, Vec3 at) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.COMMAND);
-        if (bolt != null) {
-            bolt.setPos(at.x, at.y, at.z);
-            bolt.setVisualOnly(true);
-            level.addFreshEntity(bolt);
-        }
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 1.0F, 1.3F);
+        RandomSource r = level.getRandom();
+        Vfx.bolt(level, at.add(r.nextGaussian() * 3.0, 28.0, r.nextGaussian() * 3.0), at, BOLT, 9);
+        FX.sound(level, at, ModSounds.THUNDER, 2.0F, 0.95F + r.nextFloat() * 0.15F);
     }
 
     /** Living entities within the radius of a point that are not yet in the list, nearest first. */
@@ -117,7 +116,7 @@ public final class KashimoLightning {
             Vec3 b = points.get(i);
             jaggedArc(level, a, b);
         }
-        level.playSound(null, hand.x, hand.y, hand.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.2F, 1.5F);
+        FX.sound(level, hand, ModSounds.THUNDER, 1.2F, 1.4F);
     }
 
     /**
@@ -145,33 +144,16 @@ public final class KashimoLightning {
                 hits++;
             }
         }
-        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.3, 0), 36, 0.6, 0.5);
-        FX.explode(level, FX.dust(0x9FE8FF, 1.4F), at.add(0, 0.3, 0), 30, 0.5);
-        FX.ring(level, FX.dust(0x6FD8FF, 1.1F), at.add(0, 0.1, 0), 2.2, 24);
+        Vfx.wave(level, at, 3.2F, BOLT, 9); // as wide as it hits
+        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.3, 0), 18, 0.6, 0.5);
         FX.burst(level, ParticleTypes.SMOKE, at.add(0, 0.2, 0), 8, 0.4, 0.03);
         FX.shakeAround(level, at, 24, 0.5F, 6);
         return hits;
     }
 
-    /** A crackling arc between two points: a jagged chain of sparks (the straight segment with random kinks). */
+    /** A crackling arc between two points. */
     public static void jaggedArc(ServerLevel level, Vec3 a, Vec3 b) {
-        Vec3 d = b.subtract(a);
-        double len = d.length();
-        if (len < 1.0E-3) {
-            return;
-        }
-        int segs = Math.max(2, (int) (len / 1.4));
-        Vec3 prev = a;
-        for (int i = 1; i <= segs; i++) {
-            Vec3 next = a.add(d.scale((double) i / segs));
-            if (i < segs) {
-                double k = 0.4;
-                next = next.add((level.getRandom().nextDouble() - 0.5) * k, (level.getRandom().nextDouble() - 0.5) * k, (level.getRandom().nextDouble() - 0.5) * k);
-            }
-            FX.line(level, FX.dust(0x9FE8FF, 0.8F), prev, next, 0.3);
-            FX.line(level, ParticleTypes.ELECTRIC_SPARK, prev, next, 0.9);
-            prev = next;
-        }
+        Vfx.bolt(level, a, b, BOLT, 9);
         FX.burst(level, ParticleTypes.ELECTRIC_SPARK, a.lerp(b, 0.5), 4, 0.5, 0.2);
     }
 
@@ -181,10 +163,9 @@ public final class KashimoLightning {
         if (ground) {
             showBolt(level, at);
         }
-        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, at, 30, 0.5, 0.5);
-        FX.explode(level, FX.dust(0x9FE8FF, 1.2F), at, 20, 0.4);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.0F, 1.6F);
-        level.playSound(null, hand.x, hand.y, hand.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.8F);
+        Vfx.burst(level, at, 1.4F, BOLT, 7);
+        FX.burst(level, ParticleTypes.ELECTRIC_SPARK, at, 14, 0.5, 0.5);
+        FX.sound(level, hand, ModSounds.THUNDER, 1.0F, 1.5F);
     }
 
     /** Whether the aim point is on a block (as opposed to empty air at maximum range). */

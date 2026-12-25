@@ -1,0 +1,20 @@
+{
+  "id": "hunt_mirror",
+  "title": "The Runaway Reflection",
+  "text": "Beni's reflection is missing, the day before the photo for the festival poster. Somebody is wearing it around town.",
+  "after": "The reflection came home a little late and will not say where it has been. The poster looks great.",
+  "side": true,
+  "scenes": [
+    { "goal": "Follow the shop windows", "hint": "Beat the curses stepping out of the windows.", "site": "shinjuku", "spot": "avenue", "type": "fight", "cast": ["haru", "beni"], "waves": [["4", "4", "4"], ["4", "4", "3"]],
+      "open": [["beni", "I looked in the mirror and there was just the WALL."],
+        ["haru", "Somebody saw you buying violin lessons. So it isn't you."]],
+      "close": [["haru", "She went up to the rooftop, waving like royalty. Again, not you."]]
+    },
+    { "goal": "Take the face back", "hint": "Beat Glass while she still looks like Beni.", "site": "shinjuku", "spot": "roof", "type": "boss", "allies": ["beni"], "foes": ["glass"],
+      "open": [["glass", "These cheeks are marvellous. I may never give them back."],
+        ["beni", "Those are MY marvellous cheeks!"]],
+      "close": [["glass", "Keep your noisy face. It gave me a headache."],
+        ["beni", "Say sorry to it. Louder."]]
+    }
+  ]
+}

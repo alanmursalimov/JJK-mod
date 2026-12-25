@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Blocks;
  * Tiled roofs with lifted corners: flat at the eaves, steep at the ridge. Heights are counted in half blocks from the
  * bottom of the eave slab at y.
  */
-final class Roof {
+public final class Roof {
     private static final Block TILES = Blocks.DEEPSLATE_TILES;
 
     private final Pen p;
@@ -20,7 +20,7 @@ final class Roof {
     private final int overhang;
 
     /** The corners are those of the eaves; "overhang" is how far they stand out from the walls. */
-    Roof(Pen p, int x0, int z0, int x1, int z1, int y, int overhang) {
+    public Roof(Pen p, int x0, int z0, int x1, int z1, int y, int overhang) {
         this.p = p;
         this.x0 = x0;
         this.z0 = z0;
@@ -35,7 +35,7 @@ final class Roof {
     }
 
     /** A ring of roof around a taller building: "width" blocks deep. */
-    void skirt(int width) {
+    public void skirt(int width) {
         for (int x = this.x0; x <= this.x1; x++) {
             for (int z = this.z0; z <= this.z1; z++) {
                 int dx = Math.min(x - this.x0, this.x1 - x);
@@ -48,7 +48,7 @@ final class Roof {
     }
 
     /** A hipped roof whose upper part, from "gable" blocks behind the short eaves, ends in upright gables. */
-    void full(boolean ridgeAlongX, int gable) {
+    public void full(boolean ridgeAlongX, int gable) {
         for (int x = this.x0; x <= this.x1; x++) {
             for (int z = this.z0; z <= this.z1; z++) {
                 int dx = Math.min(x - this.x0, this.x1 - x);

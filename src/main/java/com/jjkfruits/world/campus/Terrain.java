@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The mountain: terraces cut into it for the school, crags around them and a pine wood on top. */
-final class Terrain {
+public final class Terrain {
     static final int PLAZA = 12;
     static final int LANDING = 18;
     static final int GARDEN = 24;
@@ -137,7 +137,7 @@ final class Terrain {
     }
 
     /** Retaining walls: big stones, courses of brick, moss near the foot. */
-    static Block masonry(int x, int y, int z) {
+    public static Block masonry(int x, int y, int z) {
         double n = Noise.at(x + y * 3, z + y * 5, 1, 5);
         if (y % 6 == 0) {
             return Blocks.POLISHED_ANDESITE;
@@ -145,7 +145,7 @@ final class Terrain {
         return n > 0.82 ? Blocks.MOSSY_STONE_BRICKS : n > 0.7 ? Blocks.CRACKED_STONE_BRICKS : n < 0.12 ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
     }
 
-    private static Block rock(int x, int y, int z) {
+    public static Block rock(int x, int y, int z) {
         double n = Noise.at(x + z / 2, y * 2 + z, 4, 6) + Noise.at(x + y, z, 1, 7) * 0.25;
         return n < 0.35 ? Blocks.TUFF : n < 0.62 ? Blocks.STONE : n < 0.85 ? Blocks.ANDESITE : n < 1.0 ? Blocks.COBBLESTONE : Blocks.MOSSY_COBBLESTONE;
     }
@@ -244,11 +244,11 @@ final class Terrain {
         return best;
     }
 
-    static BlockState leaves(Block b) {
+    public static BlockState leaves(Block b) {
         return b.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
     }
 
-    static void pine(Pen p, int x, int y, int z, int h, Random r) {
+    public static void pine(Pen p, int x, int y, int z, int h, Random r) {
         BlockState leaves = leaves(Blocks.SPRUCE_LEAVES);
         double spread = h < 11 ? 2.6 : 3.4;
         int bare = 2 + h / 5;
@@ -269,7 +269,7 @@ final class Terrain {
     }
 
     /** A shaped garden pine: a leaning trunk carrying flat cushions of needles. */
-    static void gardenPine(Pen p, int x, int y, int z, int lean, Random r) {
+    public static void gardenPine(Pen p, int x, int y, int z, int lean, Random r) {
         int cx = x;
         for (int i = 0; i < 7; i++) {
             p.c.set(cx, y + i, z, Blocks.SPRUCE_LOG);
@@ -288,7 +288,7 @@ final class Terrain {
         cushion(p, cx + lean, y + 8, z, 1.5, r);
     }
 
-    static void cushion(Pen p, int x, int y, int z, double radius, Random r) {
+    public static void cushion(Pen p, int x, int y, int z, double radius, Random r) {
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 if (dx * dx + dz * dz <= radius * radius + r.nextDouble() && p.c.get(x + dx, y, z + dz).isAir()) {

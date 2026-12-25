@@ -161,7 +161,7 @@ public final class SiteKeeper {
     }
 
     /**
-     * Operators: rebuild as soon as it is quiet, or let the three days start again. Returns the number of damaged
+     * Operators: rebuild as soon as it is quiet, or let the waiting time start again. Returns the number of damaged
      * sections. {@code now} goes through the whole site, so it also brings an old world up to a newer blueprint.
      */
     public static int setTimer(ServerLevel level, boolean now) {

@@ -20,7 +20,7 @@ final class StoryArt {
     /** Icons in the sheet, left to right. */
     static final int ICON_DONE = 5;
     static final int ICON_LOCK = 6;
-    private static final int ICON_COUNT = 8;
+    private static final int ICON_COUNT = 9;
 
     static final int INK = 0xFF3A2A1C;
     static final int FADED = 0xFF765F41;

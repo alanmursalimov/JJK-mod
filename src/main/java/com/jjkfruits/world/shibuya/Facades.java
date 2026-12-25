@@ -5,12 +5,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** What the walls of the buildings look like. */
-final class Facades {
+public final class Facades {
     /**
      * One look: the wall block, the shop front on the ground, floors and roof. A deep style may leave the outer
      * wall open (null) and answers a second time for the wall one block further in.
      */
-    record Style(Pattern pattern, Pattern shop, boolean deep, Block trimBlock, Block floorBlock, Block coreBlock) {
+    public record Style(Pattern pattern, Pattern shop, boolean deep, Block trimBlock, Block floorBlock, Block coreBlock) {
         BlockState wall(Building b, int u, int y, int floor, int fy, int tall, boolean corner, boolean second) {
             Block s = (floor == 0 ? this.shop : this.pattern).at(b, u, floor, fy, tall, corner, second);
             return s == null ? null : s.defaultBlockState();
@@ -33,7 +33,7 @@ final class Facades {
         }
     }
 
-    interface Pattern {
+    public interface Pattern {
         Block at(Building b, int u, int floor, int fy, int tall, boolean corner, boolean second);
     }
 
@@ -41,13 +41,13 @@ final class Facades {
     }
 
     /** Window glass: some rooms are clear, some dark, some have a drawn blind with the light on behind it. */
-    static Block pane(Building b, int u, int floor, Block plain) {
+    public static Block pane(Building b, int u, int floor, Block plain) {
         int h = Pen.hash(b.seed + u, floor, 11) % 20;
         return h < 3 ? Blocks.OCHRE_FROGLIGHT : h == 3 ? Blocks.PEARLESCENT_FROGLIGHT : h < 7 ? Blocks.TINTED_GLASS : h < 10 ? Blocks.YELLOW_STAINED_GLASS : h < 12 ? Blocks.WHITE_STAINED_GLASS : plain;
     }
 
     /** Big shop windows between posts, a dark band for the signs above. */
-    static Pattern shopFront(Block post, Block band, Block glass) {
+    public static Pattern shopFront(Block post, Block band, Block glass) {
         return (b, u, floor, fy, tall, corner, second) -> fy == 0 ? post
             : fy == tall - 1 ? band
             : corner || Math.floorMod(u, 6) == 0 ? post
@@ -55,7 +55,7 @@ final class Facades {
     }
 
     /** Glass from slab to slab with thin posts. */
-    static Pattern curtain(Block glass, Block other, Block post, Block slab, int every) {
+    public static Pattern curtain(Block glass, Block other, Block post, Block slab, int every) {
         return (b, u, floor, fy, tall, corner, second) -> fy == 0 ? slab
             : Math.floorMod(u, every) == 0 ? post
             : Pen.hash(b.seed + Math.floorDiv(u, every), floor, 5) % 12 == 0 ? Blocks.TINTED_GLASS
@@ -64,14 +64,14 @@ final class Facades {
     }
 
     /** Level bands of wall and window. */
-    static Pattern ribbon(Block wall, Block line, Block glass, int sill) {
+    public static Pattern ribbon(Block wall, Block line, Block glass, int sill) {
         return (b, u, floor, fy, tall, corner, second) -> fy < sill ? wall
             : fy == tall - 1 && tall > 4 ? line
             : Math.floorMod(u, 5) == 0 ? line : pane(b, Math.floorDiv(u, 5), floor, glass);
     }
 
     /** Single windows in a solid wall. */
-    static Pattern holes(Block wall, Block frame, Block glass, int every, int width) {
+    public static Pattern holes(Block wall, Block frame, Block glass, int every, int width) {
         return (b, u, floor, fy, tall, corner, second) -> {
             int m = Math.floorMod(u, every);
             boolean window = !corner && m >= 1 && m <= width;
@@ -80,7 +80,7 @@ final class Facades {
     }
 
     /** Upright fins with glass set back between them. */
-    static Pattern fins(Block fin, Block slab, Block glass, int every) {
+    public static Pattern fins(Block fin, Block slab, Block glass, int every) {
         return (b, u, floor, fy, tall, corner, second) -> {
             boolean post = corner || Math.floorMod(u, every) == 0;
             if (second) {
@@ -91,7 +91,7 @@ final class Facades {
     }
 
     /** Heavy brick piers, stone lintels, windows set back behind sills. */
-    static Pattern store(Block brick, Block stone, Block glass) {
+    public static Pattern store(Block brick, Block stone, Block glass) {
         return (b, u, floor, fy, tall, corner, second) -> {
             int m = Math.floorMod(u, 6);
             boolean pier = corner || m == 0;
@@ -106,11 +106,11 @@ final class Facades {
         };
     }
 
-    static Style style(Pattern pattern, Pattern shop, Block trim, Block floor, Block core) {
+    public static Style style(Pattern pattern, Pattern shop, Block trim, Block floor, Block core) {
         return new Style(pattern, shop, false, trim, floor, core);
     }
 
-    static Style deep(Pattern pattern, Pattern shop, Block trim, Block floor, Block core) {
+    public static Style deep(Pattern pattern, Pattern shop, Block trim, Block floor, Block core) {
         return new Style(pattern, shop, true, trim, floor, core);
     }
 }

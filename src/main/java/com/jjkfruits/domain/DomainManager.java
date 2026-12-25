@@ -7,7 +7,9 @@ import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.network.DomainStatePayload;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -198,9 +200,11 @@ public final class DomainManager {
         FX.burst(level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFF), c, 3, 1.0, 0);
         FX.shakeAround(level, c, 48, 1.0F, 20);
         if (winner == null) {
-            FX.explode(level, FX.dust(existing.owner.color, 3.0F), c, 120, 1.2);
-            FX.explode(level, FX.dust(incoming.owner.color, 3.0F), c, 120, 1.2);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.5F);
+            FX.explode(level, FX.dust(existing.owner.color, 3.0F), c, 50, 1.2);
+            FX.explode(level, FX.dust(incoming.owner.color, 3.0F), c, 50, 1.2);
+            Vfx.burst(level, c, 6.0F, existing.owner.color, 12);
+            Vfx.burst(level, c, 5.0F, incoming.owner.color, 14);
+            level.playSound(null, c.x, c.y, c.z, ModSounds.DOMAIN_BREAK, SoundSource.PLAYERS, 3.0F, 0.8F);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
             FX.flashAround(level, c, 48, 0xFFFFFF, 0.8F, 12);
         } else {
@@ -210,7 +214,8 @@ public final class DomainManager {
             FX.burst(level, ParticleTypes.CRIT, c, 60, 1.5, 0.6);
             FX.implode(level, FX.dust(winner.owner.color, 2.0F), c, 6.0, 120);
             FX.sphere(level, FX.dust(winner.owner.color, 1.8F), c, 3.0, 90, false);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.4F);
+            level.playSound(null, c.x, c.y, c.z, ModSounds.DOMAIN_BREAK, SoundSource.PLAYERS, 3.0F, 0.9F);
+            Vfx.burst(level, c, 6.0F, winner.owner.color, 12);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.6F, 0.8F);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2.0F, 0.6F);
             FX.flashAround(level, c, 48, winner.owner.color, 0.7F, 14);
@@ -274,9 +279,8 @@ public final class DomainManager {
         FX.implode(level, FX.dust(color, 1.8F), mid, Math.max(r * 0.8, 3.0), byCaster ? 140 : 80);
         FX.ring(level, FX.dust(color, 2.2F), base.add(0, 0.3, 0), Math.max(r - 1.5, 2.0), 90);
         FX.burst(level, ParticleTypes.END_ROD, mid, 40, r * 0.3, 0.05);
-        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.6F);
-        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 3.0F, 0.6F);
-        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 2.0F, 0.7F);
+        FX.sound(level, mid, ModSounds.DOMAIN_BREAK, 3.0F, 1.0F);
+        Vfx.wave(level, base, (float) Math.min(r, 18.0) + 2.0F, color, 16);
         if (byCaster) {
             level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 3.0F, 0.5F);
             FX.flashAround(level, mid, r + 16, color, 0.45F, 10);

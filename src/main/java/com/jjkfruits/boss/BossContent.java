@@ -19,6 +19,10 @@ public final class BossContent {
     public static final DeferredHolder<EntityType<?>, EntityType<Nui>> NUI = ENTITIES.registerEntityType(
         "nui", Nui::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.8F).eyeHeight(2.5F).noLootTable().noSave().clientTrackingRange(10));
 
+    /** Everybody of the tales; who it is, is a synced {@link Role}. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Duelist>> DUELIST = ENTITIES.registerEntityType(
+        "duelist", Duelist::new, MobCategory.MONSTER, b -> b.sized(0.7F, 1.95F).eyeHeight(1.7F).noLootTable().noSave().noSummon().clientTrackingRange(10));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Ember>> EMBER = ENTITIES.registerEntityType(
         "suzugama_ember", Ember::new, MobCategory.MISC, b -> b.sized(0.5F, 0.5F).noLootTable().noSave().noSummon().fireImmune().clientTrackingRange(5).updateInterval(5));
     public static final DeferredHolder<EntityType<?>, EntityType<NuiDecoy>> NUI_DECOY = ENTITIES.registerEntityType(
@@ -36,6 +40,7 @@ public final class BossContent {
         modBus.addListener(EntityAttributeCreationEvent.class, e -> {
             e.put(SUZUGAMA.get(), TalkingBoss.createAttributes(320.0, 0.26, 8.0).build());
             e.put(NUI.get(), TalkingBoss.createAttributes(300.0, 0.29, 3.0).build());
+            e.put(DUELIST.get(), TalkingBoss.createAttributes(300.0, 0.31, 4.0).build());
             e.put(NUI_DECOY.get(), TalkingBoss.createAttributes(20.0, 0.27, 0.0).build());
         });
         // Never blocks anything: it only lets a boss see a technique coming.

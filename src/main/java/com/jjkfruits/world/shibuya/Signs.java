@@ -5,16 +5,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** Shop signs and video walls. The marks on them are made up and mean nothing. */
-final class Signs {
+public final class Signs {
     /** A picture: the block at column u, row v (from the bottom) of a w x h wall. */
-    interface Picture {
+    public interface Picture {
         Block at(int u, int v, int w, int h);
     }
 
     /** Background, mark, border. At least one of them shines. */
     private static final Block[][] COLOURS = {
         {Blocks.RED_CONCRETE, Blocks.SEA_LANTERN, Blocks.WHITE_CONCRETE},
-        {Blocks.OCHRE_FROGLIGHT, Blocks.BLACK_CONCRETE, Blocks.RED_CONCRETE},
+        {Blocks.OCHRE_FROGLIGHT, Blocks.PURPLE_CONCRETE, Blocks.ORANGE_CONCRETE},
         {Blocks.BLUE_CONCRETE, Blocks.OCHRE_FROGLIGHT, Blocks.LIGHT_BLUE_CONCRETE},
         {Blocks.PEARLESCENT_FROGLIGHT, Blocks.MAGENTA_CONCRETE, Blocks.PURPLE_CONCRETE},
         {Blocks.BLACK_CONCRETE, Blocks.SHROOMLIGHT, Blocks.ORANGE_CONCRETE},
@@ -31,7 +31,7 @@ final class Signs {
     }
 
     /** A sign standing out from a wall: (x, z) is the first cell in front of the wall. */
-    static void blade(Pen p, int x, int z, Direction out, int y, int w, int h, int seed) {
+    public static void blade(Pen p, int x, int z, Direction out, int y, int w, int h, int seed) {
         Block[] col = Pen.pick(Pen.hash(seed, 1, 2), COLOURS);
         for (int u = 0; u < w; u++) {
             for (int v = 0; v < h; v++) {
@@ -41,7 +41,7 @@ final class Signs {
     }
 
     /** A flat sign: starts at (x, y, z) and runs along the given side. */
-    static void board(Pen p, int x, int y, int z, Direction along, int w, int h, int seed) {
+    public static void board(Pen p, int x, int y, int z, Direction along, int w, int h, int seed) {
         Block[] col = Pen.pick(Pen.hash(seed, 3, 4), COLOURS);
         for (int u = 0; u < w; u++) {
             for (int v = 0; v < h; v++) {
@@ -51,7 +51,7 @@ final class Signs {
     }
 
     /** One cell of a long flat sign; used where the wall it hangs on is stepped. */
-    static Block strip(int u, int w, int h, int seed, int v) {
+    public static Block strip(int u, int w, int h, int seed, int v) {
         return cell(Pen.pick(Pen.hash(seed, 3, 4), COLOURS), u, v, w, h, seed);
     }
 
@@ -89,7 +89,8 @@ final class Signs {
     /** A made-up symbol, mirrored left to right. */
     private static boolean mark(int seed, int a, int b, int size) {
         int h = Pen.hash(seed, 9, 9);
-        boolean bit = (h >> (a * size + b) & 1) == 1;
+        // small marks never become a cross: with both corners empty the first one is filled
+        boolean bit = (h >> (a * size + b) & 1) == 1 || size == 3 && a == 0 && b == 0 && (h & 5) == 0;
         // a stem or a bar keeps the symbol in one piece
         return bit || (h >> 20 & 1) == 0 && a == size / 2 || (h >> 20 & 1) == 1 && b == size / 2;
     }
@@ -98,7 +99,7 @@ final class Signs {
      * A video wall on a flat facade that looks north or south: the picture in lights and concrete, tinted glass of the same
      * colours before it, a black frame. z is the first cell in front of the facade.
      */
-    static void screen(Pen p, int x, int y, int z, Direction along, Direction out, int w, int h, Picture picture) {
+    public static void screen(Pen p, int x, int y, int z, Direction along, Direction out, int w, int h, Picture picture) {
         for (int u = -1; u <= w; u++) {
             for (int v = -1; v <= h; v++) {
                 int bx = x + along.getStepX() * u;
@@ -127,7 +128,7 @@ final class Signs {
     }
 
     /** A red sun over waves. */
-    static Block tide(int u, int v, int w, int h) {
+    public static Block tide(int u, int v, int w, int h) {
         double x = u - w * 0.62;
         double y = v - h * 0.66;
         double wave = h * 0.36 + Math.sin(u * 0.55) * 1.6 + Math.sin(u * 0.23 + 1) * 1.4;
@@ -149,7 +150,7 @@ final class Signs {
     }
 
     /** A huge slit eye in a whirl of colour. */
-    static Block eye(int u, int v, int w, int h) {
+    public static Block eye(int u, int v, int w, int h) {
         double x = (u - (w - 1) / 2.0) / (w / 2.0);
         double y = (v - (h - 1) / 2.0) / (w / 2.0);
         double lid = 0.68 * (1 - x * x);
@@ -166,7 +167,7 @@ final class Signs {
     }
 
     /** Coloured bars like music. */
-    static Block bars(int u, int v, int w, int h) {
+    public static Block bars(int u, int v, int w, int h) {
         double top = h * (0.35 + 0.3 * Math.sin(u / 2 * 0.9) + 0.2 * Math.sin(u / 2 * 2.3 + 1));
         if (u % 2 == 1 && w > 12 && u % 4 == 3 || v > top) {
             return v > h - 3 && u > w / 2 ? Blocks.PINK_STAINED_GLASS : Blocks.BLACK_STAINED_GLASS;
@@ -175,7 +176,7 @@ final class Signs {
     }
 
     /** Two carp circling. */
-    static Block carp(int u, int v, int w, int h) {
+    public static Block carp(int u, int v, int w, int h) {
         double x = u - (w - 1) / 2.0;
         double y = v - (h - 1) / 2.0;
         double r = Math.hypot(x, y) / (Math.min(w, h) / 2.0);

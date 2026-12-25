@@ -1,0 +1,70 @@
+{
+  "id": "empty_throne",
+  "title": "The Empty Throne",
+  "text": "The Hollow King has stopped hiding. Names vanish street by street, even yours feels thin. Everybody who joined you stands together for one last fight, and Yuno has an idea.",
+  "after": "They wrote him down: his name, and every cruel thing he did, so nobody has to forget to feel safe. The city woke up knowing itself. Tetsu baked for all of them. Roku told a joke, Yuno laughed, and this time she really did understand it.",
+  "scenes": [
+    { "goal": "Call everybody together", "hint": "Gather at the academy and hear the plan.", "site": "campus", "spot": "ring", "type": "talk", "cast": ["tetsu", "koyomi", "yuno"],
+      "open": [["@Itsuki", "Half the city is blank. I am writing on my sleeve what I am called."],
+        ["tetsu", "Then we go now, and we go fed. Take two."],
+        ["tetsu", "I saw it from the bakery roof. A black hall, rising where Shibuya ends."],
+        ["koyomi", "The torn day said all agreed to forget him. So the answer is in that day."],
+        ["yuno", "He wants to be remembered, right? So what was HE called?"],
+        ["tetsu", "Good question. I asked the whole queue. Not a crumb."]],
+      "close": [["koyomi", "Somebody did. Before agreeing to forget, somebody has to know."],
+        ["yuno", "I'm going to look. Grown-ups can do the hitting."]]
+    },
+    { "goal": "Break the King's vanguard", "hint": "Beat his soldiers at the crossing.", "site": "shibuya", "spot": "crossing", "type": "fight", "cast": ["haru"], "allies": ["beni", "tetsu"], "waves": [["4", "4", "4", "4"], ["4", "4", "3", "3"], ["3", "3", "2", "2"], ["2", "2"]],
+      "open": [["beni", "He took the noise out of the whole city. Give it back to him in his face!"]],
+      "during": [["tetsu", "Down you go. There's nothing inside these but hunger."]],
+      "close": [["haru", "Crossing's clear! I've never been late for a war either."]]
+    },
+    { "goal": "Bring the nameless to safety", "hint": "Right-click the people lost in the ticket hall.", "site": "shibuya", "spot": "hall", "type": "rescue", "cast": ["roku"], "allies": ["haru"], "count": 5,
+      "open": [["roku", "I know how they feel. Tell them you can still be somebody's grandpa without it."]],
+      "close": [["@Little Girl", "What should I call you?"],
+        ["roku", "Six will do. It's what my friends use."]]
+    },
+    { "goal": "Search the oldest roots", "hint": "Help Yuno look for the King's name.", "site": "shrine", "spot": "tomb", "type": "talk", "cast": ["yuno", "koyomi", "sable"],
+      "open": [["yuno", "The tree is older than the forgetting. Trees don't agree to things."],
+        ["koyomi", "I will pin the lost day against the bark. Hold still, history."],
+        ["", "Scratched small under the moss, in a child's crooked letters, is one word."],
+        ["yuno", "It says Wendel. \"Wendel was here.\""],
+        ["sable", "That's it? A monster like that is called Wendel?"],
+        ["koyomi", "He was nine once. Most disasters were."]],
+      "close": [["yuno", "I'll keep it in my lantern till he can hear it. It has to be to his face."]]
+    },
+    { "goal": "Guard Yuno's lantern", "hint": "Keep the King's shadows away until Yuno is ready.", "site": "shinjuku", "spot": "avenue", "type": "survive", "allies": ["sable", "sora"], "seconds": 110,
+      "open": [["@The Hollow King", "What does the child carry? Bring it to me."],
+        ["sable", "Rule three still stands. Nobody lays a finger on that kid."]],
+      "during": [["sora", "They're dropping from above! I'll take the sky, you take the ground!"]],
+      "close": [["", "The lantern burns steady. Every name Yuno saved is glowing inside it."]]
+    },
+    { "goal": "Storm the throne road", "hint": "Fight your way to the foot of the throne.", "site": "shinjuku", "spot": "avenue", "type": "fight", "allies": ["nagi", "koyomi"], "waves": [["4", "4", "3"], ["3", "3", "2", "2"], ["3", "3", "2"], ["2", "1"]],
+      "open": [["nagi", "No more diving. Straight ahead."]],
+      "during": [["koyomi", "I have pinned the big one. Kindly make use of the time."]],
+      "close": [["nagi", "He is behind that door. He is alone. He always was."]]
+    },
+    { "goal": "Fight the Hollow King", "hint": "Beat the King. Stay together. He hits very hard.", "site": "shrine", "spot": "tomb", "type": "boss", "cast": ["yuno"], "allies": ["beni", "sable"], "foes": ["hollow_king"], "strong": true,
+      "open": [["hollow_king", "Kneel. I wear a thousand names, and yours will sit nicely at the front."],
+        ["beni", "I'm not scared of quiet any more. I've got all of them behind me!"],
+        ["hollow_king", "Behind you now. Inside my crown soon."]],
+      "close": [["", "The armour drops to one knee. The violet light will not go out."],
+        ["hollow_king", "I cannot end. Nobody remembers me, so there is nothing to bury."],
+        ["yuno", "I do. Your name is Wendel."],
+        ["hollow_king", "...Say it again."],
+        ["yuno", "Wendel. You were here. You did terrible things, and we'll remember those too."],
+        ["", "The stolen tags rain from his crown. What is left of him sighs, and stops."]]
+    },
+    { "goal": "Sit by the river", "hint": "One quiet evening with everybody. You earned it.", "site": "school", "spot": "bridge", "type": "talk", "cast": ["yuno", "roku", "sable"],
+      "open": [["sable", "My brother rang. First thing he said was his own name. Twice."],
+        ["roku", "Did one old man's name come home, little lamp?"],
+        ["yuno", "No. I looked in every corner. I'm sorry."],
+        ["roku", "Don't be. She chose it, I wore it forty years. That happened. Nobody can eat that."],
+        ["yuno", "I still want to call you something."],
+        ["roku", "Then choose. Careful, mind. I'll be keeping it."],
+        ["yuno", "Grandpa."]],
+      "close": [["", "For once the old man has no joke. He puts his straw hat on her head."],
+        ["", "Tetsu calls that supper is ready. Everybody sits, and everybody gets asked what they're called."]]
+    }
+  ]
+}

@@ -6,13 +6,13 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.domain.Domain;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.gojo.GojoTasks;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -71,9 +71,12 @@ public final class RedTask implements GojoTasks.Task {
         this.dir = caster.getLookAngle().normalize();
         this.pos = caster.getEyePosition().add(this.dir.scale(1.2)).add(0, -0.2, 0);
         this.startDomain = DomainManager.domainAt(level, this.pos);
-        FX.explode(level, FX.dust(FX.RED, 1.4F), this.pos, 25, 0.25);
-        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.6F);
-        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 1.0F, 1.4F);
+        FX.explode(level, FX.dust(FX.RED, 1.4F), this.pos, 10, 0.25);
+        if (maximum) {
+            FX.sound(level, this.pos, ModSounds.CHARGE, 1.5F, 2.0F); // two seconds of sound in the one second of charging
+        } else {
+            FX.sound(level, this.pos, ModSounds.RED, 1.6F, 1.0F);
+        }
     }
 
     @Override
@@ -87,16 +90,11 @@ public final class RedTask implements GojoTasks.Task {
             this.dir = this.caster.getLookAngle().normalize();
             this.pos = this.caster.getEyePosition().add(this.dir.scale(1.6)).add(0, -0.2, 0);
             double grow = 1.0 - this.charge / (double) MAX_CHARGE;
-            FX.sphere(this.level, FX.dust(FX.RED, 2.0F), this.pos, 0.3 + 0.9 * grow, 20, true);
-            FX.implode(this.level, FX.dust(0xFF7070, 0.9F), this.pos, 3.0, 8);
-            FX.ring(this.level, FX.dust(0xFFB0B0, 0.7F), this.pos, this.dir, 1.2 + grow, 16, this.charge * 0.5);
-            if (this.charge % 5 == 0) {
-                this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 0.6F + (float) grow);
-            }
+            Vfx.orb(this.level, this.pos, Vec3.ZERO, (float) (0.15 + 0.5 * grow), FX.RED, 4);
+            FX.implode(this.level, FX.dust(0xFF7070, 0.9F), this.pos, 3.0, 5);
             if (this.charge == 0) {
                 this.startDomain = DomainManager.domainAt(this.level, this.pos);
-                this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 2.0F, 0.4F);
-                this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.2F, 1.8F);
+                FX.sound(this.level, this.pos, ModSounds.RED, 2.4F, 0.75F);
                 FX.shakeAround(this.level, this.pos, 16, 0.5F, 6);
             }
             return true;
@@ -106,10 +104,9 @@ public final class RedTask implements GojoTasks.Task {
         BlockHitResult hit = this.level.clip(new ClipContext(this.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.caster));
         Vec3 end = hit.getType() == HitResult.Type.MISS ? next : hit.getLocation();
 
-        // trail
-        FX.line(this.level, FX.dust(FX.RED, (float) (1.8 * this.size)), this.pos, end, 0.35);
-        FX.sphere(this.level, FX.dust(0xFF6060, (float) (1.2 * this.size)), end, 0.5 * this.size, (int) (8 * this.size * this.size), true);
-        FX.ring(this.level, FX.dust(0xFF9090, 0.6F), end, this.dir, 0.8 * this.size, (int) (10 * this.size), this.age * 0.8);
+        // the orb draws its own tail; a few sparks stay behind
+        Vfx.orb(this.level, this.pos, end.subtract(this.pos), (float) (0.55 * this.size), FX.RED, 3);
+        FX.line(this.level, FX.dust(FX.RED, (float) (1.2 * this.size)), this.pos, end, 0.9);
 
         if (DomainManager.domainAt(this.level, end) != this.startDomain) {
             explode(this.pos);
@@ -160,18 +157,13 @@ public final class RedTask implements GojoTasks.Task {
             e.setDeltaMovement(e.getDeltaMovement().add(push));
             e.hurtMarked = true;
         }
-        FX.explode(this.level, FX.dust(FX.RED, 3.0F), c, (int) (90 * this.size), 1.1 * this.size);
-        FX.explode(this.level, FX.dust(0xFFB0B0, 1.5F), c, (int) (50 * this.size), 0.7 * this.size);
-        FX.sphere(this.level, FX.dust(FX.RED, 2.0F), c, 2.5 * this.size, (int) (60 * this.size), false);
-        FX.ring(this.level, FX.dust(0xFF5050, 1.5F), c, 4.0 * this.size, (int) (48 * this.size));
-        if (this.maximum) {
-            FX.ring(this.level, FX.dust(0xFF2020, 2.0F), c, this.blastRadius, 90);
-            FX.burst(this.level, ParticleTypes.EXPLOSION_EMITTER, c, 3, 2.0, 0);
-        }
-        FX.burst(this.level, ParticleTypes.EXPLOSION_EMITTER, c, 1, 0, 0);
-        FX.burst(this.level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFF3030), c, 2, 0.2, 0);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 3.0F, 1.2F);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.5F, 1.5F);
+        FX.explode(this.level, FX.dust(FX.RED, 3.0F), c, (int) (30 * this.size), 1.1 * this.size);
+        // burst and wave reach exactly as far as the blast
+        Vfx.burst(this.level, c, (float) this.blastRadius, FX.RED, this.maximum ? 14 : 10);
+        Vfx.wave(this.level, c, (float) this.blastRadius, FX.RED, this.maximum ? 16 : 12);
+        FX.burst(this.level, ParticleTypes.EXPLOSION, c, (int) (4 * this.size), 1.0 * this.size, 0);
+        FX.sound(this.level, c, ModSounds.BURST, 3.0F, this.maximum ? 0.75F : 1.0F);
+        FX.sound(this.level, c, ModSounds.IMPACT_HEAVY, 2.5F, 1.1F);
         FX.shakeAround(this.level, c, 30 * this.size, (float) (0.8 * this.size), 12);
         FX.flashAround(this.level, c, 20 * this.size, 0xFF2020, 0.35F, 8);
     }

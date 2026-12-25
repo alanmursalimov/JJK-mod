@@ -1,10 +1,14 @@
 package com.jjkfruits.world;
 
+import java.util.Arrays;
+import java.util.Comparator;
+
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.CursedEvents;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.domain.HandSign;
 import com.jjkfruits.quest.QuestData;
+import com.jjkfruits.story.TaleRunner;
 import com.jjkfruits.quest.Quests;
 import com.jjkfruits.registry.ModAttachments;
 import com.jjkfruits.sukuna.trial.SukunaTrial;
@@ -25,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** The guide book's journeys: to the academy, to Shibuya, and back to where the player came from. */
+/** Journeys to the sites, by guide book or in a story, and back to where the player came from. */
 public final class SiteTravel {
     /** Nobody slips out of a fight. */
     private static final int FIGHT_TICKS = 100;
@@ -55,22 +59,33 @@ public final class SiteTravel {
                 if (!CursedData.get(player).isSorcerer() || site != Site.CAMPUS && !QuestData.get(player).done.contains(Quests.AWAKENING)) {
                     player.sendOverlayMessage(Component.translatable("message.jjkfruits.travel_locked").withStyle(ChatFormatting.GRAY));
                 } else if (ready(player)) {
-                    if (!away) {
-                        player.setData(ModAttachments.CAME_FROM.get(),
-                            new TrialData(true, player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
-                    }
-                    ServerLevel level = player.level().getServer().getLevel(Site.LEVEL);
-                    if (level != null) {
-                        arrive(player, level, site.arrival(), site.arrivalYaw());
-                        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false)); // the plaza may be a hole right now
-                    }
+                    TaleRunner.left(player.getUUID());
+                    place(player, site, site.arrival(), site.arrivalYaw());
                 }
                 return;
             }
         }
     }
 
-    private static boolean ready(ServerPlayer p) {
+    /**
+     * Brings a player from any dimension to a point (world coordinates) of a site, and remembers the way back. Checks
+     * nothing: ask {@link #ready} first, or the way back may lead into a domain or the mindscape.
+     */
+    public static void place(ServerPlayer player, Site site, Vec3 at, float yaw) {
+        ServerLevel level = player.level().getServer().getLevel(Site.LEVEL);
+        if (level == null) {
+            return;
+        }
+        if (player.level() != level) {
+            player.setData(ModAttachments.CAME_FROM.get(),
+                new TrialData(true, player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
+        }
+        arrive(player, level, at, yaw);
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false)); // there may be a hole right now
+    }
+
+    /** May this player leave now? If not, they are told so. */
+    public static boolean ready(ServerPlayer p) {
         boolean ok = !SukunaTrial.inTrial(p) && DomainManager.trappingDomain(p) == null && !DomainManager.isParalyzed(p) && !HandSign.isForming(p)
             && !CursedEvents.fought(p, FIGHT_TICKS);
         if (!ok) {
@@ -106,7 +121,7 @@ public final class SiteTravel {
         if (site != null && p.getY() > Site.BASE_Y - 8 && !walled) {
             return;
         }
-        Site near = site != null ? site : p.getX() < Site.SHIBUYA.x0 / 2.0 ? Site.CAMPUS : Site.SHIBUYA;
+        Site near = Arrays.stream(Site.values()).min(Comparator.comparingDouble(s -> s.distance(p.getX(), p.getZ()))).orElseThrow();
         Vec3 to = near.arrival();
         p.stopRiding();
         p.teleportTo(to.x, to.y, to.z);

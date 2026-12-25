@@ -4,13 +4,14 @@ import java.util.List;
 
 import com.jjkfruits.chars.jogo.JogoTasks;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -40,10 +41,11 @@ public final class FireBreathTask implements JogoTasks.Task {
         Vec3 eye = this.caster.getEyePosition().add(0, -0.15, 0);
         Vec3 dir = this.caster.getLookAngle().normalize();
 
+        if (this.age % 2 == 1) { // the jet, drawn again every two ticks along the look, as long as it burns
+            Vfx.beam(this.level, eye.add(dir.scale(0.9)).add(0, -0.3, 0), eye.add(dir.scale(REACH)), 0.35F, Sorcerer.JOGO.color, 3);
+        }
         for (int i = 1; i <= 6; i++) {
-            Vec3 p = eye.add(dir.scale(i * 0.95));
-            FX.burst(this.level, ParticleTypes.FLAME, p, 3, 0.12 + 0.05 * i, 0.03);
-            FX.burst(this.level, ParticleTypes.SMALL_FLAME, p, 2, 0.1 + 0.04 * i, 0.04);
+            FX.burst(this.level, ParticleTypes.FLAME, eye.add(dir.scale(i * 0.95)), 2, 0.12 + 0.05 * i, 0.03);
         }
 
         List<LivingEntity> near = this.level.getEntitiesOfClass(LivingEntity.class,
@@ -61,7 +63,7 @@ public final class FireBreathTask implements JogoTasks.Task {
             }
         }
         if (this.age % 10 == 1) {
-            this.level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 1.2F, 0.8F);
+            FX.sound(this.level, eye, ModSounds.FIRE, 1.0F, 1.1F);
         }
         return true;
     }

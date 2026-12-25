@@ -12,7 +12,9 @@ import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.gojo.GojoTasks;
 import com.jjkfruits.mixin.BlockDisplayAccessor;
 import com.jjkfruits.mixin.DisplayAccessor;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -100,8 +102,8 @@ public final class BlueTask implements GojoTasks.Task {
         this.maximumOutput = maximumOutput;
         this.scale = maximumOutput ? 1.6 : 1.0;
         this.startDomain = DomainManager.domainAt(level, center);
-        level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.8F);
-        level.playSound(null, center.x, center.y, center.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.6F, 2.0F);
+        FX.sound(level, center, ModSounds.BLUE, 1.8F, maximumOutput ? 0.85F : 1.0F);
+        Vfx.burst(level, center, (float) (1.6 * this.scale), FX.GOJO_BLUE, 6);
     }
 
     @Override
@@ -152,15 +154,12 @@ public final class BlueTask implements GojoTasks.Task {
 
     private void visuals() {
         double pulse = 0.9 + 0.15 * Math.sin(this.age * 0.6);
-        double r = 0.8 * this.scale * pulse;
-        FX.sphere(this.level, FX.dust(FX.GOJO_BLUE, 2.2F), this.center, r, 18, true);
-        FX.sphere(this.level, FX.dust(FX.LIGHT_BLUE, 1.0F), this.center, r * 0.5, 6, true);
-        FX.point(this.level, FX.dust(FX.WHITE, 1.5F), this.center);
-        // swirling rings and inward-flowing streams
-        FX.ring(this.level, FX.dust(FX.LIGHT_BLUE, 0.8F), this.center, new Vec3(Math.sin(this.age * 0.2), 1, Math.cos(this.age * 0.2)), 1.6 * this.scale, 14, this.age * 0.3);
-        FX.ring(this.level, FX.dust(FX.GOJO_BLUE, 0.8F), this.center, new Vec3(1, Math.sin(this.age * 0.15), 0), 2.2 * this.scale, 18, -this.age * 0.25);
-        FX.implode(this.level, FX.dust(FX.GOJO_BLUE, 0.7F), this.center, PULL_RADIUS * this.scale * 0.6, 10);
-        FX.implode(this.level, ParticleTypes.PORTAL, this.center, 3.0 * this.scale, 6);
+        // sent every tick, so the drawn orb glides along with Blue
+        Vfx.orb(this.level, this.center, this.center.subtract(this.lastCenter), (float) (0.95 * this.scale * pulse), FX.GOJO_BLUE, 4);
+        // a swirling ring and inward-flowing streams
+        FX.ring(this.level, FX.dust(FX.LIGHT_BLUE, 0.8F), this.center, new Vec3(Math.sin(this.age * 0.2), 1, Math.cos(this.age * 0.2)), 2.0 * this.scale, 8, this.age * 0.3);
+        FX.implode(this.level, FX.dust(FX.GOJO_BLUE, 0.7F), this.center, PULL_RADIUS * this.scale, 10); // from as far as it pulls
+        FX.implode(this.level, ParticleTypes.PORTAL, this.center, 3.0 * this.scale, 3);
     }
 
     private void pullEntities() {
@@ -294,8 +293,9 @@ public final class BlueTask implements GojoTasks.Task {
         }
         this.flying.clear();
         this.collected.clear();
-        FX.explode(this.level, FX.dust(FX.LIGHT_BLUE, 1.2F), this.center, 40, 0.5);
-        FX.burst(this.level, ParticleTypes.REVERSE_PORTAL, this.center, 30, 0.6, 0.1);
-        this.level.playSound(null, this.center.x, this.center.y, this.center.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 1.6F);
+        FX.explode(this.level, FX.dust(FX.LIGHT_BLUE, 1.2F), this.center, 14, 0.5);
+        Vfx.burst(this.level, this.center, (float) (2.6 * this.scale), FX.GOJO_BLUE, 9);
+        FX.burst(this.level, ParticleTypes.REVERSE_PORTAL, this.center, 12, 0.6, 0.1);
+        FX.sound(this.level, this.center, ModSounds.BURST, 1.2F, 1.4F);
     }
 }

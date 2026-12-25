@@ -23,7 +23,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * TESTING ONLY (operators): /jjk give|remove|energy|cooldowns|list, plus /jjk quest (see quest.QuestCommands).
+ * For operators: /jjk give|remove|energy|cooldowns (config testCommands) and list, plus /jjk quest (see quest.QuestCommands).
  */
 public final class TestCommands {
     private TestCommands() {
@@ -33,22 +33,27 @@ public final class TestCommands {
         gameBus.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(
             Commands.literal("jjk")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("give")
+                .then(Commands.literal("give").requires(TestCommands::on)
                     .then(fruitArg(true)
                         .executes(ctx -> give(ctx, self(ctx)))
                         .then(Commands.argument("targets", EntityArgument.players())
                             .executes(ctx -> give(ctx, EntityArgument.getPlayers(ctx, "targets"))))))
-                .then(Commands.literal("remove")
+                .then(Commands.literal("remove").requires(TestCommands::on)
                     .then(fruitArg(true)
                         .executes(ctx -> remove(ctx, self(ctx)))
                         .then(Commands.argument("targets", EntityArgument.players())
                             .executes(ctx -> remove(ctx, EntityArgument.getPlayers(ctx, "targets"))))))
-                .then(Commands.literal("energy")
+                .then(Commands.literal("energy").requires(TestCommands::on)
                     .executes(ctx -> energy(ctx, -1))
                     .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
                         .executes(ctx -> energy(ctx, FloatArgumentType.getFloat(ctx, "amount")))))
-                .then(Commands.literal("cooldowns").executes(TestCommands::cooldowns))
+                .then(Commands.literal("cooldowns").requires(TestCommands::on).executes(TestCommands::cooldowns))
                 .then(Commands.literal("list").executes(TestCommands::list))));
+    }
+
+    /** Asked when a command is used: the config is not there yet when they are registered. */
+    private static boolean on(CommandSourceStack source) {
+        return JJKConfig.testCommands();
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> fruitArg(boolean allowAll) {

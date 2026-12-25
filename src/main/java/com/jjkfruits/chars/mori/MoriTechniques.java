@@ -11,6 +11,8 @@ import com.jjkfruits.core.Techniques;
 import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.curse.CurseGrade;
 import com.jjkfruits.gojo.Aim;
+import com.jjkfruits.registry.ModSounds;
+import com.jjkfruits.util.FX;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -158,7 +160,7 @@ public final class MoriTechniques {
         }
         InkFxPayload.send(player.level(), InkFxPayload.Kind.STROKE, player, player, from, dir, List.of());
         player.level().playSound(null, player.blockPosition(), SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 2.0F, 0.5F);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 1.0F, 0.8F);
+        FX.sound(player.level(), from, ModSounds.WHOOSH, 1.0F, 0.7F);
         MoriTasks.add(new MoriTasks.Stroke(player, path));
         return true;
     }

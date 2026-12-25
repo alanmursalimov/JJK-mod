@@ -1,5 +1,7 @@
 package com.jjkfruits.world.shibuya;
 
+import java.util.Map;
+
 import com.jjkfruits.world.Blueprint;
 import com.jjkfruits.world.Canvas;
 
@@ -36,6 +38,11 @@ public final class ShibuyaBlueprint implements Blueprint {
     @Override
     public float arrivalYaw() {
         return 146;
+    }
+
+    @Override
+    public Map<String, Vec3> spots() {
+        return Map.of("crossing", new Vec3(100.5, Pen.STREET + 1, 100.5), "hall", new Vec3(118.5, 15, 129.5));
     }
 
     private static void furniture(Pen p) {
@@ -179,21 +186,22 @@ public final class ShibuyaBlueprint implements Blueprint {
         }
     }
 
-    /** A black curtain in folds around the whole district, up to the top. */
-    private static void veil(Pen p) {
-        for (int i = 0; i < SIZE; i++) {
+    /** A black curtain in folds around a whole square district, up to the top. */
+    public static void veil(Pen p) {
+        int size = p.c.sx;
+        for (int i = 0; i < size; i++) {
             int fold = (int) Math.round(1.6 + Math.sin(i * 0.52) + 0.6 * Math.sin(i * 0.19 + 2));
             for (int d = 0; d < 4; d++) {
                 if (d > 0 && d > fold) {
                     continue;
                 }
-                for (int y = d == 0 ? 0 : Pen.STREET - 3; y < HEIGHT; y++) {
+                for (int y = d == 0 ? 0 : Pen.STREET - 3; y < p.c.sy; y++) {
                     int h = Pen.hash(i, y / 7, d) % 23;
                     Block b = h == 0 ? Blocks.OBSIDIAN : h == 1 ? Blocks.COAL_BLOCK : d == fold && d > 0 ? Blocks.BLACKSTONE : Blocks.BLACK_CONCRETE;
                     p.set(i, y, d, b);
-                    p.set(i, y, SIZE - 1 - d, b);
+                    p.set(i, y, size - 1 - d, b);
                     p.set(d, y, i, b);
-                    p.set(SIZE - 1 - d, y, i, b);
+                    p.set(size - 1 - d, y, i, b);
                 }
             }
         }

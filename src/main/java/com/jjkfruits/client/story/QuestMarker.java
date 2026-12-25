@@ -15,6 +15,7 @@ import com.jjkfruits.JJKFruits;
 import com.jjkfruits.client.JJKClient;
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.JJKConfig;
+import com.jjkfruits.boss.TalkingBoss;
 import com.jjkfruits.curse.CurseBase;
 import com.jjkfruits.curse.CurseGrade;
 import com.jjkfruits.quest.Quest;
@@ -26,6 +27,7 @@ import com.jjkfruits.story.Missions;
 import com.jjkfruits.story.Person;
 import com.jjkfruits.story.StoryPerson;
 import com.jjkfruits.sukuna.trial.SukunaTrial;
+import com.jjkfruits.story.Tale;
 import com.jjkfruits.world.Site;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -198,6 +200,19 @@ public final class QuestMarker {
         int missing = quest.objectives().get(i).count() - data.progress(quest, i);
         int fingers = player.getInventory().countItem(StoryContent.KINGS_RELIC.get());
         Target target = null;
+        Tale tale = Tale.of(quest.id());
+        if (tale != null) {
+            Tale.Scene scene = tale.scenes().get(i);
+            Vec3 spot = scene.site().spot(scene.spot());
+            boolean there = Site.at(player.level(), player.getX(), player.getZ()) == scene.site() && player.position().closerThan(spot, 90);
+            if (there) {
+                target = nearest(player, e -> e instanceof StoryPerson p ? p.who() == Person.CIVILIAN
+                    : e instanceof CurseBase c && !c.isBound() && !(e instanceof TalkingBoss b && b.isWaiting()));
+                target = target != null ? target : new Target(null, spot, quest.title());
+            }
+            return new View(quest, i, data.progress(quest, i), there ? Component.literal(scene.hint())
+                : Component.translatable("hint.jjkfruits.tale", StoryClient.GUIDE.getTranslatedKeyMessage()), target, index, count);
+        }
         String hint = key.startsWith("use_") ? "use" : key;
         Site here = Site.at(player.level(), player.getX(), player.getZ());
         Site goal = switch (key) {

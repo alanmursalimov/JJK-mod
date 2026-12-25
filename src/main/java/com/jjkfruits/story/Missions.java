@@ -131,19 +131,28 @@ public final class Missions {
         bus.addListener(LevelTickEvent.Post.class, e -> {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == Site.LEVEL) {
                 for (Site site : Site.values()) {
+                    TaleRunner.tick(level, site);
                     tick(level, site);
                 }
             }
         });
-        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> Dialogue.forget(e.getEntity().getUUID()));
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> {
+            Dialogue.forget(e.getEntity().getUUID());
+            TaleRunner.left(e.getEntity().getUUID());
+        });
         bus.addListener(ServerStoppedEvent.class, e -> {
             RUNNING.clear();
             REST.clear();
+            TaleRunner.clear();
         });
     }
 
     /** The city is not rebuilt under a running mission. */
     public static boolean isRunning(Site site) {
+        return hasMission(site) || TaleRunner.isRunning(site);
+    }
+
+    static boolean hasMission(Site site) {
         return RUNNING.containsKey(site);
     }
 
@@ -183,6 +192,9 @@ public final class Missions {
     private static void tick(ServerLevel level, Site site) {
         Mission m = RUNNING.get(site);
         if (m == null) {
+            if (TaleRunner.occupies(level, site)) {
+                return; // one story at a time
+            }
             int rest = REST.merge(site, -1, Integer::sum);
             if (rest <= 0 && level.getGameTime() % 20 == 0) {
                 REST.put(site, 0);
@@ -431,6 +443,9 @@ public final class Missions {
             Dialogue.open(player, person, person.who().color, Talks.first(player, person.who()));
             return;
         }
+        if (TaleRunner.rescued(person)) {
+            return;
+        }
         Mission m = RUNNING.get(Site.SHIBUYA);
         if (m != null && m.stage == Stage.RESCUE && m.mobs.remove(person) && player.level() instanceof ServerLevel level) {
             Speech.say(person, person.who().color, "civilian." + (1 + m.mobs.stream().filter(StoryPerson.class::isInstance).count()), 24);
@@ -448,6 +463,10 @@ public final class Missions {
     static void startExam(ServerPlayer player) {
         ServerLevel level = player.level();
         if (level.dimension() != Site.LEVEL || !open(player, Stage.EXAM)) {
+            return;
+        }
+        if (TaleRunner.occupies(level, Site.CAMPUS)) {
+            player.sendOverlayMessage(Component.translatable("message.jjkfruits.tale_busy").withStyle(ChatFormatting.GRAY));
             return;
         }
         boolean running = RUNNING.containsKey(Site.CAMPUS);
@@ -531,7 +550,7 @@ public final class Missions {
     }
 
     /** Harder the higher {@code percent} is. */
-    private static CurseGrade pick(RandomSource random, int percent) {
+    static CurseGrade pick(RandomSource random, int percent) {
         return random.nextInt(100) < 15 + percent / 2 ? CurseGrade.THREE : CurseGrade.FOUR;
     }
 
@@ -550,7 +569,7 @@ public final class Missions {
         level.addFreshEntity(boss);
     }
 
-    private static @Nullable Mob place(ServerLevel level, EntityType<? extends Mob> type, Vec3 near, double spread) {
+    static @Nullable Mob place(ServerLevel level, EntityType<? extends Mob> type, Vec3 near, double spread) {
         Mob mob = type.create(level, EntitySpawnReason.EVENT);
         if (mob == null) {
             return null;
@@ -568,7 +587,7 @@ public final class Missions {
     }
 
     /** Free ground near a point, also in a city full of holes; the point itself when there is none. */
-    private static Vec3 free(ServerLevel level, Entity e, Vec3 near, double spread) {
+    static Vec3 free(ServerLevel level, Entity e, Vec3 near, double spread) {
         RandomSource random = level.getRandom();
         for (int i = 0; i < 60; i++) {
             double r = spread * Math.sqrt(random.nextDouble()) + i * 0.1;

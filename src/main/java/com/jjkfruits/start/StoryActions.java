@@ -30,7 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * What the start screen and guide book buttons do. Runs on the server and trusts nothing the client sends.
  * Actions: choose (human|sorcerer), enrol, guide, start (quest id), abandon (quest id), wager, mindscape,
- * travel (campus|shibuya|home), say (reply id, empty = walk away).
+ * enter (the running tale), travel (a site|home), say (reply id, empty = walk away).
  */
 public final class StoryActions {
     private StoryActions() {
@@ -67,6 +67,7 @@ public final class StoryActions {
                 }
             }
             case "wager" -> wager(player);
+            case "enter" -> com.jjkfruits.story.TaleRunner.enter(player);
             case "travel" -> com.jjkfruits.world.SiteTravel.travel(player, arg);
             case "say" -> com.jjkfruits.story.Dialogue.reply(player, arg);
             case "mindscape" -> RelicItem.tryTrial(player);

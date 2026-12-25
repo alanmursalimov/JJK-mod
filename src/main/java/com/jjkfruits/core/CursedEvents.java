@@ -10,11 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -146,8 +143,6 @@ public final class CursedEvents {
         CursedData.get(attacker).addEnergy(150.0F);
         ServerLevel level = (ServerLevel) attacker.level();
         FX.blackFlash(level, target.position().add(0, target.getBbHeight() * 0.6, 0));
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.6F);
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.2F, 0.6F);
         attacker.sendOverlayMessage(Component.translatable("message.jjkfruits.black_flash").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
     }
 }

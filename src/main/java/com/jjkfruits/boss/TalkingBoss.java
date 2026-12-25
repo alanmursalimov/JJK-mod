@@ -88,12 +88,14 @@ public abstract class TalkingBoss extends CurseBase {
     /** Game time at which the second phase began, 0 before it. A time, so that late arrivals see the same as everybody else. */
     private static final EntityDataAccessor<Long> DATA_PHASE2 = SynchedEntityData.defineId(TalkingBoss.class, EntityDataSerializers.LONG);
 
+    /** Stands and talks; on both sides, for the model and the music. */
+    private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(TalkingBoss.class, EntityDataSerializers.BOOLEAN);
+
     private final ServerBossEvent bossEvent;
     private final Set<UUID> fighters = new HashSet<>();
     private final Set<UUID> mourned = new HashSet<>();
-    private final int[] readyAt = new int[16];
+    private final int[] readyAt = new int[32];
 
-    private boolean waiting;
     private boolean mercy;
     private boolean finale;
     private boolean halfway;
@@ -188,25 +190,43 @@ public abstract class TalkingBoss extends CurseBase {
     /** Before adding it to the level: strength for this many players; {@code finale} is the harder second meeting. */
     public void prepare(int players, boolean finale) {
         this.finale = finale;
-        this.waiting = true;
+        this.entityData.set(DATA_WAITING, true);
         this.setStaged();
         AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
-        health.setBaseValue(health.getBaseValue() * (1.0 + 0.6 * (Math.max(1, players) - 1)) * (finale ? 1.3 : 1.0));
+        health.setBaseValue(health.getBaseValue() * (finale ? 1.3 : 1.0));
+        this.growFor(players);
         if (finale) {
             AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             speed.setBaseValue(speed.getBaseValue() * 1.12);
         }
+    }
+
+    /** More health for more players, all of it full. Once only. */
+    public void growFor(int players) {
+        AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+        health.setBaseValue(health.getBaseValue() * (1.0 + 0.6 * (Math.max(1, players) - 1)));
         this.setHealth(this.getMaxHealth());
+    }
+
+    /** Nobody runs at somebody who only talks. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !this.isWaiting() && super.canBeSeenAsEnemy();
     }
 
     /** Stands and talks, cannot be hurt, until {@link #startFight}. */
     public boolean isWaiting() {
-        return this.waiting;
+        return this.entityData.get(DATA_WAITING);
+    }
+
+    /** On both sides: a fight against it is on. */
+    public final boolean isFighting() {
+        return this.isAlive() && !this.isWaiting() && !this.isBound();
     }
 
     public void startFight() {
-        if (this.waiting) {
-            this.waiting = false;
+        if (this.isWaiting()) {
+            this.entityData.set(DATA_WAITING, false);
             this.pause = 30;
         }
     }
@@ -222,6 +242,7 @@ public abstract class TalkingBoss extends CurseBase {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(DATA_PHASE2, 0L);
+        entityData.define(DATA_WAITING, false);
     }
 
     /** On both sides. */
@@ -236,6 +257,11 @@ public abstract class TalkingBoss extends CurseBase {
 
     /** Client: 0 to 1, how strongly its domain answers what it is doing. */
     public abstract float domainPulse(float partialTick);
+
+    /** Its second phase opens a domain. */
+    protected boolean hasDomain() {
+        return true;
+    }
 
     /** The one place where the name of its domain is shown. */
     private void announceDomain(ServerLevel level) {
@@ -317,19 +343,19 @@ public abstract class TalkingBoss extends CurseBase {
 
     @Override
     public boolean isPushable() {
-        return !this.waiting && super.isPushable();
+        return !this.isWaiting() && super.isPushable();
     }
 
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-        return !this.waiting && !effect.is(MobEffects.LEVITATION) && !(effect.is(MobEffects.SLOWNESS) && effect.getAmplifier() > 2) && super.canBeAffected(effect);
+        return !this.isWaiting() && !effect.is(MobEffects.LEVITATION) && !(effect.is(MobEffects.SLOWNESS) && effect.getAmplifier() > 2) && super.canBeAffected(effect);
     }
 
     /** Spoken commands switch its mind off: only briefly, and not again right away. */
     @Override
     public void setNoAi(boolean off) {
         if (off) {
-            if (this.waiting || this.tickCount < this.heldAgain) {
+            if (this.isWaiting() || this.tickCount < this.heldAgain) {
                 return;
             }
             this.heldUntil = this.tickCount + HOLD_LIMIT;
@@ -350,7 +376,7 @@ public abstract class TalkingBoss extends CurseBase {
                 this.home = this.position();
             }
             // Here and not in its phase attack, which a word or a domain may cut short.
-            if (this.isPhase2() && this.isAlive() && level.getGameTime() == this.domainSince()) {
+            if (this.isPhase2() && this.hasDomain() && this.isAlive() && level.getGameTime() == this.domainSince()) {
                 this.announceDomain(level);
             }
             if (this.isNoAi() && this.tickCount >= this.heldUntil) {
@@ -358,7 +384,7 @@ public abstract class TalkingBoss extends CurseBase {
             }
             // Whatever pushed it since its last tick moves a special grade only a little.
             Vec3 pushed = this.getDeltaMovement().subtract(this.lastMotion);
-            if (this.waiting) {
+            if (this.isWaiting()) {
                 this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0);
                 if (this.position().subtract(this.home).horizontalDistanceSqr() > 0.01) {
                     this.teleportTo(this.home.x, this.home.y, this.home.z);
@@ -391,7 +417,7 @@ public abstract class TalkingBoss extends CurseBase {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurtServer(level, source, damage);
         }
-        if (this.waiting) {
+        if (this.isWaiting()) {
             return false;
         }
         LivingEntity from = source.getEntity() instanceof LivingEntity l ? l : null;
@@ -484,7 +510,7 @@ public abstract class TalkingBoss extends CurseBase {
 
     /** Something is coming from there: answer it if there is strength left. Exhausted, it breaks instead. */
     private void notice(LivingEntity from, float chance) {
-        if (this.waiting || this.action() != IDLE || this.getTarget() == null || !this.onGround() || !this.isPrey(from) || this.isNoAi()
+        if (this.isWaiting() || this.action() != IDLE || this.getTarget() == null || !this.onGround() || !this.isPrey(from) || this.isNoAi()
             || this.tickCount - this.lastEffort < 30 || DomainManager.isParalyzed(this) && !this.brokeFree() || this.random.nextFloat() > chance) {
             return;
         }
@@ -534,7 +560,7 @@ public abstract class TalkingBoss extends CurseBase {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (this.waiting) {
+        if (this.isWaiting()) {
             this.getNavigation().stop();
             Player near = level.getNearestPlayer(this, 32.0);
             if (near != null) {
@@ -553,7 +579,9 @@ public abstract class TalkingBoss extends CurseBase {
         if (this.queued != null && level.getGameTime() >= this.nextLine) {
             this.speak(this.queued);
         }
-        this.keepNearHome();
+        if (!this.isBound()) { // a friend stays with its player instead
+            this.keepNearHome();
+        }
         if (DomainManager.isParalyzed(this)) {
             if (++this.paralysed <= PARALYSIS_LIMIT) {
                 this.getNavigation().stop();
@@ -625,7 +653,7 @@ public abstract class TalkingBoss extends CurseBase {
         }
         if (target == null) {
             // Nobody left: back to its place, and wait there.
-            if (++this.lonely % 100 == 0 && this.home != null && this.distanceToSqr(this.home) > 9.0) {
+            if (!this.isBound() && ++this.lonely % 100 == 0 && this.home != null && this.distanceToSqr(this.home) > 9.0) {
                 this.getNavigation().moveTo(this.home.x, this.home.y, this.home.z, 0.8);
             }
             return;
@@ -650,7 +678,7 @@ public abstract class TalkingBoss extends CurseBase {
         // At the bottom of a crater, with nothing that reaches up: out of it.
         if (target.getY() - this.getY() <= 3) {
             this.trapped = 0;
-        } else if (this.getDeltaMovement().horizontalDistanceSqr() < 0.0025 && ++this.trapped > 100 && this.home != null && DomainManager.trappingDomain(this) == null) {
+        } else if (this.getDeltaMovement().horizontalDistanceSqr() < 0.0025 && ++this.trapped > 100 && !this.isBound() && this.home != null && DomainManager.trappingDomain(this) == null) {
             this.trapped = 0;
             this.goHome();
             return;
@@ -731,6 +759,10 @@ public abstract class TalkingBoss extends CurseBase {
     }
 
     private void watchPlayers(ServerLevel level) {
+        if (this.isBound()) {
+            return;
+        }
+        this.bossEvent.setName(this.getDisplayName());
         for (ServerPlayer p : List.copyOf(this.bossEvent.getPlayers())) {
             if (p.level() != level || p.hasDisconnected() || p.distanceToSqr(this) > SIGHT * SIGHT) {
                 this.bossEvent.removePlayer(p);
@@ -792,7 +824,7 @@ public abstract class TalkingBoss extends CurseBase {
      * it. An urgent line waits for its turn, any other is dropped.
      */
     protected final void say(String name, int variants, boolean urgent) {
-        if (this.queued != null) {
+        if (this.queued != null || this.isBound()) {
             return;
         }
         String key = this.id() + "." + name + "_" + (1 + this.random.nextInt(variants));
@@ -906,7 +938,7 @@ public abstract class TalkingBoss extends CurseBase {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (this.dead && !this.level().isClientSide()) {
+        if (this.dead && !this.level().isClientSide() && !this.isBound()) {
             this.bossEvent.removeAllPlayers();
             this.setAction(IDLE);
             this.speak(this.id() + ".death_" + (1 + this.random.nextInt(2)));

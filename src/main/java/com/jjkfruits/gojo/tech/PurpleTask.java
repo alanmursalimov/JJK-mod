@@ -10,7 +10,9 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.domain.Domain;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.gojo.GojoTasks;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -36,7 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Hollow Technique: Purple. Blue appears at one hand, Red at the other; they collide into an imaginary mass that
+ * Hollow Technique: Purple. An imaginary mass gathers in front of the caster and
  * erases everything in its path: a huge sphere that flies forward deleting blocks (no drops) and dealing
  * {@link #DAMAGE} armour-piercing damage once to everything it touches.
  * Sneak while casting for the chanted 200% version: longer charge, bigger, flies 1000 blocks and kills anything it touches.
@@ -78,7 +80,7 @@ public final class PurpleTask implements GojoTasks.Task {
         this.flightTicks = chanted ? Integer.MAX_VALUE : 50;
         this.speed = chanted ? CHANTED_SPEED : 1.7;
         caster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.chargeTicks, 3, false, false, false));
-        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2.0F, 0.5F);
+        FX.sound(level, caster.position(), ModSounds.CHARGE, 2.0F, 40.0F / this.chargeTicks); // the sound lasts 40 ticks at pitch 1
     }
 
     public int chargeTicks() {
@@ -102,27 +104,16 @@ public final class PurpleTask implements GojoTasks.Task {
         return fly();
     }
 
-    /** Blue left, red right, spiralling together in front of Gojo. */
+    /** A seed of the sphere grows in front of the caster, and a ring shows how wide it will be. */
     private void charge() {
         float t = this.age / (float) this.chargeTicks;
         Vec3 look = this.caster.getLookAngle().normalize();
-        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
-        if (right.lengthSqr() < 1.0E-4) {
-            right = new Vec3(1, 0, 0);
-        }
         Vec3 front = this.caster.getEyePosition().add(look.scale(2.0)).add(0, -0.3, 0);
-        double spread = 1.6 * (1.0 - t);
-        double spin = this.age * 0.5;
-        Vec3 up = right.cross(look).normalize();
-        Vec3 offset = right.scale(Math.cos(spin) * spread).add(up.scale(Math.sin(spin) * spread * 0.4));
-        Vec3 blue = front.subtract(offset);
-        Vec3 red = front.add(offset);
-        FX.sphere(this.level, FX.dust(FX.GOJO_BLUE, 1.8F), blue, 0.35 + 0.2 * t, 6, true);
-        FX.sphere(this.level, FX.dust(FX.RED, 1.8F), red, 0.35 + 0.2 * t, 6, true);
-        FX.implode(this.level, FX.dust(FX.LIGHT_PURPLE, 0.8F), front, 3.0, 4 + (int) (8 * t));
-        if (t > 0.6) {
-            FX.sphere(this.level, FX.dust(FX.PURPLE, 2.5F), front, 0.6 * t, 10, true);
-            FX.burst(this.level, ParticleTypes.END_ROD, front, 2, 0.2, 0.02);
+        // the seed swells as the charge fills; the ring stands where the sphere will start and is as wide as it
+        Vfx.orb(this.level, front, Vec3.ZERO, 0.1F + 0.5F * t, FX.PURPLE, 4);
+        FX.implode(this.level, FX.dust(FX.LIGHT_PURPLE, 0.8F), front, 3.0, 2 + (int) (6 * t));
+        if (this.age % 2 == 0) {
+            FX.ring(this.level, FX.dust(FX.PURPLE, 1.2F), this.caster.getEyePosition().add(look.scale(this.radius + 1.0)), look, this.radius, 28, this.age * 0.1);
         }
         if (this.chanted && this.age % 12 == 1) {
             int line = Math.min(CHANT.length - 1, this.age / 12);
@@ -133,9 +124,6 @@ public final class PurpleTask implements GojoTasks.Task {
                 }
             }
         }
-        if (this.age % 10 == 0) {
-            this.level.playSound(null, front.x, front.y, front.z, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 2.0F, 0.6F + t);
-        }
     }
 
     private void launch() {
@@ -144,12 +132,13 @@ public final class PurpleTask implements GojoTasks.Task {
         this.startDomain = DomainManager.domainAt(this.level, this.pos);
         Component name = Component.literal(this.chanted ? "Hollow Purple  200%" : "Hollow Technique: Purple").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD);
         this.caster.sendOverlayMessage(name);
-        this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 4.0F, 0.5F);
-        this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 2.0F, 1.6F);
-        this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0F, 0.5F);
+        FX.sound(this.level, this.pos, ModSounds.PURPLE, 4.0F, this.chanted ? 0.8F : 1.0F);
+        FX.sound(this.level, this.pos, ModSounds.IMPACT_HEAVY, 3.0F, 0.7F);
         FX.flashAround(this.level, this.pos, 64, 0xA020F0, 0.55F, 14);
         FX.shakeAround(this.level, this.pos, 80, 1.6F, 30);
-        FX.explode(this.level, FX.dust(FX.PURPLE, 3.0F), this.pos, 120, 1.0);
+        FX.explode(this.level, FX.dust(FX.PURPLE, 3.0F), this.pos, 40, 1.0);
+        Vfx.burst(this.level, this.pos, (float) (this.radius * 1.2), FX.PURPLE, 10);
+        Vfx.wave(this.level, this.caster.position(), (float) this.radius, FX.PURPLE, 14);
     }
 
     private boolean fly() {
@@ -234,19 +223,13 @@ public final class PurpleTask implements GojoTasks.Task {
 
     private void visuals(int flown) {
         double r = this.radius;
-        FX.sphere(this.level, FX.dust(FX.PURPLE, 4.0F), this.pos, r * 0.85, 70, true);
-        FX.sphere(this.level, FX.dust(FX.LIGHT_PURPLE, 2.5F), this.pos, r, 50, false);
-        FX.sphere(this.level, FX.dust(FX.WHITE, 2.0F), this.pos, r * 0.3, 12, true);
-        FX.ring(this.level, FX.dust(0xC060FF, 1.5F), this.pos, this.dir, r + 1.2, 36, flown * 0.4);
-        FX.ring(this.level, FX.dust(0x7020C0, 1.2F), this.pos.subtract(this.dir.scale(r)), this.dir, r + 0.6, 30, -flown * 0.4);
-        // lightning-like arcs around the sphere
-        for (int i = 0; i < 3; i++) {
-            Vec3 a = this.pos.add(randomUnit().scale(r));
-            Vec3 b = a.add(randomUnit().scale(1.5));
-            FX.line(this.level, FX.dust(0xF0D0FF, 0.7F), a, b, 0.2);
-        }
-        FX.burst(this.level, ParticleTypes.END_ROD, this.pos.subtract(this.dir.scale(r)), 8, r * 0.4, 0.05);
-        FX.burst(this.level, ParticleTypes.REVERSE_PORTAL, this.pos, 20, r * 0.5, 0.1);
+        Vfx.orb(this.level, this.pos, this.dir.scale(this.speed), (float) r, FX.PURPLE, 4);
+        // lightning crawls over the edge of what it erases
+        Vec3 a = randomUnit();
+        Vec3 b = a.add(randomUnit().scale(0.8)).normalize();
+        Vfx.bolt(this.level, this.pos.add(a.scale(r * 1.05)), this.pos.add(b.scale(r * 1.2)), FX.LIGHT_PURPLE, 4);
+        FX.sphere(this.level, FX.dust(FX.LIGHT_PURPLE, 2.5F), this.pos, r, 16, false);
+        FX.burst(this.level, ParticleTypes.REVERSE_PORTAL, this.pos.subtract(this.dir.scale(r)), 8, r * 0.4, 0.1);
         if (flown % 4 == 0) {
             this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 3.0F, 0.5F);
         }
@@ -260,8 +243,8 @@ public final class PurpleTask implements GojoTasks.Task {
     }
 
     private void fade() {
-        FX.explode(this.level, FX.dust(FX.LIGHT_PURPLE, 3.0F), this.pos, 100, 0.8);
-        FX.burst(this.level, ParticleTypes.END_ROD, this.pos, 40, this.radius * 0.5, 0.2);
-        this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 3.0F, 0.5F);
+        FX.explode(this.level, FX.dust(FX.LIGHT_PURPLE, 3.0F), this.pos, 30, 0.8);
+        Vfx.burst(this.level, this.pos, (float) (this.radius * 1.5), FX.PURPLE, 14);
+        FX.sound(this.level, this.pos, ModSounds.BURST, 3.0F, 0.6F);
     }
 }

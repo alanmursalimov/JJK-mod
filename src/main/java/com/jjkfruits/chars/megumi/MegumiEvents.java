@@ -9,9 +9,11 @@ import java.util.UUID;
 
 import com.jjkfruits.core.CursedData;
 import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.summons.SummonKind;
 import com.jjkfruits.summons.Summons;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -38,6 +40,8 @@ public final class MegumiEvents {
     private record Puddle(ServerLevel level, Vec3 pos, long endTick) {
     }
 
+    /** Dark enough for Vfx to draw it as a shadow. */
+    private static final int SHADOW = 0x0C0C1C;
     private static final List<Puddle> PUDDLES = new ArrayList<>();
     /** Player -> game time when the sink ends. */
     private static final Map<UUID, Long> SINKING = new HashMap<>();
@@ -58,9 +62,9 @@ public final class MegumiEvents {
             return;
         }
         Vec3 hands = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.55, 0);
-        FX.burst(level, FX.dust(FX.BLACK, 1.2F), hands, 14, 0.18, 0.02);
+        Vfx.burst(level, hands, 0.7F, SHADOW, 7);
         FX.burst(level, ParticleTypes.SMOKE, hands, 4, 0.1, 0.01);
-        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 0.6F, 0.5F);
+        FX.sound(level, hands, ModSounds.SIGN, 0.7F, 1.4F);
     }
 
     /** A shadow puddle on the ground that lasts {@code ticks}. */
@@ -68,6 +72,11 @@ public final class MegumiEvents {
         if (level instanceof ServerLevel server) {
             long now = server.getGameTime();
             PUDDLES.add(new Puddle(server, new Vec3(pos.x, pos.y + 0.05, pos.z), now + ticks));
+            // the bigger what was called, the wider the shadow spreads
+            boolean big = ticks > 100;
+            Vfx.wave(server, pos, big ? 7.0F : 4.0F, SHADOW, 18);
+            Vfx.burst(server, pos.add(0, 0.6, 0), big ? 3.5F : 1.8F, SHADOW, 12);
+            FX.sound(server, pos, ModSounds.SHADOW, 1.6F, big ? 0.6F : 1.0F);
         }
     }
 
@@ -83,9 +92,9 @@ public final class MegumiEvents {
         SINKING.put(player.getUUID(), now + SINK_TICKS);
         NO_FALL.put(player.getUUID(), now + SINK_TICKS + SINK_FALL_GRACE);
         Vec3 feet = player.position();
-        FX.explode(level, FX.dust(FX.BLACK, 1.6F), feet.add(0, 0.2, 0), 60, 0.5);
-        FX.burst(level, ParticleTypes.SQUID_INK, feet, 30, 0.6, 0.1);
-        level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.5F, 1.6F);
+        Vfx.wave(level, feet, 3.5F, SHADOW, 14);
+        FX.burst(level, ParticleTypes.SQUID_INK, feet, 20, 0.6, 0.1);
+        FX.sound(level, feet, ModSounds.SHADOW, 1.2F, 1.3F);
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {

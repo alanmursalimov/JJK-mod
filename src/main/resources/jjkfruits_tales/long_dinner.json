@@ -1,0 +1,54 @@
+{
+  "id": "long_dinner",
+  "title": "The Long Dinner",
+  "text": "People walk out of their homes to a free supper and come back without their names, if they come back at all. Tetsu the baker smells something wrong with the food.",
+  "after": "Tetsu shut the bakery for a week to feed everybody who had sat at that table. Most remembered how to laugh before they remembered anything else. One chair from the dinner could not be burned, chopped or lifted.",
+  "scenes": [
+    { "goal": "Ask Tetsu about the supper", "hint": "Listen to Tetsu and Haru outside the theatre.", "site": "shinjuku", "spot": "theatre", "type": "talk", "cast": ["tetsu", "haru"],
+      "open": [["tetsu", "Sit, sit. Eat a bun first. Nobody hunts anything on an empty stomach."],
+        ["haru", "Found my bakery! He's coming with us. I already asked. Twice."],
+        ["tetsu", "Somebody is giving away dinners behind that door. My regulars went."],
+        ["tetsu", "A good cook feeds you so you feel like yourself. These people came out feeling like nobody."]],
+      "close": [["", "Each invitation card is sealed with a drop of warm wax."],
+        ["tetsu", "Bad cooking and bad manners. Let's go and complain."]]
+    },
+    { "goal": "Cross the dark avenue", "hint": "Every lamp is out. Beat what lives in the dark.", "site": "shinjuku", "spot": "avenue", "type": "fight", "allies": ["tetsu", "haru"], "waves": [["4", "4", "4"], ["4", "4", "3"], ["3", "3"]],
+      "open": [["tetsu", "The street lights went to sleep. Stay near my apron, it's easy to see."]],
+      "during": [["tetsu", "Little ones behind me. Hungry ones in front."]],
+      "close": [["haru", "You hit that one with a bread paddle!"],
+        ["tetsu", "An oven peel. It has turned worse things than that. Burnt rolls, mostly."]]
+    },
+    { "goal": "Wake the sleepwalking guests", "hint": "Right-click the guests before they reach the table.", "site": "shinjuku", "spot": "park", "type": "rescue", "allies": ["tetsu"], "count": 5,
+      "open": [["", "Guests in pyjamas are walking across the lawn, each holding a spoon."],
+        ["tetsu", "Gently. Tap a shoulder, offer bread. Real bread wakes people up."]],
+      "close": [["@Guest in Slippers", "The host was so kind. He asked for my name, just to hold it with my coat."],
+        ["tetsu", "And did you get the coat back?"],
+        ["@Guest in Slippers", "What coat?"]]
+    },
+    { "goal": "Hold out in the wine cellar", "hint": "Stay alive until Tetsu gets the door open.", "site": "shrine", "spot": "tomb", "type": "survive", "cast": ["tetsu"], "seconds": 75,
+      "open": [["tetsu", "The kitchen is above us and the door is stuck. Give me a little time."],
+        ["", "Wax drips from the ceiling. Where it lands, something stands up."]],
+      "during": [["tetsu", "The hinge is moving. Keep them off my back a bit longer."]],
+      "close": [["tetsu", "Open! Come and see. There's no food in this kitchen. Not one onion."],
+        ["tetsu", "Just jars with paper slips in them. He isn't cooking. He's packing."]]
+    },
+    { "goal": "Meet your host", "hint": "Speak with Tallow. Mind your manners.", "site": "shinjuku", "spot": "theatre", "type": "talk", "cast": ["tallow", "tetsu", "haru"],
+      "open": [["tallow", "Welcome, welcome! Napkins on your laps. I have been expecting you for hours."],
+        ["tetsu", "You serve wax on a plate and call it supper."],
+        ["tallow", "I serve company. People fear the dark, and I am the little flame that sits with them."],
+        ["tallow", "The names are merely a tip for the house. A gentleman collects them on Fridays."],
+        ["haru", "What gentleman?"],
+        ["tallow", "The one at the head of the table. Do not stare at the empty chair. He dislikes it."]],
+      "close": [["", "The empty chair creaks, as if somebody heavy had leaned back to watch."],
+        ["tallow", "You did not finish your plate. How very, very RUDE."]]
+    },
+    { "goal": "Beat Tallow, the host", "hint": "Watch out for fire. He may trap you at his dinner table.", "site": "shinjuku", "spot": "theatre", "type": "boss", "allies": ["tetsu", "haru"], "foes": ["tallow"],
+      "open": [["tallow", "Nobody leaves before dessert!"],
+        ["tetsu", "Then dessert is whatever I bring out of the oven. Ready?"]],
+      "close": [["tallow", "So dark... somebody... leave a light on for me..."],
+        ["tetsu", "Here. A candle end. That's all you ever needed to be."],
+        ["", "The jars are half empty. Somebody came for the delivery early."],
+        ["haru", "Jars go somewhere. Nobody packs a thing without an address."]]
+    }
+  ]
+}

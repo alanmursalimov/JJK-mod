@@ -1,0 +1,51 @@
+{
+  "id": "wrong_side",
+  "title": "The Wrong Side",
+  "text": "Your friends start acting strangely, and every mirror in the city shows the wrong face. Somebody is wearing other people, and collecting what they are called.",
+  "after": "Glass's last true reflection was of a plain young woman, smiling. Nobody knew who she had been. Yuno gave her a place in the lantern anyway. Koyomi noted the date, and for once did not correct anyone.",
+  "scenes": [
+    { "goal": "Check on your friends", "hint": "Speak with Beni, Koyomi and Haru backstage.", "site": "shinjuku", "spot": "theatre", "type": "talk", "cast": ["beni", "koyomi", "haru"],
+      "open": [["beni", "I adore silence. Let's all sit very, very quietly."],
+        ["haru", "Okay, that's not Beni."],
+        ["koyomi", "I concur. Also I have been meaning to say that dates are roughly fine."],
+        ["haru", "And that's REALLY not Koyomi!"],
+        ["koyomi", "Observe the glass. Somebody is fogging it from the other side."]],
+      "close": [["", "Both fakes smile the same smile and step backwards into the dressing mirrors."],
+        ["haru", "Great. I liked them better when they annoyed me."]]
+    },
+    { "goal": "Break through the reflections", "hint": "Beat the curses pouring out of shop windows.", "site": "shinjuku", "spot": "avenue", "type": "fight", "allies": ["nagi", "haru"], "waves": [["4", "4", "4", "4"], ["4", "4", "3"], ["3", "3", "2"]],
+      "open": [["nagi", "Do not look at the windows. Look at feet."]],
+      "during": [["haru", "There's a copy of me! His cape is the wrong yellow!"]],
+      "close": [["nagi", "She sent those to slow us. She is busy getting dressed."]]
+    },
+    { "goal": "Free the faces", "hint": "Right-click the people stuck behind the glass.", "site": "shinjuku", "spot": "roof", "type": "rescue", "cast": ["haru", "beni", "koyomi"], "allies": ["nagi"], "count": 5,
+      "open": [["", "Up here the big window panes are full of people, knocking without a sound."],
+        ["haru", "Real ones blink. Start with the blinkers."]],
+      "close": [["beni", "AIR! NOISE! I have never loved traffic so much!"],
+        ["koyomi", "I was in there for one day, four hours. She has terrible posture."]]
+    },
+    { "goal": "Hear who she is", "hint": "Talk with Glass, the lady made of mirrors.", "site": "shinjuku", "spot": "roof", "type": "talk", "cast": ["glass", "koyomi", "beni"],
+      "open": [["glass", "Do I look like somebody today? Be honest. No, don't."],
+        ["koyomi", "You look like me. Kindly stop."],
+        ["glass", "I had a face once. And a word that went with it. He took the word first."],
+        ["glass", "He said, bring me a hundred, and I will give yours back."],
+        ["beni", "How many have you brought?"],
+        ["glass", "Four hundred and six."]],
+      "close": [["glass", "Don't pity me! Pity is such an ugly expression to copy."],
+        ["", "She pours herself into the tall windows of the theatre below."]]
+    },
+    { "goal": "Outlast the hall of copies", "hint": "Survive the reflections until a true mirror appears.", "site": "shinjuku", "spot": "theatre", "type": "survive", "cast": ["yuno"], "allies": ["koyomi", "beni"], "seconds": 90,
+      "open": [["koyomi", "A mirror cannot copy what keeps changing. Move, and do not repeat yourselves."]],
+      "during": [["beni", "Which one of you is you? Say something embarrassing!"]],
+      "close": [["yuno", "That one. It doesn't show anybody. That's where she really lives."]]
+    },
+    { "goal": "Shatter Glass's disguise", "hint": "Beat Glass. She blinks around and copies your moves.", "site": "shinjuku", "spot": "theatre", "type": "boss", "allies": ["koyomi", "beni"], "foes": ["glass"],
+      "open": [["glass", "I could be you. I'd do it so much better."],
+        ["beni", "You can't even shout properly!"],
+        ["glass", "Then let me practise on your throat."]],
+      "close": [["glass", "Is that... me? I had freckles. I'd forgotten the freckles."],
+        ["", "The mirrors stop copying. One small face stays a moment longer, then fades."],
+        ["koyomi", "He never intended to pay her. I doubt he intends to pay anybody."]]
+    }
+  ]
+}

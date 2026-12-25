@@ -45,6 +45,8 @@ public final class DomainVisuals {
         RoomVisual.init(modBus);
         BloodSkyVisual.init(modBus);
         ShrineCutsVisual.init(modBus);
+        VfxRenderer.init(modBus);
+        BattleMusic.init();
     }
 
     /** Every known domain in the current level. */

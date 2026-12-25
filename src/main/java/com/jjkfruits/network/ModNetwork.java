@@ -20,5 +20,6 @@ public final class ModNetwork {
         r.playToClient(com.jjkfruits.story.DialoguePayload.TYPE, com.jjkfruits.story.DialoguePayload.CODEC); // handlers: story.client.PeopleClient
         r.playToClient(com.jjkfruits.story.SpeechPayload.TYPE, com.jjkfruits.story.SpeechPayload.CODEC);
         r.playToClient(ScreenFxPayload.TYPE, ScreenFxPayload.CODEC);
+        r.playToClient(VfxPayload.TYPE, VfxPayload.CODEC); // handler: client.fx.VfxRenderer
     }
 }

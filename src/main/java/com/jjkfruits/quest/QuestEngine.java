@@ -13,6 +13,8 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.registry.ModAttachments;
 import com.jjkfruits.relic.RelicItem;
 import com.jjkfruits.story.Missions;
+import com.jjkfruits.story.Tale;
+import com.jjkfruits.story.TaleRunner;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
@@ -26,6 +28,8 @@ public final class QuestEngine {
     /** Power quests a player can run at once (story quests don't count). */
     public static final int MAX_POWER_QUESTS = 3;
 
+    public static final int MAX_ERRANDS = 3;
+
     private QuestEngine() {
     }
 
@@ -35,13 +39,17 @@ public final class QuestEngine {
         if (!CursedData.get(player).isSorcerer() || !data.unlocked(q)) {
             return Component.translatable("message.jjkfruits.quest_locked");
         }
-        if (data.active.containsKey(q.id()) || data.done.contains(q.id())) {
+        if (data.active.containsKey(q.id()) || !q.isOptional() && data.done.contains(q.id())) {
             return Component.translatable("message.jjkfruits.quest_known");
         }
         if (q.power() == null) {
-            return null;
+            // One tale at a time, and a handful of errands.
+            boolean errand = q.chapter() == Quests.ERRANDS;
+            long same = data.active.keySet().stream().map(Quests::get).filter(a -> a != null && a.isOptional() && a.chapter() == Quests.ERRANDS == errand).count();
+            return !q.isOptional() || same < (errand ? MAX_ERRANDS : 1) ? null
+                : Component.translatable("message.jjkfruits." + (errand ? "errand_too_many" : "tale_running"), MAX_ERRANDS);
         }
-        if (data.active.keySet().stream().map(Quests::get).filter(a -> a != null && !a.isStory()).count() >= MAX_POWER_QUESTS) {
+        if (data.active.keySet().stream().map(Quests::get).filter(a -> a != null && a.power() != null).count() >= MAX_POWER_QUESTS) {
             return Component.translatable("message.jjkfruits.quest_too_many", MAX_POWER_QUESTS);
         }
         CursedData cursed = CursedData.get(player);
@@ -65,6 +73,9 @@ public final class QuestEngine {
         data.dirty = true;
         player.sendSystemMessage(Component.translatable("message.jjkfruits.quest_started", q.title()).withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.9F);
+        if (Tale.of(q.id()) != null) {
+            TaleRunner.begun(player, q, zero);
+        }
         // Fingers taken in before the quest was started still count.
         if (q.id().equals("sukuna_1") || q.id().equals(Quests.RELICS)) {
             progressSolo(player, q.objectives().getFirst().key(), RelicItem.eaten(CursedData.get(player)));
@@ -76,6 +87,9 @@ public final class QuestEngine {
         QuestData data = QuestData.get(player);
         if (!q.isStory() && data.active.remove(q.id()) != null) {
             data.dirty = true;
+            if (Tale.of(q.id()) != null) {
+                TaleRunner.left(player.getUUID());
+            }
         }
     }
 
@@ -163,7 +177,16 @@ public final class QuestEngine {
             }
         }
         data.active.remove(q.id());
-        data.done.add(q.id());
+        boolean first = data.done.add(q.id());
+        if (q.isOptional()) {
+            player.giveExperiencePoints(Quests.xp(q));
+            if (first && q.chapter() == Quests.TALES || q.chapter() == Quests.HUNTS && player.getRandom().nextInt(3) == 0) {
+                net.minecraft.world.item.ItemStack relic = new net.minecraft.world.item.ItemStack(com.jjkfruits.start.StoryContent.KINGS_RELIC.get());
+                if (!player.getInventory().add(relic)) {
+                    player.drop(relic, false);
+                }
+            }
+        }
         data.dirty = true;
         player.sendSystemMessage(Component.translatable("message.jjkfruits.quest_done", q.title()).withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 0.8F);

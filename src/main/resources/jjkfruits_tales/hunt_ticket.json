@@ -1,0 +1,20 @@
+{
+  "id": "hunt_ticket",
+  "title": "No Ticket, No Mercy",
+  "text": "Roku once rode the Railman's train without paying. The fine has been growing interest ever since.",
+  "after": "Roku paid the fine with a fish-shaped button. It was accepted after a long and serious inspection.",
+  "side": true,
+  "scenes": [
+    { "goal": "Dodge the ticket inspectors", "hint": "Survive the Railman's collectors.", "site": "shibuya", "spot": "hall", "type": "survive", "allies": ["roku"], "seconds": 60,
+      "open": [["roku", "I wasn't riding. I was sitting very still while it moved."],
+        ["@The Railman", "The passenger in the straw hat now owes nine thousand tickets."]],
+      "close": [["roku", "He's coming in person. Does anybody have change for nine thousand?"]]
+    },
+    { "goal": "Settle the fine", "hint": "Beat the Railman. He does not take excuses.", "site": "shibuya", "spot": "hall", "type": "boss", "allies": ["roku", "haru"], "foes": ["railman"],
+      "open": [["railman", "Payment or removal. There is no third class."],
+        ["roku", "I'll row you anywhere you like, free. Call it square?"]],
+      "close": [["railman", "Your receipt... keep it... for your records..."],
+        ["haru", "He wrote us a receipt while falling over. That's dedication."]]
+    }
+  ]
+}

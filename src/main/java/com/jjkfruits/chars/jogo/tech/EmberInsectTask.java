@@ -6,14 +6,15 @@ import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.chars.jogo.JogoTasks;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.summons.entity.SummonBase;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -42,7 +43,7 @@ public final class EmberInsectTask implements JogoTasks.Task {
         this.caster = caster;
         this.pos = start;
         this.vel = dir.scale(0.5);
-        FX.burst(level, ParticleTypes.FLAME, start, 3, 0.1, 0.02);
+        FX.sound(level, start, ModSounds.FIRE, 0.5F, 1.7F);
     }
 
     @Override
@@ -72,7 +73,7 @@ public final class EmberInsectTask implements JogoTasks.Task {
         }
         Vec3 from = this.pos;
         this.pos = this.pos.add(this.vel);
-        FX.burst(this.level, ParticleTypes.FLAME, this.pos, 2, 0.05, 0.01);
+        Vfx.orb(this.level, this.pos, this.vel, 0.2F, Sorcerer.JOGO.color, 3);
         FX.burst(this.level, ParticleTypes.SMALL_FLAME, this.pos, 1, 0.08, 0.02);
 
         // Swept check along the whole step, so a fast insect cannot jump over a narrow mob.
@@ -116,10 +117,10 @@ public final class EmberInsectTask implements JogoTasks.Task {
         target.invulnerableTime = 0;
         target.hurtServer(this.level, CursedPowers.damage(this.level, CursedPowers.FLAME, this.caster), DAMAGE);
         target.setRemainingFireTicks(120);
-        FX.burst(this.level, ParticleTypes.FLAME, this.pos, 30, 0.5, 0.15);
-        FX.burst(this.level, ParticleTypes.LAVA, this.pos, 6, 0.4, 0.05);
-        FX.burst(this.level, ParticleTypes.EXPLOSION, this.pos, 1, 0.0, 0.0);
-        this.level.playSound(null, this.pos.x, this.pos.y, this.pos.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.6F);
+        Vfx.burst(this.level, this.pos, 1.5F, Sorcerer.JOGO.color, 8);
+        FX.burst(this.level, ParticleTypes.FLAME, this.pos, 12, 0.5, 0.15);
+        FX.burst(this.level, ParticleTypes.LAVA, this.pos, 4, 0.4, 0.05);
+        FX.sound(this.level, this.pos, ModSounds.IMPACT, 0.8F, 1.3F);
     }
 
     private @Nullable LivingEntity nearestTarget() {

@@ -3,11 +3,12 @@ package com.jjkfruits.boss.client;
 import com.jjkfruits.boss.BossContent;
 import com.jjkfruits.boss.Nui;
 import com.jjkfruits.boss.NuiDecoy;
+import com.jjkfruits.boss.Role;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Client-only setup of the two talking special grades (called from JJKClient, client dist only). */
+/** Client-only setup of the two talking special grades and of everybody in the tales (called from JJKClient, client dist only). */
 public final class BossClient {
     /** The model is a little taller than her hit box. */
     private static final float NUI_SIZE = 0.92F;
@@ -21,6 +22,9 @@ public final class BossClient {
             e.registerLayerDefinition(NuiModel.LAYER, NuiModel::createBodyLayer);
             e.registerLayerDefinition(EmberRenderer.LAYER, EmberRenderer::createLayer);
             e.registerLayerDefinition(NeedleRenderer.LAYER, NeedleRenderer::createLayer);
+            for (Role role : Role.values()) {
+                e.registerLayerDefinition(DuelistRenderer.layer(role), () -> DuelistMesh.create(role));
+            }
         });
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(BossContent.SUZUGAMA.get(), SuzugamaRenderer::new);
@@ -31,6 +35,7 @@ public final class BossClient {
             e.registerEntityRenderer(BossContent.EMBER.get(), EmberRenderer::new);
             e.registerEntityRenderer(BossContent.NUI_NEEDLE.get(), NeedleRenderer::new);
             e.registerEntityRenderer(BossContent.NUI_THREAD.get(), ThreadRenderer::new);
+            e.registerEntityRenderer(BossContent.DUELIST.get(), DuelistRenderer::new);
         });
     }
 }

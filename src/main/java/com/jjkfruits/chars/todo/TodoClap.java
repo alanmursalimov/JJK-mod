@@ -4,7 +4,10 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -26,21 +29,26 @@ final class TodoClap {
     private TodoClap() {
     }
 
+    /** What changes places is ringed on both ends, so everybody sees who went where. */
+    private static void ringed(ServerLevel level, Vec3 feet) {
+        Vfx.wave(level, feet, 1.6F, Sorcerer.TODO.color, 10);
+    }
+
     /** Loud clap and a white burst at the hands. Every Todo technique does this when it succeeds. */
     static void clap(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 hands = player.getEyePosition().add(player.getLookAngle().scale(0.7)).add(0, -0.35, 0);
-        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 2.0F, 1.9F);
-        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8F, 2.2F);
-        FX.burst(level, FX.dust(FX.WHITE, 1.6F), hands, 30, 0.2, 0.08);
-        FX.burst(level, net.minecraft.core.particles.ParticleTypes.END_ROD, hands, 8, 0.15, 0.05);
+        FX.sound(level, hands, ModSounds.CLAP, 2.2F, 1.0F);
+        Vfx.burst(level, hands, 1.1F, Sorcerer.TODO.color, 6);
+        Vfx.wave(level, player.position(), 3.0F, Sorcerer.TODO.color, 8);
+        FX.burst(level, net.minecraft.core.particles.ParticleTypes.END_ROD, hands, 6, 0.15, 0.05);
     }
 
     /** Clap with nothing to swap with: a dull clap, grey puffs where the swap would have reached, and a message. */
     static void dudClap(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 hands = player.getEyePosition().add(player.getLookAngle().scale(0.7)).add(0, -0.35, 0);
-        level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+        FX.sound(level, hands, ModSounds.CLAP, 0.8F, 0.6F);
         level.playSound(null, hands.x, hands.y, hands.z, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
         FX.burst(level, FX.dust(FX.WHITE, 1.0F), hands, 10, 0.15, 0.04);
         Vec3 look = player.getLookAngle();
@@ -72,6 +80,10 @@ final class TodoClap {
         float apitch = a.getXRot();
         float byaw = b.getYRot();
         float bpitch = b.getXRot();
+        if (a.level() instanceof ServerLevel level) {
+            ringed(level, pa);
+            ringed(level, pb);
+        }
         place(a, pb, va, ayaw, apitch);
         place(b, pa, vb, byaw, bpitch);
     }

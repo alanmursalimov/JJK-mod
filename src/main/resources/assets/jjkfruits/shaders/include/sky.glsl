@@ -1,6 +1,8 @@
 #version 330
 
-// Shared by the skies over the two story bosses. A sky only answers one question: what colour and how opaque is it in
+#moj_import <jjkfruits:noise.glsl>
+
+// Shared by the skies over the bosses. A sky only answers one question: what colour and how opaque is it in
 // this direction? The values come from core/blood_sky.vsh, see client.fx.BloodSkyVisual for how they are packed.
 
 in vec3 viewRay;        // camera -> fragment
@@ -13,18 +15,6 @@ const float TURN = 6.28318530718;
 #define SECONDS (GameTime * 1200.0)
 
 vec4 sky(vec3 dir, float pixel);
-
-vec3 hash3(ivec3 cell) {
-    uvec3 v = uvec3(cell) * 1664525u + 1013904223u;
-    v.x += v.y * v.z;
-    v.y += v.z * v.x;
-    v.z += v.x * v.y;
-    v ^= v >> 16u;
-    v.x += v.y * v.z;
-    v.y += v.z * v.x;
-    v.z += v.x * v.y;
-    return vec3(v >> 8u) / 16777216.0;
-}
 
 // Value noise that repeats after wrap (powers of two) cells: once around the sky, and once per turn of GameTime.
 float cloudNoise(vec2 p, ivec2 wrap) {

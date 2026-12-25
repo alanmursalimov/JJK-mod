@@ -1,0 +1,55 @@
+{
+  "id": "last_letter",
+  "title": "The Last Letter",
+  "text": "A woman wakes up and cannot say her own name. Her neighbours call her a stranger. Haru, a bicycle courier, is carrying the one letter that still knows who she is.",
+  "after": "Haru stayed with the team and pinned the blank envelope inside their bag. Yuno hung a lantern by the woman's door so she would not sit in the dark. Far below the field, something violet went back to waiting.",
+  "scenes": [
+    { "goal": "Hear what happened", "hint": "Listen to Haru and Yuno at the ring.", "site": "campus", "spot": "ring", "type": "talk", "cast": ["haru", "yuno"],
+      "open": [["haru", "Hi, sorry, fast version! I have a letter, a lady, and a very big problem."],
+        ["haru", "She woke up yesterday with no name. Her own neighbours asked who let her in."],
+        ["yuno", "Did the word go all fuzzy when she tried to say it?"],
+        ["haru", "Yes! How did you know that?"],
+        ["yuno", "It happened to me once. It feels like a missing stair."],
+        ["@Itsuki", "Step into my page, all of you. The ink on her street is running backwards."]],
+      "close": [["haru", "The envelope went blank this morning. I still remember where I was taking it, though."],
+        ["yuno", "I'll bring my lantern. Old writing shows up in warm light."]]
+    },
+    { "goal": "Clear the old yard", "hint": "Beat the curses. Curses are monsters made of bad feelings.", "site": "school", "spot": "yard", "type": "fight", "allies": ["haru"], "waves": [["4", "4", "4"], ["4", "4", "3"]],
+      "open": [["haru", "The post depot backs onto this yard. Twelve sacks of mail went missing here."],
+        ["haru", "Oh. Those are curses. Bad feelings that grew teeth. I really hoped for a dog."]],
+      "during": [["haru", "Left side! My chain can't be in two places!"]],
+      "close": [["haru", "Look, a sack! Every letter inside has a hole where the name should be."],
+        ["", "The holes are neat. Somebody cut the names out and kept them."]]
+    },
+    { "goal": "Find the sorters", "hint": "Right-click the people hiding in the cellar.", "site": "school", "spot": "cellar", "type": "rescue", "cast": ["haru"], "count": 4,
+      "open": [["", "The night sorters are hiding below the depot. None of them can say who they are."],
+        ["haru", "Don't ask their names. It only makes them cry. Just say you brought help."]],
+      "close": [["@Sorter in a Cardigan", "A scarecrow walked in. It took the sacks and said thank you. I think."],
+        ["haru", "Polite thieves. The worst kind."]]
+    },
+    { "goal": "Read the envelope", "hint": "Hold the lantern talk under the road bridge.", "site": "school", "spot": "bridge", "type": "talk", "cast": ["haru", "yuno"],
+      "open": [["yuno", "Hold it up. There. Two letters are coming back, then they hide again."],
+        ["haru", "She wrote to herself, didn't she? No. Her brother did. It says \"from your brother\"."],
+        ["yuno", "He still remembers he has a sister. He just can't remember what to call her."],
+        ["haru", "Then I deliver it today. I have never been late and I'm not starting now."]],
+      "close": [["", "Straw lies in a long trail across the riverbank, towards a field nobody owns."],
+        ["@A Low Voice", "Bring them to me. All of them."],
+        ["haru", "Please tell me one of you said that."]]
+    },
+    { "goal": "Follow the straw trail", "hint": "Fight through the curses guarding the trail.", "site": "shrine", "spot": "forest", "type": "fight", "allies": ["haru"], "waves": [["4", "4", "3"], ["4", "3", "3"], ["4", "4"]],
+      "open": [["haru", "Straw, straw, feather, straw. Our thief sheds like an old broom."]],
+      "during": [["haru", "They come from the trees! Keep your backs together!"]],
+      "close": [["haru", "There's his field. Also, I could eat a whole bakery. Remind me to find one."]]
+    },
+    { "goal": "Take back the mail from Husk", "hint": "Beat Husk, the scarecrow with the broken rake.", "site": "shrine", "spot": "court", "type": "boss", "cast": ["yuno"], "allies": ["haru"], "foes": ["husk"],
+      "open": [["husk", "Mine. Keep. Crows gone. Keep."],
+        ["haru", "Those aren't yours. Each one has somebody waiting at a door."],
+        ["husk", "Waiting. Waited. Nobody came for me."]],
+      "close": [["husk", "He said... if I bring names... somebody will say mine."],
+        ["haru", "Who said? Who is he?"],
+        ["", "Violet light shows under the sack face. Then the straw is only straw."],
+        ["haru", "She opened the door, read one line and shut it. She says it must be for somebody else."],
+        ["yuno", "Keep it for her. One day she'll want it."]]
+    }
+  ]
+}

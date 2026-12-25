@@ -3,13 +3,16 @@ package com.jjkfruits.client.fx;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.JJKFruits;
+import com.jjkfruits.boss.Duelist;
 import com.jjkfruits.boss.Nui;
+import com.jjkfruits.boss.Role;
 import com.jjkfruits.boss.TalkingBoss;
 import com.jjkfruits.boss.client.RedWeb;
 import com.jjkfruits.core.Sorcerer;
@@ -59,7 +62,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Skies that replace the real one, with their own haze and light on the world below: Malevolent Shrine
- * (shaders/core/blood_sky) and the domains of the two story bosses (furnace_sky, sewn_sky). The dome is drawn right
+ * (shaders/core/blood_sky), the domains of the two story bosses (furnace_sky, sewn_sky) and those of the archive's
+ * strongest enemies (tale_sky, one KIND each). The dome is drawn right
  * after the solid terrain on whatever is still empty: this also works in dimensions without a sky, and hidden pixels
  * cost nothing. Inside the closed shrine it is a sphere in front of the shell instead.
  *
@@ -100,6 +104,16 @@ final class BloodSkyVisual {
     private static final Look SEWN = Look.of("sewn_sky", new Vector3f(0.56F, 0.45F, 0.50F), new Vector3f(0.56F, 0.45F, 0.50F), 110.0F,
         new Vector3f(0.98F, 0.84F, 0.90F), new Vector3f(0.96F, 0.68F, 0.76F), new Vector3f(0.20F, 0.15F, 0.18F), 0xFF8F7380, ParticleTypes.WHITE_ASH);
 
+    /** Phase two of these; for everybody else in the archive the sky stays as it is. */
+    private static final Map<Role, Look> TALES = Map.of(
+        Role.TALLOW, tale(0, 0.44F, 0.24F, 0.09F, 0xFF2A1408, ParticleTypes.ASH),
+        Role.MOTH_MOTHER, tale(1, 0.23F, 0.17F, 0.29F, 0xFF1C1730, ParticleTypes.WHITE_ASH),
+        Role.GLASS, tale(2, 0.42F, 0.50F, 0.58F, 0xFF41586C, null),
+        Role.RAILMAN, tale(3, 0.09F, 0.12F, 0.26F, 0xFF0A0F24, null),
+        Role.RIME, tale(4, 0.58F, 0.72F, 0.82F, 0xFF8FB8D0, ParticleTypes.SNOWFLAKE),
+        Role.PAPER_EATER, tale(5, 0.36F, 0.29F, 0.20F, 0xFF1A130E, ParticleTypes.WHITE_ASH),
+        Role.HOLLOW_KING, tale(6, 0.17F, 0.07F, 0.25F, 0xFF10061C, ParticleTypes.ASH));
+
     private static final ContextKey<List<Sky>> SKIES = new ContextKey<>(JJKFruits.id("blood_sky"));
 
     /** Domains of bosses in this level, the one that opened first in front. */
@@ -117,17 +131,34 @@ final class BloodSkyVisual {
             Vector3fc glow, int skyColor, @Nullable ParticleOptions dust) {
         static Look of(String shader, Vector3fc fog, Vector3fc pulseFog, float fogEnd, Vector3fc light, Vector3fc lamps, Vector3fc glow, int skyColor,
                 @Nullable ParticleOptions dust) {
+            return of(shader, 0, fog, pulseFog, fogEnd, light, lamps, glow, skyColor, dust);
+        }
+
+        /** @param kind the KIND of a shader that knows several skies */
+        static Look of(String shader, int kind, Vector3fc fog, Vector3fc pulseFog, float fogEnd, Vector3fc light, Vector3fc lamps, Vector3fc glow, int skyColor,
+                @Nullable ParticleOptions dust) {
+            String name = kind == 0 ? shader : shader + "_" + kind;
             RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-                .withLocation(JJKFruits.id("pipeline/" + shader))
+                .withLocation(JJKFruits.id("pipeline/" + name))
                 .withVertexShader(JJKFruits.id("core/blood_sky"))
                 .withFragmentShader(JJKFruits.id("core/" + shader))
+                .withShaderDefine("KIND", kind)
                 .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
                 .build();
-            RenderType type = RenderType.create("jjkfruits_" + shader, RenderSetup.builder(pipeline).createRenderSetup());
+            RenderType type = RenderType.create("jjkfruits_" + name, RenderSetup.builder(pipeline).createRenderSetup());
             return new Look(pipeline, type, fog, pulseFog, fogEnd, light, lamps, glow, skyColor, dust);
         }
+    }
+
+    /** Haze and light follow from one colour; r, g, b are HAZE in the shader. */
+    private static Look tale(int kind, float r, float g, float b, int skyColor, @Nullable ParticleOptions dust) {
+        Vector3f fog = new Vector3f(r, g, b);
+        float most = Math.max(r, Math.max(g, b));
+        Vector3f tint = new Vector3f(fog).div(most).lerp(new Vector3f(1.0F), 0.45F);
+        return Look.of("tale_sky", kind, fog, new Vector3f(fog).mul(1.4F), 200.0F, new Vector3f(tint).mul(0.95F), new Vector3f(tint).lerp(new Vector3f(1.0F), 0.4F),
+            new Vector3f(fog).mul(0.22F / most), skyColor, dust);
     }
 
     /**
@@ -157,7 +188,10 @@ final class BloodSkyVisual {
     }
 
     static void init(IEventBus modBus) {
-        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> List.of(BLOOD, FURNACE, SEWN).forEach(look -> e.registerPipeline(look.pipeline)));
+        modBus.addListener(RegisterRenderPipelinesEvent.class, e -> {
+            List.of(BLOOD, FURNACE, SEWN).forEach(look -> e.registerPipeline(look.pipeline));
+            TALES.values().forEach(look -> e.registerPipeline(look.pipeline));
+        });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(ViewportEvent.RenderFog.class, BloodSkyVisual::fog);
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent.class, BloodSkyVisual::extract);
@@ -177,7 +211,7 @@ final class BloodSkyVisual {
         }
         long now = level.getGameTime();
         for (Entity e : level.entitiesForRendering()) {
-            if (e instanceof TalkingBoss boss && boss.isPhase2() && BOSSES.stream().noneMatch(d -> d.boss == boss)) {
+            if (e instanceof TalkingBoss boss && boss.isPhase2() && look(boss) != null && BOSSES.stream().noneMatch(d -> d.boss == boss)) {
                 BOSSES.add(new BossDomain(boss, now));
                 BOSSES.sort(Comparator.comparingLong(d -> d.boss.domainSince()));
             }
@@ -260,12 +294,17 @@ final class BloodSkyVisual {
         return new Sky(BLOOD, d.center(), d.barrier() ? d.radius() - SHELL_DEPTH : 0.0F, strength, pulse, slash, d.id() * 37 + beat & Short.MAX_VALUE, null, age);
     }
 
+    private static @Nullable Look look(TalkingBoss boss) {
+        return boss instanceof Duelist duelist ? TALES.get(duelist.role()) : boss instanceof Nui ? SEWN : FURNACE;
+    }
+
     private static @Nullable Sky boss(BossDomain d, Vec3 camera, float partial) {
         TalkingBoss boss = d.boss;
         long now = boss.level().getGameTime();
         float age = now - d.since + partial;
         float inside = BOSS_RADIUS - (float) camera.distanceTo(d.center);
-        if (age <= 0.0F || inside <= 0.0F) {
+        Look look = look(boss);
+        if (age <= 0.0F || inside <= 0.0F || look == null) {
             return null;
         }
         boolean nui = boss instanceof Nui;
@@ -285,7 +324,7 @@ final class BloodSkyVisual {
             d.web = new RedWeb(boss.level(), d.center, boss.getUUID().getLeastSignificantBits());
         }
         float pulse = FxConfig.reducedFlashes() ? 0.0F : Math.max(opening, boss.domainPulse(partial));
-        return new Sky(nui ? SEWN : FURNACE, d.center, 0.0F, strength, pulse, 1.0F, boss.getId() * 37 & Short.MAX_VALUE, d.web, age);
+        return new Sky(look, d.center, 0.0F, strength, pulse, 1.0F, boss.getId() * 37 & Short.MAX_VALUE, d.web, age);
     }
 
     /** The flash of an opening domain. */

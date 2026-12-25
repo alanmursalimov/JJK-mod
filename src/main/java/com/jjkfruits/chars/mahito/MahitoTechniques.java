@@ -5,7 +5,9 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -46,8 +48,10 @@ public final class MahitoTechniques {
                 long now = player.level().getGameTime();
                 data.setVar(MahitoKeys.TOUCH_UNTIL, now + TOUCH_TICKS);
                 ServerLevel level = (ServerLevel) player.level();
-                FX.burst(level, ParticleTypes.SCULK_SOUL, player.position().add(0, 1.2, 0), 12, 0.4, 0.05);
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
+                Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(1.1)).add(0, -0.4, 0);
+                Vfx.orb(level, hand, Vec3.ZERO, 0.22F, Sorcerer.MAHITO.color, 12);
+                FX.burst(level, ParticleTypes.SCULK_SOUL, player.position().add(0, 1.2, 0), 8, 0.4, 0.05);
+                FX.sound(level, hand, ModSounds.SOUL, 0.9F, 1.4F);
                 player.sendOverlayMessage(Component.translatable("message.jjkfruits.touch_primed").withStyle(ChatFormatting.DARK_GRAY));
                 return true;
             }

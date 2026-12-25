@@ -13,9 +13,11 @@ import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.gojo.Aim;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.summons.SummonKind;
 import com.jjkfruits.summons.Summons;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -502,13 +504,15 @@ public final class YutaTechniques {
                 }
             }
         }
-        FX.line(level, FX.dust(0xFFB0E0, 2.6F), start, end, 0.4);
-        FX.line(level, FX.dust(0xFFFFFF, 1.2F), start, end, 0.7);
-        FX.explode(level, FX.dust(0xFFB0E0, 2.0F), start, 80, 0.8);
+        Vec3 dir = d.normalize();
+        Vec3 from = start.add(dir.scale(1.2)).add(0, -0.8, 0); // below the eyes, so the caster can see past the beam
+        Vfx.beam(level, from, end, 0.9F, Sorcerer.YUTA.color, 16); // with its glow as wide as it hits
+        Vfx.burst(level, end, 3.0F, Sorcerer.YUTA.color, 12);
+        FX.line(level, FX.dust(Sorcerer.YUTA.color, 2.2F), from, end, 1.5);
         FX.shakeAround(level, start, 40, 1.2F, 20);
-        FX.flash(player, 0xFFB0E0, 0.5F, 14);
-        level.playSound(null, start.x, start.y, start.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 3.0F, 0.6F);
-        level.playSound(null, end.x, end.y, end.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.0F, 1.2F);
+        FX.flash(player, Sorcerer.YUTA.color, 0.5F, 14);
+        FX.sound(level, start, ModSounds.BEAM, 3.0F, 1.0F);
+        FX.sound(level, end, ModSounds.BURST, 2.0F, 1.0F);
     }
 
     /** A fireball flying a block per tick until it hits something; then it bursts and sets things on fire. */

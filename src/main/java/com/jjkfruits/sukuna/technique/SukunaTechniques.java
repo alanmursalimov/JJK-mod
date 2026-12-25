@@ -11,12 +11,14 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.core.Techniques;
 import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.sukuna.SukunaFX;
 import com.jjkfruits.sukuna.SukunaRegistry;
 import com.jjkfruits.sukuna.SukunaTasks;
 import com.jjkfruits.sukuna.domain.MalevolentShrineDomain;
 import com.jjkfruits.sukuna.network.SukunaChantPayload;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 import com.jjkfruits.world.SiteKeeper;
 
 import net.minecraft.ChatFormatting;
@@ -112,14 +114,19 @@ public final class SukunaTechniques {
     /** One Dismantle slash from {@code from} along {@code dir}. Also used by the boss. */
     public static void dismantleSlash(ServerLevel level, LivingEntity attacker, Vec3 from, Vec3 dir, double range, float damage) {
         Vec3 end = SukunaCombat.travel(level, from, dir, range, attacker instanceof ServerPlayer);
-        FX.line(level, FX.dust(SukunaFX.SLASH_SILVER, 0.4F), from.add(dir.normalize().scale(1.0)), end, 0.6);
+        // a blade of air on its way, then the cut where it ends
+        Vec3 way = dir.normalize();
+        if (end.distanceToSqr(from) > 9.0) {
+            Vfx.arc(level, from.add(way.scale(1.6)), way, level.getRandom().nextFloat() * 160.0F - 80.0F, 1.7F, SukunaFX.SLASH_SILVER, 5);
+            Vfx.cut(level, from.add(way.scale(2.5)).add(0, -0.25, 0), end, SukunaFX.SLASH_SILVER, 5);
+        }
         SukunaFX.slashAt(level, end, dir, 1.2);
-        SukunaFX.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 1.5F + level.getRandom().nextFloat() * 0.3F);
+        SukunaFX.sound(level, from, ModSounds.SLASH, 1.0F, 1.1F + level.getRandom().nextFloat() * 0.3F);
         for (LivingEntity e : SukunaCombat.alongSegment(level, from, end, 1.1, attacker)) {
             Vec3 c = e.getBoundingBox().getCenter();
             SukunaFX.slashAt(level, c, dir, 1.0);
             FX.burst(level, ParticleTypes.CRIT, c, 6, 0.3, 0.2);
-            SukunaFX.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 0.8F, 1.4F);
+            SukunaFX.sound(level, c, ModSounds.IMPACT, 0.7F, 1.4F);
             e.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, attacker), damage);
         }
     }
@@ -168,11 +175,9 @@ public final class SukunaTechniques {
     public static void cleave(ServerLevel level, LivingEntity attacker, LivingEntity target, float base, float factor) {
         Vec3 c = target.getBoundingBox().getCenter();
         Vec3 dir = c.subtract(attacker.getEyePosition());
-        SukunaFX.slashGrid(level, c, dir, 6, Math.max(0.9, target.getBbHeight() * 0.6));
-        FX.burst(level, ParticleTypes.SWEEP_ATTACK, c, 4, 0.4, 0.0);
+        SukunaFX.slashComb(level, c, dir, 5, Math.max(0.9, target.getBbHeight() * 0.6));
         FX.burst(level, FX.dust(SukunaFX.CURSED_RED, 0.7F), c, 10, 0.4, 0.0);
-        SukunaFX.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
-        SukunaFX.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.6F);
+        SukunaFX.sound(level, c, ModSounds.SLASH_BIG, 1.3F, 1.1F);
         target.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, attacker), cleaveDamage(target, base) * factor);
         SukunaCombat.knockFrom(target, attacker.position(), 0.4, 0.15);
         if (target instanceof ServerPlayer sp) {
@@ -228,16 +233,14 @@ public final class SukunaTechniques {
             double a = phase + i * Math.PI / 4;
             SukunaFX.slashLine(level, base, base.add(Math.cos(a) * radius, 0, Math.sin(a) * radius));
         }
-        FX.ring(level, FX.dust(SukunaFX.SLASH_WHITE, 0.7F), base, radius * 0.5, 40);
-        FX.ring(level, FX.dust(SukunaFX.SLASH_WHITE, 0.7F), base, radius, 70);
+        Vfx.wave(level, point, (float) radius, SukunaFX.SLASH_SILVER, 9);
         BlockState floor = level.getBlockState(BlockPos.containing(point).below());
         if (!floor.isAir()) {
             FX.sphere(level, new BlockParticleOption(ParticleTypes.BLOCK, floor), base, radius * 0.7, 60, true);
         }
         FX.burst(level, ParticleTypes.DUST_PLUME, base, 30, radius * 0.4, 0.05);
         SukunaFX.sound(level, point, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5F, 0.7F);
-        SukunaFX.sound(level, point, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.6F);
-        SukunaFX.sound(level, point, SoundEvents.ANVIL_LAND, 0.6F, 0.5F);
+        SukunaFX.sound(level, point, ModSounds.SLASH_BIG, 1.6F, 0.8F);
         FX.shakeAround(level, point, radius * 3, 0.6F, 10);
         for (LivingEntity e : SukunaCombat.inRadius(level, point.add(0, 1, 0), radius + 0.5, attacker)) {
             if (Math.abs(e.getY() - point.y) > 3) {
@@ -245,7 +248,7 @@ public final class SukunaTechniques {
             }
             double d = Math.sqrt(e.distanceToSqr(point.x, e.getY(), point.z));
             float dmg = (float) (damage - (damage * 0.4) * Math.min(1.0, d / radius));
-            SukunaFX.slashGrid(level, e.getBoundingBox().getCenter(), e.position().subtract(point), 2, 0.9);
+            SukunaFX.slashComb(level, e.getBoundingBox().getCenter(), e.position().subtract(point), 2, 0.9);
             e.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, attacker), dmg);
             SukunaCombat.knockFrom(e, point, 0.4, 0.5);
         }
@@ -310,8 +313,9 @@ public final class SukunaTechniques {
      */
     public static void fireArrow(ServerLevel level, LivingEntity attacker, Vec3 start, Vec3 dir, double speed, float damage, double radius, Consumer<Vec3> onHit, int maxTicks) {
         Vec3 vel = dir.normalize().scale(speed);
-        SukunaFX.sound(level, start, SoundEvents.BLAZE_SHOOT, 1.5F, 0.6F);
-        SukunaFX.sound(level, start, SoundEvents.FIRECHARGE_USE, 1.2F, 0.8F);
+        SukunaFX.sound(level, start, ModSounds.FIRE, 1.8F, 1.0F);
+        SukunaFX.sound(level, start, ModSounds.WHOOSH, 1.4F, 0.8F);
+        Vfx.burst(level, start.add(dir.normalize().scale(1.5)), 1.4F, SukunaFX.FLAME, 6);
         Vec3[] pos = {start};
         SukunaTasks.repeat(0, age -> {
             Vec3 from = pos[0];
@@ -320,9 +324,8 @@ public final class SukunaTechniques {
             Vec3 stop = bh.getType() == HitResult.Type.BLOCK ? bh.getLocation() : null;
             Vec3 segEnd = stop != null ? stop : to;
             boolean hitEntity = !SukunaCombat.alongSegment(level, from, segEnd, 0.6, attacker).isEmpty();
-            FX.line(level, ParticleTypes.FLAME, from, segEnd, 0.3);
-            FX.line(level, FX.dust(0xFF7A20, 1.4F), from, segEnd, 0.4);
-            FX.point(level, ParticleTypes.LAVA, segEnd);
+            Vfx.orb(level, from, segEnd.subtract(from), 0.5F, SukunaFX.FLAME, 3);
+            FX.line(level, ParticleTypes.FLAME, from, segEnd, 0.6);
             FX.point(level, ParticleTypes.SMOKE, from);
             if (stop != null || hitEntity || age >= maxTicks || !level.isLoaded(BlockPos.containing(segEnd))) {
                 flameExplosion(level, attacker, segEnd, damage, radius);
@@ -336,8 +339,8 @@ public final class SukunaTechniques {
 
     private static void flameExplosion(ServerLevel level, LivingEntity attacker, Vec3 c, float damage, double radius) {
         SukunaFX.flameExplosion(level, c, radius);
-        SukunaFX.sound(level, c, SoundEvents.GENERIC_EXPLODE, 3.0F, 0.8F);
-        SukunaFX.sound(level, c, SoundEvents.FIRECHARGE_USE, 2.0F, 0.5F);
+        SukunaFX.sound(level, c, ModSounds.IMPACT_HEAVY, 3.0F, 0.8F);
+        SukunaFX.sound(level, c, ModSounds.FIRE, 2.5F, 0.7F);
         FX.shakeAround(level, c, radius * 7, 1.0F, 16);
         FX.flashAround(level, c, radius * 5, 0xFF6A00, 0.35F, 10);
         for (LivingEntity e : SukunaCombat.inRadius(level, c, radius, attacker)) {
@@ -367,9 +370,11 @@ public final class SukunaTechniques {
         // Second, delayed wave of fire: the whole area burns.
         SukunaTasks.later(4, () -> {
             igniteArea(level, attacker, BlockPos.containing(c), FUGA_FIRE_RADIUS);
-            FX.burst(level, ParticleTypes.FLAME, c, 200, FUGA_FIRE_RADIUS * 0.5, 0.15);
-            FX.burst(level, ParticleTypes.LARGE_SMOKE, c.add(0, 3, 0), 80, FUGA_FIRE_RADIUS * 0.4, 0.05);
-            SukunaFX.sound(level, c, SoundEvents.FIRECHARGE_USE, 3.0F, 0.4F);
+            // the wave runs as far as things catch fire
+            Vfx.wave(level, c, FUGA_FIRE_RADIUS, SukunaFX.FLAME, 18);
+            FX.burst(level, ParticleTypes.FLAME, c, 90, FUGA_FIRE_RADIUS * 0.5, 0.15);
+            FX.burst(level, ParticleTypes.LARGE_SMOKE, c.add(0, 3, 0), 50, FUGA_FIRE_RADIUS * 0.4, 0.05);
+            SukunaFX.sound(level, c, ModSounds.FIRE, 3.0F, 0.5F);
         });
     }
 
@@ -460,8 +465,7 @@ public final class SukunaTechniques {
         Vec3 f = dir.normalize();
         Vec3 right = Math.abs(f.y) < 0.95 ? f.cross(new Vec3(0, 1, 0)).normalize() : new Vec3(1, 0, 0);
         Vec3 normal = right.cross(f).normalize();
-        SukunaFX.sound(level, origin, SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 0.6F);
-        SukunaFX.sound(level, origin, SoundEvents.TRIDENT_THUNDER, 2.0F, 0.7F);
+        SukunaFX.sound(level, origin, ModSounds.SLASH_BIG, 4.0F, 0.6F);
         SukunaFX.sound(level, origin, SoundEvents.GLASS_BREAK, 2.0F, 0.4F);
         FX.flashAround(level, origin, length + 16, 0xFFFFFF, 0.7F, 10);
         FX.shakeAround(level, origin, length + 16, 1.4F, 24);
@@ -491,8 +495,7 @@ public final class SukunaTechniques {
                 }
             }
             if (age % 3 == 0) {
-                FX.line(level, FX.dust(0x050505, 1.2F), origin.add(f.scale(2)), origin.add(f.scale(length)), 0.5);
-                FX.line(level, ParticleTypes.END_ROD, origin.add(f.scale(2)), origin.add(f.scale(length)), 2.0);
+                FX.line(level, FX.dust(0x050505, 1.2F), origin.add(f.scale(2)), origin.add(f.scale(length)), 1.0);
             }
             return age < 30;
         });

@@ -1,5 +1,7 @@
 package com.jjkfruits.world.campus;
 
+import java.util.Map;
+
 import com.jjkfruits.world.Blueprint;
 import com.jjkfruits.world.Canvas;
 
@@ -34,5 +36,10 @@ public final class CampusBlueprint implements Blueprint {
     @Override
     public float arrivalYaw() {
         return 180;
+    }
+
+    @Override
+    public Map<String, Vec3> spots() {
+        return Map.of("fire", arrival(), "ring", new Vec3(119.5, Terrain.UPPER + 1, 28.5));
     }
 }

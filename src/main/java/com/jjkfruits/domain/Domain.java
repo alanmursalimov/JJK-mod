@@ -16,6 +16,9 @@ import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.network.DomainCardPayload;
 import com.jjkfruits.network.DomainStatePayload;
 import com.jjkfruits.network.DomainStatePayload.Phase;
+import com.jjkfruits.registry.ModSounds;
+import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -302,6 +305,8 @@ public abstract class Domain {
     }
 
     private void openInner() {
+        FX.sound(this.level, this.centerVec, ModSounds.DOMAIN_OPEN, 3.0F, 1.0F);
+        Vfx.wave(this.level, this.centerVec, Math.min(this.radius, 18), this.owner.color, BUILD_TICKS + 4);
         if (!hasBarrier()) {
             this.trapped.add(this.casterId);
             this.buildOrder = List.of();

@@ -2,14 +2,15 @@ package com.jjkfruits.chars.jogo.tech;
 
 import com.jjkfruits.chars.jogo.JogoTasks;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -35,7 +36,8 @@ public final class MeteorTask implements JogoTasks.Task {
         this.level = level;
         this.caster = caster;
         this.target = target;
-        this.level.playSound(null, target.x, target.y + START_HEIGHT, target.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 2.0F, 0.5F);
+        FX.sound(level, target.add(0, START_HEIGHT * 0.5, 0), ModSounds.FIRE, 3.0F, 0.5F);
+        Vfx.mark(level, target, (float) RADIUS, Sorcerer.JOGO.color, FALL_TICKS); // where, how wide and when
     }
 
     @Override
@@ -48,12 +50,12 @@ public final class MeteorTask implements JogoTasks.Task {
             double t = this.age / (double) FALL_TICKS;
             Vec3 ball = this.target.add(0, START_HEIGHT * (1.0 - t), 0);
             // A molten sphere of magma and flame, with a trail of smoke and sparks behind it.
-            FX.sphere(this.level, FX.dust(0xFF5A00, 2.4F), ball, 1.6, 70, false);
-            FX.sphere(this.level, ParticleTypes.LAVA, ball, 1.1, 24, true);
-            FX.burst(this.level, ParticleTypes.FLAME, ball.add(0, 1.4, 0), 10, 0.7, 0.1);
+            Vfx.orb(this.level, ball, new Vec3(0, -START_HEIGHT / FALL_TICKS, 0), 2.0F, Sorcerer.JOGO.color, 4);
+            FX.sphere(this.level, ParticleTypes.LAVA, ball, 1.1, 6, true);
+            FX.burst(this.level, ParticleTypes.FLAME, ball.add(0, 1.8, 0), 8, 0.7, 0.1);
             FX.burst(this.level, ParticleTypes.LARGE_SMOKE, ball.add(0, 2.5, 0), 5, 0.6, 0.05);
             if (this.age % 10 == 0) {
-                this.level.playSound(null, ball.x, ball.y, ball.z, SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 2.0F, 0.6F);
+                FX.sound(this.level, ball, ModSounds.WHOOSH, 2.0F, 0.5F + (float) t * 0.3F);
             }
             return true;
         }
@@ -101,13 +103,14 @@ public final class MeteorTask implements JogoTasks.Task {
             }
         }
 
-        FX.explode(this.level, FX.dust(0xFF6A00, 3.2F), c, 320, 2.0);
-        FX.explode(this.level, FX.dust(0xFFD060, 1.8F), c, 160, 1.2);
-        FX.burst(this.level, ParticleTypes.EXPLOSION_EMITTER, c, 6, 3.0, 0);
-        FX.burst(this.level, ParticleTypes.LAVA, c, 80, 2.0, 0.4);
+        Vfx.burst(this.level, c, (float) RADIUS, Sorcerer.JOGO.color, 18);
+        Vfx.wave(this.level, this.target, (float) RADIUS, Sorcerer.JOGO.color, 16);
+        FX.explode(this.level, FX.dust(0xFF6A00, 3.2F), c, 90, 2.0);
+        FX.burst(this.level, ParticleTypes.EXPLOSION, c, 8, 3.0, 0);
+        FX.burst(this.level, ParticleTypes.LAVA, c, 50, 2.0, 0.4);
         FX.shakeAround(this.level, c, 70, 1.6F, 30);
         FX.flashAround(this.level, c, 40, 0xFF8020, 0.6F, 15);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0F, 0.6F);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2.0F, 0.5F);
+        FX.sound(this.level, c, ModSounds.IMPACT_HEAVY, 4.0F, 0.6F);
+        FX.sound(this.level, c, ModSounds.FIRE, 4.0F, 0.6F);
     }
 }

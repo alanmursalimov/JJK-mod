@@ -1,0 +1,20 @@
+{
+  "id": "hunt_lamps",
+  "title": "Lights Out on Porch Street",
+  "text": "The street lamps are being unscrewed one by one. Yuno says somebody is building a very big night light.",
+  "after": "Yuno lent the street her lantern until the new bulbs came. Three neighbours said it was the best week in years.",
+  "side": true,
+  "scenes": [
+    { "goal": "Guard the last lamp", "hint": "Survive until the lamp thieves give up.", "site": "shinjuku", "spot": "avenue", "type": "survive", "cast": ["yuno"], "allies": ["roku"], "seconds": 65,
+      "open": [["yuno", "This is the last lamp. If it goes, everybody trips."],
+        ["roku", "What do you call a dark street? A lane with its eyes shut. Ha! ...Suit yourselves."]],
+      "close": [["yuno", "They flew to the old temple. All glowy and guilty."]]
+    },
+    { "goal": "Get the bulbs back", "hint": "Beat the Moth Mother among her stolen lamps.", "site": "shrine", "spot": "court", "type": "boss", "cast": ["yuno"], "allies": ["roku"], "foes": ["moth_mother"],
+      "open": [["moth_mother", "My children were afraid. I borrowed a few little suns."],
+        ["roku", "Forty-three is not a few, madam."]],
+      "close": [["moth_mother", "Take them, then... but switch one on for me at dusk."],
+        ["yuno", "The one by the bakery. I promise."]]
+    }
+  ]
+}

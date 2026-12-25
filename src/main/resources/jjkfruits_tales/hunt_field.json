@@ -1,0 +1,20 @@
+{
+  "id": "hunt_field",
+  "title": "Help Wanted: Scarecrow",
+  "text": "A farmer advertised for a scarecrow. The wrong one applied, and now he will not leave the cabbages alone.",
+  "after": "The farmer hired a coat on a stick instead. It has not attacked anybody so far.",
+  "side": true,
+  "scenes": [
+    { "goal": "Chase off the crows", "hint": "Beat the curses pecking around the field.", "site": "shrine", "spot": "forest", "type": "fight", "cast": ["tetsu"], "waves": [["4", "4", "4"], ["4", "3", "3"]],
+      "open": [["@Farmer", "He scared the crows fine. Then the postman. Then me."],
+        ["tetsu", "Poor thing. Has anybody offered him lunch?"]],
+      "close": [["tetsu", "Those weren't crows. Crows don't have elbows."]]
+    },
+    { "goal": "Fire the new scarecrow", "hint": "Beat Husk and take back the field.", "site": "shrine", "spot": "court", "type": "boss", "allies": ["haru"], "foes": ["husk"],
+      "open": [["husk", "Job. Mine. Stand still all day. Very good at it."],
+        ["haru", "You just chased a man up a tree."]],
+      "close": [["husk", "No... reference..."],
+        ["haru", "I'll write you one. \"Extremely punctual at frightening.\""]]
+    }
+  ]
+}

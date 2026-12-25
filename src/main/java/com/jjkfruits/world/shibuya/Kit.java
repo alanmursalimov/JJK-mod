@@ -10,13 +10,13 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Everything that stands on streets and roofs. y is always the first free level above the ground. */
-final class Kit {
+public final class Kit {
     private static final int Y = Pen.STREET + 1;
 
     private Kit() {
     }
 
-    static void lamp(Pen p, int x, int z, Direction arm) {
+    public static void lamp(Pen p, int x, int z, Direction arm) {
         if (!clear(p, x, z, 7)) {
             return;
         }
@@ -32,7 +32,7 @@ final class Kit {
         p.add(x - dx, Y + 4, z - dz, Blocks.PEARLESCENT_FROGLIGHT);
     }
 
-    static boolean clear(Pen p, int x, int z, int h) {
+    public static boolean clear(Pen p, int x, int z, int h) {
         if (p.built(x, z) || p.isClear(x, z)) {
             return false;
         }
@@ -46,7 +46,7 @@ final class Kit {
     }
 
     /** Lights lie side by side over the road; go: which one shines. */
-    static void trafficLight(Pen p, int x, int z, Direction arm, boolean go) {
+    public static void trafficLight(Pen p, int x, int z, Direction arm, boolean go) {
         p.set(x, Y, z, Blocks.POLISHED_BLACKSTONE);
         p.fill(x, Y + 1, z, x, Y + 6, z, Blocks.POLISHED_BLACKSTONE_WALL);
         int dx = arm.getStepX();
@@ -62,7 +62,7 @@ final class Kit {
         p.set(x - dx, Y + 2, z - dz, go ? Blocks.SHROOMLIGHT : Blocks.VERDANT_FROGLIGHT);
     }
 
-    static void tree(Pen p, int x, int z, Block log, Block leaf, int trunk) {
+    public static void tree(Pen p, int x, int z, Block log, Block leaf, int trunk) {
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 if (!clear(p, x + i, z + j, 3)) {
@@ -81,7 +81,7 @@ final class Kit {
         crown(p, x, Y, z, log, leaf, trunk);
     }
 
-    static void crown(Pen p, int x, int y, int z, Block log, Block leaf, int trunk) {
+    public static void crown(Pen p, int x, int y, int z, Block log, Block leaf, int trunk) {
         BlockState leaves = leaf.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         p.fill(x, y, z, x, y + trunk, z, log);
         for (int i = -3; i <= 3; i++) {
@@ -97,7 +97,7 @@ final class Kit {
     }
 
     /** Drinks machine: lit window above, slot below. */
-    static void vending(Pen p, int x, int y, int z, Direction out, int seed) {
+    public static void vending(Pen p, int x, int y, int z, Direction out, int seed) {
         if (!p.isAir(x, y, z) || !p.isAir(x, y + 1, z) || p.isClear(x, z)) {
             return;
         }
@@ -108,7 +108,7 @@ final class Kit {
     }
 
     /** Air conditioner on a wall: (x, z) is the first cell before it. */
-    static void cooler(Pen p, int x, int y, int z, Direction out) {
+    public static void cooler(Pen p, int x, int y, int z, Direction out) {
         if (p.isAir(x, y, z)) {
             p.set(x, y, z, Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA.defaultBlockState().setValue(GlazedTerracottaBlock.FACING, out));
             p.add(x, y - 1, z, Pen.hatch(Blocks.IRON_TRAPDOOR, true));
@@ -126,7 +126,7 @@ final class Kit {
     };
 
     /** A car 6 long and 3 wide with its rear left corner at (x, z), driving towards "front". */
-    static void car(Pen p, int x, int y, int z, Direction front, int paint) {
+    public static void car(Pen p, int x, int y, int z, Direction front, int paint) {
         Block[] look = PAINT[paint % PAINT.length];
         Direction right = front.getClockWise();
         for (int l = 0; l < 6; l++) {
@@ -148,7 +148,7 @@ final class Kit {
     }
 
     /** A bus 13 long, 4 wide, open doors on its left side, seats inside. */
-    static void bus(Pen p, int x, int z, Direction front, Block body, Block stripe) {
+    public static void bus(Pen p, int x, int z, Direction front, Block body, Block stripe) {
         Direction right = front.getClockWise();
         for (int l = 0; l < 13; l++) {
             for (int s = 0; s < 4; s++) {
@@ -182,7 +182,7 @@ final class Kit {
     }
 
     /** Barriers over a whole street: along x or z, with warning lights. */
-    static void barrier(Pen p, int x, int z, boolean alongX, int length) {
+    public static void barrier(Pen p, int x, int z, boolean alongX, int length) {
         for (int i = 0; i < length; i++) {
             int cx = alongX ? x + i : x;
             int cz = alongX ? z : z + i;
@@ -194,7 +194,7 @@ final class Kit {
         }
     }
 
-    static void bench(Pen p, int x, int z, Direction back) {
+    public static void bench(Pen p, int x, int z, Direction back) {
         Direction along = back.getClockWise();
         for (int i = 0; i < 3; i++) {
             int cx = x + along.getStepX() * i;
@@ -206,7 +206,7 @@ final class Kit {
     }
 
     /** Water tank on legs. */
-    static void tank(Pen p, int x, int y, int z) {
+    public static void tank(Pen p, int x, int y, int z) {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 boolean corner = (i == 0 || i == 3) && (j == 0 || j == 3);
@@ -223,7 +223,7 @@ final class Kit {
     }
 
     /** Roof machines, a mast with a red light, and a tank where there is room. */
-    static void roof(Pen p, Building b, int seed) {
+    public static void roof(Pen p, Building b, int seed) {
         int y = b.roof() + 1;
         for (int x = b.x0 + 1; x < b.x1; x++) {
             // one mast, close to the first corner that is free
@@ -265,7 +265,7 @@ final class Kit {
     }
 
     /** Lit frame with a picture on a roof edge, looking north or south. */
-    static void billboard(Pen p, int x, int y, int z, int w, int h, Direction out, Signs.Picture picture) {
+    public static void billboard(Pen p, int x, int y, int z, int w, int h, Direction out, Signs.Picture picture) {
         for (int i = 0; i < w; i += 3) {
             p.fill(x + i, y, z - out.getStepZ(), x + i, y + h + 1, z - out.getStepZ(), Blocks.IRON_BARS);
         }
@@ -276,7 +276,7 @@ final class Kit {
      * The guardian of the plaza: a sitting fox of white stone with three tails and a red scarf, looking north.
      * (x, z) is the middle of its chest.
      */
-    static void guardian(Pen p, int x, int z) {
+    public static void guardian(Pen p, int x, int z) {
         for (int i = -5; i <= 5; i++) {
             for (int j = -4; j <= 7; j++) {
                 boolean rim = Math.abs(i) == 5 || j == -4 || j == 7;
@@ -338,7 +338,7 @@ final class Kit {
         p.set(x, y, z + 5, w);
     }
 
-    static BlockState chain(Direction.Axis axis) {
+    public static BlockState chain(Direction.Axis axis) {
         return Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 }

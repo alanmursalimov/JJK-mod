@@ -1,0 +1,19 @@
+{
+  "id": "hunt_ice",
+  "title": "Ducks on Ice",
+  "text": "It is the middle of summer and the park pond is frozen solid. The ducks have filed a complaint.",
+  "after": "The pond melted by teatime. The ducks showed no gratitude whatsoever.",
+  "side": true,
+  "scenes": [
+    { "goal": "Unstick the ducks' friends", "hint": "Right-click the people stuck around the pond.", "site": "shinjuku", "spot": "park", "type": "rescue", "cast": ["tetsu"], "count": 3,
+      "open": [["tetsu", "Feet frozen to the path, poor souls. I brought warm rolls and patience."]],
+      "close": [["@Lady Feeding Ducks", "A girl in white asked if it was winter yet. I said no. Big mistake."]]
+    },
+    { "goal": "Tell Rime it is July", "hint": "Beat Rime so the summer can come back.", "site": "shinjuku", "spot": "park", "type": "boss", "cast": ["tetsu"], "allies": ["sora"], "foes": ["rime"],
+      "open": [["rime", "I have counted again, and I am owed one more winter."],
+        ["sora", "You can have it in December, like everybody else!"]],
+      "close": [["rime", "Very well... wake me... when the leaves fall..."],
+        ["tetsu", "I'll knock. I'll bring cocoa."]]
+    }
+  ]
+}

@@ -5,8 +5,11 @@ import java.util.Map;
 
 import com.jjkfruits.chars.jogo.JogoTasks;
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.domain.DomainManager;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,6 +58,9 @@ public final class VolcanoTask implements JogoTasks.Task {
     public boolean tick() {
         this.age++;
         Vec3 c = Vec3.atBottomCenterOf(this.ground.above());
+        if (this.age == 1) {
+            Vfx.mark(this.level, c, 2.2F, Sorcerer.JOGO.color, CRACK_TICKS); // the width of the column to come
+        }
         if (this.age <= CRACK_TICKS) {
             // The ground cracks: glowing fissures and rumble that grows stronger.
             double r = RING + 0.5 + this.level.getRandom().nextDouble() * 1.5;
@@ -114,14 +120,14 @@ public final class VolcanoTask implements JogoTasks.Task {
             e.setRemainingFireTicks(80);
         }
 
-        FX.explode(this.level, FX.dust(0xFF6A00, 2.2F), c.add(0, 0.5, 0), 120, 0.9);
-        FX.explode(this.level, FX.dust(0xFFC040, 1.2F), c.add(0, 0.5, 0), 60, 0.5);
-        FX.burst(this.level, ParticleTypes.LAVA, c.add(0, 1, 0), 40, 1.2, 0.3);
-        FX.burst(this.level, ParticleTypes.FLAME, c.add(0, 2, 0), 80, 0.8, 0.4);
+        Vfx.beam(this.level, c, c.add(0, COLUMN_HEIGHT + 1, 0), 1.3F, Sorcerer.JOGO.color, 12); // as high as it throws
+        Vfx.wave(this.level, c, 3.0F, Sorcerer.JOGO.color, 12);
+        FX.burst(this.level, ParticleTypes.LAVA, c.add(0, 1, 0), 30, 1.2, 0.3);
+        FX.burst(this.level, ParticleTypes.FLAME, c.add(0, 2, 0), 40, 0.8, 0.4);
         FX.shakeAround(this.level, c, 30, 1.0F, 14);
         FX.flashAround(this.level, c, 20, 0xFF6A00, 0.35F, 8);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.5F, 0.6F);
-        this.level.playSound(null, c.x, c.y, c.z, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 2.0F, 0.7F);
+        FX.sound(this.level, c, ModSounds.IMPACT_HEAVY, 2.5F, 0.8F);
+        FX.sound(this.level, c, ModSounds.FIRE, 2.5F, 0.8F);
     }
 
     private void set(BlockPos p, BlockState state) {

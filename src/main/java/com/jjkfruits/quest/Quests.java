@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.quest.Quest.Objective;
+import com.jjkfruits.story.Tale;
 
 /** Every quest, in book order. Ids are saved: never rename one. */
 public final class Quests {
@@ -22,6 +23,13 @@ public final class Quests {
     public static final String RELICS = "kings_relics";
     /** The ending in which the player takes the king's throne. */
     public static final String CROWN = "finale_crown";
+
+    /** Chapters of the optional quests: the archive's long story, hunts, errands. */
+    public static final int TALES = 100;
+    public static final int HUNTS = 102;
+    public static final int ERRANDS = 103;
+    /** Experience for each errand. */
+    private static final Map<String, Integer> ERRAND_XP = new java.util.HashMap<>();
 
     static {
         story("academy", 0, List.of(), o("meet_setsu", 1), o("meet_daigo", 1), o("meet_mio", 1), o("meet_itsuki", 1));
@@ -61,6 +69,19 @@ public final class Quests {
             String before = s == Sorcerer.SUKUNA ? "sukuna_1" : s.key() + "_2";
             add(new Quest(s.key() + "_3", 2, s, 3, List.of(before), List.of(o("kill_curse_g3", 15), o("meditate", 180))));
         }
+
+        String before = "first_power";
+        for (String id : Tale.CHAPTERS) {
+            before = tale(TALES, id, before);
+        }
+        for (String id : Tale.HUNTS) {
+            tale(HUNTS, id, "tale_last_letter");
+        }
+        for (Tale.Errand e : Tale.loadErrands()) {
+            ERRAND_XP.put(e.id(), e.xp());
+            add(new Quest(e.id(), ERRANDS, null, 0, List.of(AWAKENING),
+                e.objectives().stream().map(x -> o((String) x.get(0), ((Number) x.get(1)).intValue())).toList()));
+        }
     }
 
     private Quests() {
@@ -72,6 +93,19 @@ public final class Quests {
 
     private static void story(String id, int chapter, List<String> requires, Objective... objectives) {
         add(new Quest(id, chapter, null, 0, requires, List.of(objectives)));
+    }
+
+    /** One objective for each scene. Returns the quest's id. */
+    private static String tale(int chapter, String id, String requires) {
+        Tale t = Tale.load(id);
+        add(new Quest(t.questId(), chapter, null, 0, List.of(requires),
+            java.util.stream.IntStream.range(0, t.scenes().size()).mapToObj(i -> o(t.objective(i), 1)).toList()));
+        return t.questId();
+    }
+
+    /** Experience for an optional quest. */
+    static int xp(Quest q) {
+        return ERRAND_XP.getOrDefault(q.id(), q.chapter() == TALES ? 800 : 300);
     }
 
     private static void path(Sorcerer s, List<Objective> trial, List<Objective> mastery) {

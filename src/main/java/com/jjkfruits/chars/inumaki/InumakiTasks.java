@@ -9,7 +9,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jjkfruits.core.CursedPowers;
+import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
@@ -197,7 +199,7 @@ public final class InumakiTasks {
             ParticleOptions main = FX.dust(this.age % 2 == 0 ? InumakiVoice.VOICE_PURPLE : InumakiVoice.VOICE_DARK, 1.6F);
             ParticleOptions edge = FX.dust(this.age % 2 == 0 ? InumakiVoice.VOICE_DARK : 0xE6D8FF, 1.1F);
             if (this.around) {
-                FX.sphere(this.level, main, this.origin, d, Mth.clamp((int) (d * d * 1.2), 30, 150), false);
+                FX.sphere(this.level, main, this.origin, d, Mth.clamp((int) (d * d * 0.5), 16, 60), false);
                 FX.ring(this.level, edge, this.origin.add(0, -1.2, 0), d, Mth.clamp((int) (d * 6), 16, 80));
                 FX.ring(this.level, main, this.origin, new Vec3(1, 0, 0), d, Mth.clamp((int) (d * 4), 12, 60), 0.0);
                 FX.burst(this.level, ParticleTypes.ENCHANT, this.origin, 16, d * 0.5, 0.6);
@@ -207,10 +209,12 @@ public final class InumakiTasks {
             } else {
                 double r = d * Math.tan(Math.toRadians(InumakiVoice.HALF_CONE_DEG));
                 Vec3 c = this.origin.add(this.dir.scale(d));
-                FX.ring(this.level, main, c, this.dir, r, Mth.clamp((int) (r * 6), 14, 110), this.age * 0.4);
-                FX.ring(this.level, edge, c, this.dir, r * 0.6, Mth.clamp((int) (r * 4), 10, 70), -this.age * 0.4);
-                FX.ring(this.level, main, c, this.dir, r * 0.25, 8, this.age);
-                FX.burst(this.level, ParticleTypes.ENCHANT, c, 14, Math.max(0.6, r * 0.55), 0.6);
+                FX.ring(this.level, main, c, this.dir, r, Mth.clamp((int) (r * 4), 12, 60), this.age * 0.4);
+                FX.ring(this.level, edge, c, this.dir, r * 0.6, Mth.clamp((int) (r * 2), 8, 30), -this.age * 0.4);
+                FX.burst(this.level, ParticleTypes.ENCHANT, c, 10, Math.max(0.6, r * 0.55), 0.6);
+                if (this.age % 2 == 1) { // level crescents run ahead inside the cone that hears it
+                    Vfx.arc(this.level, this.origin.add(this.dir.scale(d * 0.5)), this.dir, 0.0F, (float) Mth.clamp(d * 0.5, 1.2, 9.0), Sorcerer.INUMAKI.color, 6);
+                }
                 if (this.age % 3 == 0) {
                     FX.point(this.level, ParticleTypes.SONIC_BOOM, c);
                 }

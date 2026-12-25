@@ -1,0 +1,54 @@
+{
+  "id": "no_shore",
+  "title": "No Shore",
+  "text": "The door to the Paper Eater's library lies under a frozen lake. A skater waits beneath the ice, and Sable stands on top of it, under contract.",
+  "after": "Rime stayed with the lake and stopped counting. Sable bound their own wounds, refused a bun from Tetsu, then took it. The ice door now stands open, and it smells of old paper.",
+  "scenes": [
+    { "goal": "Plan the crossing", "hint": "Talk it over before you walk to the lake.", "site": "shrine", "spot": "court", "type": "talk", "cast": ["tetsu", "roku", "sora"],
+      "open": [["tetsu", "Soup first. Thick socks second. Ice third."],
+        ["roku", "I knew a pike who wore socks. Had to. Cold feet about everything."],
+        ["sora", "I scouted it from above. The lake has no far shore. I flew till my scarf froze."],
+        ["sora", "Nagi says the lake might have a bottom instead. Cheerful thought."],
+        ["tetsu", "And the one with the sword?"],
+        ["sora", "Waiting in the middle. Very patient. Very red coat."]],
+      "close": [["tetsu", "Nobody goes alone. That's the whole plan, and it's a good one."]]
+    },
+    { "goal": "Get through the frozen woods", "hint": "Beat the frost curses on the way down.", "site": "shrine", "spot": "forest", "type": "fight", "allies": ["beni", "tetsu"], "waves": [["4", "4", "4", "4"], ["4", "4", "3", "3"], ["3", "3", "2"]],
+      "open": [["beni", "My fingers are cold! Drumming with cold fingers is just knocking!"]],
+      "during": [["beni", "BOOM! That one's an ice cube now!"]],
+      "close": [["beni", "Warm again. Thank you, horrible ice things."]]
+    },
+    { "goal": "Win your way past Sable", "hint": "Beat Sable. Sable is quick and follows up every strike.", "site": "shinjuku", "spot": "park", "type": "boss", "cast": ["haru", "yuno"], "allies": ["beni", "tetsu"], "foes": ["sable"],
+      "open": [["sable", "I was paid to stop you at the ice. Nothing personal. Rule five."],
+        ["beni", "You've got a LOT of rules for somebody who works for a monster!"],
+        ["sable", "Rules are what I have left. Draw."]],
+      "close": [["sable", "Enough. I've stood long enough to earn my fee. Rule six: a fee isn't a life."],
+        ["haru", "What did he promise you?"],
+        ["sable", "My brother wakes up knowing what he's called. That was the price."],
+        ["yuno", "He promised Glass too."],
+        ["sable", "...Who is Glass?"]]
+    },
+    { "goal": "Warm up by the fire", "hint": "Stay a while with Sable and Yuno.", "site": "shrine", "spot": "court", "type": "talk", "cast": ["sable", "yuno", "roku"],
+      "open": [["yuno", "Glass brought him four hundred names. He kept hers anyway."],
+        ["sable", "A client who doesn't pay. There's no rule for that. There should be."],
+        ["roku", "Sit, sharp one. The fire's free, and it doesn't ask who hired you."],
+        ["sable", "I still have a contract. If I break it, it takes my sword hand."],
+        ["yuno", "Then don't decide while you're cold."]],
+      "close": [["sable", "You argue unfairly, small person."],
+        ["", "Sable walks into the dark without saying which side the walk will end on."]]
+    },
+    { "goal": "Free the frozen skaters", "hint": "Right-click the people held in the ice.", "site": "shrine", "spot": "forest", "type": "rescue", "allies": ["nagi"], "count": 5,
+      "open": [["nagi", "They came to skate. She kept them. They are cold, not gone."]],
+      "close": [["@Frozen Skater", "A girl asked me how many winters it had been. I guessed wrong."],
+        ["nagi", "Go home. Drink something hot."]]
+    },
+    { "goal": "Break the ice with Rime", "hint": "Beat Rime, the skater under the lake.", "site": "shinjuku", "spot": "park", "type": "boss", "cast": ["tetsu"], "allies": ["nagi", "sora"], "foes": ["rime"],
+      "open": [["rime", "Three hundred and four winters. You are the first to interrupt this one."],
+        ["sora", "What are you counting for?"],
+        ["rime", "Somebody said, wait here, I'll call you. Then they forgot what to call."]],
+      "close": [["rime", "Three hundred and four... and then... spring?"],
+        ["tetsu", "And then spring. It happens to everybody who holds on."],
+        ["", "The ice splits into a stair. Far below, pages rustle like an audience."]]
+    }
+  ]
+}

@@ -8,13 +8,13 @@ import com.jjkfruits.core.CursedPowers;
 import com.jjkfruits.core.Sorcerer;
 import com.jjkfruits.core.Technique;
 import com.jjkfruits.network.HandSignPayload;
+import com.jjkfruits.registry.ModSounds;
 import com.jjkfruits.util.FX;
+import com.jjkfruits.util.Vfx;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,7 +67,8 @@ public final class HandSign {
         CASTS.put(player.getUUID(), new Cast(technique, player.level()));
         show(player, technique.owner, TICKS);
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TICKS, 3, false, false, false));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.PLAYERS, 1.2F, 0.6F);
+        FX.sound(player.level(), player.position(), ModSounds.SIGN, 1.4F, 1.0F);
+        Vfx.wave(player.level(), player.position(), 2.4F, technique.owner.color, 14);
     }
 
     private static void tick(java.util.function.Function<UUID, ServerPlayer> players) {

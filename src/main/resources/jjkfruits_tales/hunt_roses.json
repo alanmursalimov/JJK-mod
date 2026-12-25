@@ -1,0 +1,20 @@
+{
+  "id": "hunt_roses",
+  "title": "Best in Show",
+  "text": "The city flower show is today. One entry is taller than a man, has teeth, and belongs to Marrow.",
+  "after": "First prize went to a very nervous geranium. Koyomi wrote the date down in gold.",
+  "side": true,
+  "scenes": [
+    { "goal": "Trim the prize entry", "hint": "Beat the curses that sprouted at the show.", "site": "shinjuku", "spot": "park", "type": "fight", "cast": ["koyomi"], "waves": [["4", "4", "4"], ["4", "4", "3", "3"]],
+      "open": [["@Judge with a Clipboard", "The rules say \"no soil from home\". They should have said more."],
+        ["koyomi", "I have read the rules. Biting is not addressed."]],
+      "close": [["koyomi", "The petunias are safe. Two judges are still under the table."]]
+    },
+    { "goal": "Disqualify Marrow", "hint": "Beat Marrow. He takes flower shows very seriously.", "site": "shinjuku", "spot": "park", "type": "boss", "allies": ["koyomi"], "foes": ["marrow"],
+      "open": [["marrow", "Look at that bloom! Fed him on the finest knuckles."],
+        ["koyomi", "You are disqualified."]],
+      "close": [["marrow", "Robbed... by a calendar..."],
+        ["koyomi", "Better luck on a date to be announced."]]
+    }
+  ]
+}

@@ -7,5 +7,315 @@
         "stream": true
       }
     ]
+  },
+  "slash": {
+    "subtitle": "subtitles.jjkfruits.slash",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/slash_1"
+      },
+      {
+        "name": "jjkfruits:fx/slash_2"
+      },
+      {
+        "name": "jjkfruits:fx/slash_3"
+      }
+    ]
+  },
+  "whoosh": {
+    "subtitle": "subtitles.jjkfruits.whoosh",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/whoosh_1"
+      },
+      {
+        "name": "jjkfruits:fx/whoosh_2"
+      },
+      {
+        "name": "jjkfruits:fx/whoosh_3"
+      }
+    ]
+  },
+  "clap": {
+    "subtitle": "subtitles.jjkfruits.clap",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/clap"
+      }
+    ]
+  },
+  "sign": {
+    "subtitle": "subtitles.jjkfruits.sign",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/sign"
+      }
+    ]
+  },
+  "teleport": {
+    "subtitle": "subtitles.jjkfruits.teleport",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/teleport"
+      }
+    ]
+  },
+  "ice": {
+    "subtitle": "subtitles.jjkfruits.ice",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/ice"
+      }
+    ]
+  },
+  "blood": {
+    "subtitle": "subtitles.jjkfruits.blood",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/blood"
+      }
+    ]
+  },
+  "impact": {
+    "subtitle": "subtitles.jjkfruits.impact",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/impact_1"
+      },
+      {
+        "name": "jjkfruits:fx/impact_2"
+      },
+      {
+        "name": "jjkfruits:fx/impact_3"
+      }
+    ]
+  },
+  "slash_big": {
+    "subtitle": "subtitles.jjkfruits.slash_big",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/slash_big_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "jjkfruits:fx/slash_big_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "charge": {
+    "subtitle": "subtitles.jjkfruits.charge",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/charge"
+      }
+    ]
+  },
+  "beam": {
+    "subtitle": "subtitles.jjkfruits.beam",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/beam",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "blue": {
+    "subtitle": "subtitles.jjkfruits.blue",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/blue",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fire": {
+    "subtitle": "subtitles.jjkfruits.fire",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/fire",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "shadow": {
+    "subtitle": "subtitles.jjkfruits.shadow",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/shadow"
+      }
+    ]
+  },
+  "soul": {
+    "subtitle": "subtitles.jjkfruits.soul",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/soul"
+      }
+    ]
+  },
+  "burst": {
+    "subtitle": "subtitles.jjkfruits.burst",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/burst",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "red": {
+    "subtitle": "subtitles.jjkfruits.red",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/red",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "domain_open": {
+    "subtitle": "subtitles.jjkfruits.domain_open",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/domain_open",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "domain_break": {
+    "subtitle": "subtitles.jjkfruits.domain_break",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/domain_break",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "impact_heavy": {
+    "subtitle": "subtitles.jjkfruits.impact_heavy",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/impact_heavy_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "jjkfruits:fx/impact_heavy_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "black_flash": {
+    "subtitle": "subtitles.jjkfruits.black_flash",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/black_flash",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "purple": {
+    "subtitle": "subtitles.jjkfruits.purple",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/purple",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "thunder": {
+    "subtitle": "subtitles.jjkfruits.thunder",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/thunder",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "voice_low": {
+    "subtitle": "subtitles.jjkfruits.voice_low",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/voice_low_1",
+        "volume": 0.6
+      },
+      {
+        "name": "jjkfruits:fx/voice_low_2",
+        "volume": 0.6
+      },
+      {
+        "name": "jjkfruits:fx/voice_low_3",
+        "volume": 0.6
+      }
+    ]
+  },
+  "voice_high": {
+    "subtitle": "subtitles.jjkfruits.voice_high",
+    "sounds": [
+      {
+        "name": "jjkfruits:fx/voice_high_1",
+        "volume": 0.55
+      },
+      {
+        "name": "jjkfruits:fx/voice_high_2",
+        "volume": 0.55
+      },
+      {
+        "name": "jjkfruits:fx/voice_high_3",
+        "volume": 0.55
+      }
+    ]
+  },
+  "music.academy": {
+    "subtitle": "subtitles.jjkfruits.music.academy",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/academy",
+        "stream": true
+      }
+    ]
+  },
+  "music.night": {
+    "subtitle": "subtitles.jjkfruits.music.night",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/night",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle": {
+    "subtitle": "subtitles.jjkfruits.music.battle",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss": {
+    "subtitle": "subtitles.jjkfruits.music.boss",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/boss",
+        "stream": true
+      }
+    ]
+  },
+  "music.king": {
+    "subtitle": "subtitles.jjkfruits.music.king",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/king",
+        "stream": true
+      }
+    ]
+  },
+  "music.sorrow": {
+    "subtitle": "subtitles.jjkfruits.music.sorrow",
+    "sounds": [
+      {
+        "name": "jjkfruits:music/sorrow",
+        "stream": true
+      }
+    ]
   }
 }

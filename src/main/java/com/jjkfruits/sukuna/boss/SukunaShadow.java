@@ -620,7 +620,7 @@ public class SukunaShadow extends Monster {
         } else if (t == 9) {
             swing(InteractionHand.MAIN_HAND, true);
             if (distanceTo(target) < 4.0) {
-                SukunaFX.slashGrid(level, target.getBoundingBox().getCenter(), target.position().subtract(position()), 3, 1.0);
+                SukunaFX.slashComb(level, target.getBoundingBox().getCenter(), target.position().subtract(position()), 3, 1.0);
                 target.hurtServer(level, CursedPowers.damage(level, CursedPowers.SLASH, this), 8.0F * this.strength.damage());
                 SukunaCombat.knockFrom(target, position(), 0.5, 0.2);
             }

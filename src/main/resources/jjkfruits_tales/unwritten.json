@@ -1,0 +1,64 @@
+{
+  "id": "unwritten",
+  "title": "Unwritten",
+  "text": "Below the lake lies the Paper Eater's library, where stolen lives are bound into books and fed to the Hollow King. One of your friends is about to lose a page forever.",
+  "after": "The books burst and hundreds of names flew home. One did not. The old man sat with Yuno until her lantern burned low. Sable carried the oar for him, left-handed, and nobody dared to mention it.",
+  "scenes": [
+    { "goal": "Gather at the library door", "hint": "Talk with your friends before going down.", "site": "school", "spot": "cellar", "type": "talk", "cast": ["koyomi", "roku", "beni"],
+      "open": [["koyomi", "By my count this is the last stair. Six hundred and two."],
+        ["roku", "A man walks into a library and asks for a fish. Librarian says, this is a library. So he whispers it."],
+        ["beni", "I GOT that one!"],
+        ["roku", "Nobody's ever got one. I feel quite ill."],
+        ["beni", "Laugh later! That door is opening by itself."]],
+      "close": [["@The Paper Eater", "Come in, come in. I do so love a story that walks to the table."]]
+    },
+    { "goal": "Fight through the stacks", "hint": "Beat the ink curses between the shelves.", "site": "shrine", "spot": "tomb", "type": "fight", "cast": ["haru"], "allies": ["koyomi", "beni"], "waves": [["4", "4", "4", "4"], ["4", "4", "3", "3"], ["3", "3", "2", "2"]],
+      "open": [["koyomi", "Do not read anything with your own name on the spine."]],
+      "during": [["beni", "The ink's getting up again! Hit it louder!"]],
+      "close": [["haru", "The books are warm. Why are the books warm?"],
+        ["koyomi", "Because the people in them are still alive."]]
+    },
+    { "goal": "Face the Paper Eater", "hint": "Listen to the thing made of torn pages.", "site": "shibuya", "spot": "hall", "type": "talk", "cast": ["paper_eater", "sable", "haru"],
+      "open": [["paper_eater", "I've read your adventure so far. Too many friends. The middle drags."],
+        ["haru", "Where are the names?"],
+        ["paper_eater", "Digested, or waiting for my patron. I eat the story, he wears the title."],
+        ["paper_eater", "I was born of the fear of being forgotten. Nobody fears it like a king."],
+        ["sable", "You told me my brother's name was safe on a shelf."],
+        ["paper_eater", "I said it was shelved. Do learn to read a contract."]],
+      "close": [["paper_eater", "Now, an editor's note. This old ferryman never finishes anything. Let me help."],
+        ["", "A page tears itself loose with the number six on it. Roku reaches for it too late."]]
+    },
+    { "goal": "Shield Roku from the pages", "hint": "Survive while the others chase the stolen page.", "site": "shibuya", "spot": "hall", "type": "survive", "cast": ["roku"], "allies": ["nagi", "beni"], "seconds": 100,
+      "open": [["roku", "It's on the tip of my tongue. She used to call it up the stairs. What did she call?"],
+        ["nagi", "Stay behind us, old man."]],
+      "during": [["roku", "Don't mind me. I'll just stand here being somebody."]],
+      "close": [["", "Across the hall, the Paper Eater folds the page small and swallows it."],
+        ["roku", "Ah. There it goes. I can't even miss it properly."]]
+    },
+    { "goal": "Wait for Sable's choice", "hint": "Sable stands between you and the Eater.", "site": "school", "spot": "cellar", "type": "talk", "cast": ["sable", "yuno"],
+      "open": [["sable", "Eight rules. Never turn on whoever hired you. That one's carved on the blade."],
+        ["yuno", "He was going to tell me. He promised."],
+        ["sable", "...I can't give that back."],
+        ["yuno", "No. You can stop it happening again."],
+        ["sable", "Rule seven: my word is good. So I take it back, and pay what it costs."]],
+      "close": [["", "The contract burns. Sable's right hand drops, grey and still, under the silver sleeve."],
+        ["sable", "Left hand, then. I've always wondered if it was any use."]]
+    },
+    { "goal": "Save the people in the books", "hint": "Right-click the readers trapped among the shelves.", "site": "shrine", "spot": "tomb", "type": "rescue", "allies": ["sable", "koyomi"], "count": 5,
+      "open": [["koyomi", "Open each book to the last page and call them out. Be quick and be careful."]],
+      "close": [["@Librarian's Aide", "He said a life with no name is only a draft. Is that true?"],
+        ["koyomi", "It is not. Watch your step on the way up."]]
+    },
+    { "goal": "End the Paper Eater", "hint": "Beat the Paper Eater. Sable fights on your side now.", "site": "shrine", "spot": "tomb", "type": "boss", "cast": ["haru", "roku"], "allies": ["sable", "beni"], "foes": ["paper_eater"],
+      "open": [["paper_eater", "A change of heart in the third act? Cheap. I've swallowed better."],
+        ["sable", "Then choke on this one."],
+        ["beni", "For the old man! LOUD!"]],
+      "close": [["paper_eater", "No, no... I haven't finished... who will remember how I ended?"],
+        ["haru", "We will. It was short."],
+        ["", "Names pour out of the torn chest and fly upstairs. Roku holds out both hands."],
+        ["roku", "Any for me? No? Well. Mind the draught."],
+        ["", "A black gauntlet catches the last bright page and draws it down into the dark."],
+        ["@The Hollow King", "You fed on my leftovers. Now come and see the whole feast."]]
+    }
+  ]
+}
