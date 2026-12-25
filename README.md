@@ -401,11 +401,14 @@ at a time. Summons are not saved: they are gone after a restart.
 - **Mahoraga** (Megumi): the Eight-Handled Sword Divergent Sila Divine General is an exorcism: it is hostile to
   everyone, **you included**. It looks like in the anime: a towering pale muscular body, dark hakama with a rope belt,
   four small white wings over its eyes, a segmented tail from the back of its head that swings as it moves, the golden eight-handled dharma wheel lying flat above its head, and the
-  Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, 1000 health, strong armour, a telegraphed Sword of Extermination (2.5x damage to the undead) that often comes twice in a row, and a leap. **Adaptation:** every kind of damage that hits it (a damage type,
+  Sword of Extermination as a short blade along the outside of its right forearm. It has a boss bar, 1000 health, strong armour, a telegraphed Sword of Extermination (2.5x damage to the undead) that often comes twice in a row, and a leap. Its sword hits just as hard on every difficulty (about 8 hearts through full netherite without enchantments, 4 for a leap), and at least a fifth of each blow always gets through armour, enchantments and Toji's toughness; a raised shield still blocks it. **Adaptation:** every kind of damage that hits it (a damage type,
   projectiles, explosions, fire, each cursed technique) turns the wheel above its head. Weak hits are learned after 2 turns, normal ones after 3 and
-  very strong ones after 5; then that kind of damage does nothing at all. The wheel holds 3 kinds: a new one pushes out the
-  oldest, so keep changing how you attack. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
+  very strong ones after 5; then that kind of damage does nothing at all. The wheel holds 5 kinds: a new one pushes out the
+  oldest, so bring at least 6 different ways to attack and keep changing. Against someone whose defence blocks its blows (Gojo's Infinity) it adapts its own blade
   so it cuts through. When it is low on health it falls back and regenerates while the wheel catches up.
+  Holes and caves do not hold it: if it gets no closer to its target for about 3 seconds it crouches, leaps very high (straight through
+  rock and roofs, without breaking them) and comes down next to its target; a red ring on the ground shows where. Pillars and walls are no safe place either.
+  With nobody to chase it leaves a cave for the surface. Only a closed domain keeps it in or out.
   The untamed Mahoraga only attacks players and their summons (never ordinary mobs) and glows, so it can be seen
   through walls. It does not go away when its summoner dies, logs out or changes dimension, and it is saved with the
   world. The ritual ends when it is defeated, or after 7 minutes 11 seconds: then it leaves and nobody has won. **Taming:** when anyone defeats it, it does not die: it

@@ -39,7 +39,8 @@ Player-facing feature list and controls: `README.md` (keep it up to date when ga
   Toji, Mahito, Mori the Ink Archivist), each self-contained.
 - `summons/`: summon entities + AI (shikigami, Mahoraga with adaptation, Rika, transfigured humans); API `Summons`.
   A summon whose chunk unloads is dismissed (SummonManager.onLeave), only the ritual's Mahoraga stays. Mahoraga: leaves after 7:11
-  (LIFE_TICKS), needs more turns of the wheel for stronger hits (turnsFor) and remembers 3 kinds (MEMORY), otherwise nobody could win.
+  (LIFE_TICKS), needs more turns of the wheel for stronger hits (turnsFor) and remembers 5 kinds (MEMORY), otherwise nobody could win.
+  Stuck in a hole or cave (no closer for 3 s, no walkable path) it leaps to its target with noPhysics (burstIfStuck).
 - Lang: `src/main/lang/<name>.json` per character, merged into en_us.json by processResources.
 - `domain/`: shared domain framework (closed barrier domains and open domains), HandSign (1.5 s sign before every domain technique).
 - `client/`: HUD (bottom right), keys (R use, H next, G previous, V domain, B Infinity, K guide book, J weapon worm, N marked swap, I quest marker).

@@ -11,11 +11,17 @@ import java.util.stream.Collectors;
 
 import com.jjkfruits.JJKFruits;
 import com.jjkfruits.core.CursedData;
+import com.jjkfruits.domain.Domain;
+import com.jjkfruits.domain.DomainManager;
 import com.jjkfruits.summons.SummonEntities;
 import com.jjkfruits.summons.SummonKind;
 import com.jjkfruits.util.FX;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -28,6 +34,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
@@ -43,7 +50,12 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 /**
  * Eight-Handled Sword Divergent Sila Divine General Mahoraga.
@@ -52,9 +64,10 @@ import net.minecraft.world.phys.Vec3;
  * hits it (a damage type, "projectile", "explosion", "fire" or one mod technique) turns the wheel on its head. A weak
  * kind takes few turns, a strong one more ({@link #turnsFor}); then it is adapted and that kind does nothing any more.
  * The wheel holds {@link #MEMORY} kinds: the next one pushes out the oldest, so whoever keeps changing weapons can
- * always hurt it (without that nobody could ever win, a player has only a handful of kinds). Against a target whose defence
+ * always hurt it (without that nobody could ever win). Against a target whose defence
  * blocks its blows (Infinity, ...) it adapts its own attacks and switches to {@code summons_mahoraga_adapted}
  * damage. When it is low on health it falls back and regenerates while the wheel finishes turning.
+ * No hole or cave holds it: when it cannot get to its target it leaps out, through rock if need be ({@link #burstIfStuck}).
  *
  * <p>An untamed Mahoraga only goes after players and their summons (never ordinary mobs), glows so it can always be
  * found, is saved with the world and stays when its summoner dies or leaves. The ritual ends when it is defeated or
@@ -72,10 +85,17 @@ public class Mahoraga extends SummonBase {
     /** How long it stays, in the ritual and when called: 7 minutes 11 seconds. */
     public static final int LIFE_TICKS = 20 * (7 * 60 + 11);
     /** So many kinds of damage the wheel can hold. */
-    private static final int MEMORY = 3;
+    private static final int MEMORY = 5;
     private static final int FEWEST_TURNS = 2;
+    /** This part of every blow always gets through to a player, whatever armour or toughness they have. */
+    private static final float SURE_PART = 0.2F;
     private static final int INTRO_TICKS = 40;
     private static final double REACH = 5.4;
+    /** So long without getting any closer, then it leaps out of wherever it is. */
+    private static final int STUCK_TICKS = 60;
+    private static final int BURST_CROUCH = 12;
+    /** So far above the higher end of its way the great leap goes. */
+    private static final double BURST_HEIGHT = 14.0;
 
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_WHEEL = SynchedEntityData.defineId(Mahoraga.class, EntityDataSerializers.INT);
@@ -115,6 +135,15 @@ public class Mahoraga extends SummonBase {
     private int comboLeft;
     private Vec3 retreatPoint = Vec3.ZERO;
 
+    // stuck in a hole or cave
+    private int stuckTicks;
+    private Vec3 stuckAt = Vec3.ZERO;
+    private double stuckDistance;
+    private Vec3 burstFrom = Vec3.ZERO;
+    /** Where the great leap lands, null when it is not in one. */
+    private @Nullable Vec3 burstTo;
+    private int burstTicks;
+
     // client-side wheel animation
     private float turnAngle;
     private float turnAngleO;
@@ -127,7 +156,7 @@ public class Mahoraga extends SummonBase {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return baseAttributes(1000.0, 0.38, 22.0)
+        return baseAttributes(1000.0, 0.38, 34.0)
             .add(Attributes.ARMOR, 20.0)
             .add(Attributes.ARMOR_TOUGHNESS, 12.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.9)
@@ -585,6 +614,9 @@ public class Mahoraga extends SummonBase {
     }
 
     private void tickIdle(ServerLevel level) {
+        if (burstIfStuck(level)) {
+            return;
+        }
         LivingEntity target = getTarget();
         if (target == null) {
             return;
@@ -737,28 +769,192 @@ public class Mahoraga extends SummonBase {
     }
 
     private void tickLeap(ServerLevel level) {
+        if (this.burstTo != null) {
+            tickBurst(level, this.burstTo);
+            return;
+        }
         LivingEntity t = getTarget();
         if (t != null && this.stateTicks < 12) {
             faceTowards(t.position(), 30.0F);
         }
         if (this.stateTicks > 6 && (onGround() || this.stateTicks > 45)) {
-            Vec3 c = position();
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4F, 0.7F);
-            FX.ring(level, ParticleTypes.CLOUD, c.add(0, 0.2, 0), 3.5, 36);
-            FX.ring(level, FX.dust(0xFFFFFF, 1.4F), c.add(0, 0.3, 0), 2.0, 20);
-            FX.shakeAround(level, c, 24, 0.6F, 10);
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.8, 1.5, 3.8), this::isValidFoe)) {
-                strike(level, e, 0.65F);
-                Vec3 away = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ());
-                away = away.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : away.normalize();
-                double kb = 0.9 * (1.0 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                e.setDeltaMovement(away.x * kb, 0.45, away.z * kb);
-                e.hurtMarked = true;
+            crash(level);
+        }
+    }
+
+    /** The end of a leap: whoever stands there is hit and thrown away. */
+    private void crash(ServerLevel level) {
+        Vec3 c = position();
+        level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4F, 0.7F);
+        FX.ring(level, ParticleTypes.CLOUD, c.add(0, 0.2, 0), 3.5, 36);
+        FX.ring(level, FX.dust(0xFFFFFF, 1.4F), c.add(0, 0.3, 0), 2.0, 20);
+        FX.shakeAround(level, c, 24, 0.6F, 10);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.8, 1.5, 3.8), this::isValidFoe)) {
+            strike(level, e, 0.65F);
+            Vec3 away = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ());
+            away = away.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : away.normalize();
+            double kb = 0.9 * (1.0 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            e.setDeltaMovement(away.x * kb, 0.45, away.z * kb);
+            e.hurtMarked = true;
+        }
+        this.leapCooldown = 45 + this.random.nextInt(35);
+        this.attackCooldown = Math.min(this.attackCooldown, 6);
+        setState(IDLE);
+    }
+
+    // ---- out of holes and caves ---------------------------------------------------------------------------------------
+
+    /**
+     * It wants to get somewhere and does not get closer (a pit, a cave, a pillar, a wall): leap there. Without anyone to
+     * chase the untamed one leaves a cave for the surface above, so it never waits somewhere out of reach.
+     */
+    private boolean burstIfStuck(ServerLevel level) {
+        LivingEntity aim = getTarget();
+        if (aim == null && isTamed()) {
+            ServerPlayer owner = getOwner();
+            aim = owner != null && owner.level() == level && distanceTo(owner) > 10.0F ? owner : null;
+        }
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ());
+        boolean buried = aim == null && !isTamed() && !level.dimensionType().hasCeiling() && surface - getY() > 8.0;
+        double distance = aim == null ? Double.MAX_VALUE : distanceTo(aim);
+        if (aim == null ? !buried : canHit(aim) || distance < this.stuckDistance - 1.0 || isOnItsWay()) {
+            this.stuckTicks = 0;
+            this.stuckAt = position();
+            this.stuckDistance = distance;
+            return false;
+        }
+        if (++this.stuckTicks < STUCK_TICKS) {
+            return false;
+        }
+        this.stuckTicks = STUCK_TICKS - 20; // nowhere to land: look again in a second
+        Vec3 goal = aim == null ? new Vec3(getX(), surface, getZ()) : aim.position();
+        Vec3 spot = landingSpot(level, goal);
+        // only if it helps: under someone who flies over open ground it is already as close as it can get
+        if (spot == null || spot.distanceTo(goal) > position().distanceTo(goal) - 2.0) {
+            return false;
+        }
+        this.stuckTicks = 0;
+        this.stuckDistance = Double.MAX_VALUE;
+        this.burstTo = spot;
+        double rise = Math.max(spot.y, getY()) + BURST_HEIGHT - Math.min(spot.y, getY());
+        this.burstTicks = Mth.clamp(18 + (int) (rise / 3.0), 24, 45);
+        setState(LEAP);
+        getNavigation().stop();
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.8F, 0.6F);
+        return true;
+    }
+
+    private boolean canHit(LivingEntity target) {
+        double reach = REACH - 0.6;
+        return distanceTo(target) <= reach && getBoundingBox().inflate(reach, 2.0, reach).intersects(target.getBoundingBox());
+    }
+
+    /** It walks on a path that really leads to its target. */
+    private boolean isOnItsWay() {
+        Path path = getNavigation().getPath();
+        return path != null && path.canReach() && position().distanceToSqr(this.stuckAt) > 1.0;
+    }
+
+    /** The place nearest to {@code goal} where it has ground (or water) under its feet and room to stand, or null. */
+    private @Nullable Vec3 landingSpot(ServerLevel level, Vec3 goal) {
+        Vec3 best = null;
+        double bestD = Double.MAX_VALUE;
+        BlockPos middle = BlockPos.containing(goal);
+        for (int dx = -8; dx <= 8; dx += 2) {
+            for (int dz = -8; dz <= 8; dz += 2) {
+                if (!level.hasChunkAt(middle.offset(dx, 0, dz))) {
+                    continue;
+                }
+                for (int dy = 6; dy >= -16; dy--) {
+                    BlockPos feet = middle.offset(dx, dy, dz);
+                    Vec3 at = Vec3.atBottomCenterOf(feet);
+                    double d = at.distanceToSqr(goal);
+                    if (d >= bestD) {
+                        continue;
+                    }
+                    BlockState ground = level.getBlockState(feet.below());
+                    if ((!ground.getCollisionShape(level, feet.below()).isEmpty() || ground.getFluidState().is(FluidTags.WATER))
+                        && level.noBlockCollision(this, getBoundingBox().move(at.subtract(position()))) && domainAllows(at)) {
+                        best = at;
+                        bestD = d;
+                    }
+                }
             }
-            this.leapCooldown = 45 + this.random.nextInt(35);
-            this.attackCooldown = Math.min(this.attackCooldown, 6);
+        }
+        return best;
+    }
+
+    /** Nobody leaps into or out of a closed domain. */
+    private boolean domainAllows(Vec3 spot) {
+        Domain around = DomainManager.trappingDomain(this);
+        return (around == null || !around.hasBarrier()) && DomainManager.canTeleport(this, spot);
+    }
+
+    /** Crouch, straight up through whatever is above, down on the marked spot. Blocks stay as they are. */
+    private void tickBurst(ServerLevel level, Vec3 to) {
+        getNavigation().stop();
+        if (!domainAllows(to)) { // a domain closed around it or around the spot
+            endBurst();
+            setState(IDLE);
+            return;
+        }
+        faceTowards(to, 30.0F);
+        if (this.stateTicks % 3 == 0) {
+            FX.ring(level, FX.dust(0xFF3A3A, 1.2F), to.add(0, 0.2, 0), 3.8, 28);
+        }
+        int t = this.stateTicks - BURST_CROUCH;
+        if (t <= 0) {
+            FX.ring(level, ParticleTypes.CLOUD, position().add(0, 0.2, 0), 1.6, 10);
+            return;
+        }
+        if (t == 1) {
+            this.burstFrom = position();
+            this.noPhysics = true;
+            setOnGround(false);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, 0.6F);
+            FX.ring(level, ParticleTypes.CLOUD, position().add(0, 0.2, 0), 3.0, 30);
+            FX.shakeAround(level, position(), 24, 0.7F, 12);
+        }
+        BlockState inside = level.getBlockState(blockPosition().above());
+        if (!inside.getCollisionShape(level, blockPosition().above()).isEmpty()) {
+            FX.burst(level, new BlockParticleOption(ParticleTypes.BLOCK, inside), position().add(0, getBbHeight() * 0.5, 0), 24, 1.0, 0.2);
+            if (t % 3 == 0) {
+                level.playSound(null, getX(), getY(), getZ(), inside.getSoundType().getBreakSound(), SoundSource.HOSTILE, 1.6F, 0.6F);
+            }
+        }
+        if (t > this.burstTicks) {
+            endBurst();
+            setPos(to);
+            crash(level);
+            return;
+        }
+        setDeltaMovement(burstPoint(this.burstFrom, to, (double) t / this.burstTicks).subtract(position()));
+        this.hurtMarked = true;
+    }
+
+    /** The way of the great leap, {@code s} from 0 to 1: up slower and slower, over the top, down faster and faster. */
+    static Vec3 burstPoint(Vec3 from, Vec3 to, double s) {
+        double top = Math.max(from.y, to.y) + BURST_HEIGHT;
+        double h = 1.0 - 2.0 * s;
+        double y = top - (top - (h > 0 ? from.y : to.y)) * h * h;
+        double flat = s * s * (3.0 - 2.0 * s);
+        return new Vec3(Mth.lerp(flat, from.x, to.x), y, Mth.lerp(flat, from.z, to.z));
+    }
+
+    private void endBurst() {
+        this.burstTo = null;
+        this.noPhysics = false;
+        setDeltaMovement(Vec3.ZERO);
+        this.hurtMarked = true;
+    }
+
+    @Override
+    protected void arriveAt(double x, double y, double z) {
+        if (this.burstTo != null) { // called back to its master in the middle of a leap
+            endBurst();
             setState(IDLE);
         }
+        super.arriveAt(x, y, z);
     }
 
     // ---- retreat and regeneration -------------------------------------------------------------------------------------
@@ -886,6 +1082,15 @@ public class Mahoraga extends SummonBase {
         this.entityData.set(DATA_ADAPTED, this.adapted.size());
         this.entityData.set(DATA_WHEEL, input.getIntOr("MahoragaWheel", 0));
         setState(IDLE); // no second ritual intro after a reload
+    }
+
+    /** Netherite, enchantments and Toji's body soften its sword, but never to nothing. A raised shield still stops it. */
+    public static void onDamage(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof Player && isMahoragaDamage(event.getSource()) && event.getNewDamage() > 0.0F
+            && event.getContainer().getBlockedDamage() <= 0.0F
+            && event.getContainer().getReduction(DamageContainer.Reduction.INVULNERABILITY) <= 0.0F) {
+            event.setNewDamage(Math.max(event.getNewDamage(), event.getOriginalDamage() * SURE_PART));
+        }
     }
 
     public static boolean isMahoragaDamage(DamageSource source) {

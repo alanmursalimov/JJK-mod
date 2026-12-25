@@ -30,6 +30,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -97,6 +98,7 @@ public final class SummonManager {
             }
             BY_OWNER.clear();
         });
+        gameBus.addListener(LivingDamageEvent.Pre.class, Mahoraga::onDamage);
         // Mahoraga's adapted sword is meant to cut through Infinity; if the shared tag does not list its damage type, undo the block.
         gameBus.addListener(EventPriority.LOWEST, true, LivingIncomingDamageEvent.class, e -> {
             if (e.isCanceled() && e.getEntity() instanceof ServerPlayer p && Mahoraga.isMahoragaDamage(e.getSource())
